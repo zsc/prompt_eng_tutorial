@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>Prompt Engineering 完全指南</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item active" >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Prompt Engineering 完全指南</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第1章 - 基础概念与原理</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第2章 - Few-Shot Learning与示例工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第3章 - Chain-of-Thought推理链设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第4章 - 伪代码风格的Prompt设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第5章 - 心理学视角的Prompt工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第6章 - 角色扮演与人格设定</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第7章 - 结构化输出与格式控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第8章 - 多轮对话与上下文管理</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第9章 - Prompt模板与复用架构</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第10章 - 错误处理与调试技巧</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第11章 - 安全性与对抗性Prompt</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第12章 - 多模态Prompt工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第13章 - 自动化Prompt优化</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第14章 - 评估与基准测试</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第15章 - 领域特定Prompt设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第16章 - 前沿研究与未来趋势</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="prompt-engineering">Prompt Engineering 完全指南</h1>
+<blockquote>
+<p>为资深程序员和AI科学家打造的系统化Prompt工程教程</p>
+</blockquote>
+<h2 id="_1">关于本教程</h2>
+<p>本教程旨在为有经验的技术人员提供全面、深入的Prompt Engineering知识体系。我们将从多个独特视角探讨prompt设计：从伪代码风格的系统化方法，到借鉴人类心理学的认知模型，再到大规模few-shot学习的工程实践。</p>
+<h3 id="_2">学习目标</h3>
+<p>完成本教程后，您将能够：</p>
+<ul>
+<li>设计高效、可靠的prompt系统</li>
+<li>理解prompt工程的理论基础和数学原理</li>
+<li>掌握调试、优化和评估prompt的专业技能</li>
+<li>构建可复用、可扩展的prompt架构</li>
+<li>应对复杂场景下的prompt挑战</li>
+</ul>
+<h3 id="_3">教程特色</h3>
+<ul>
+<li><strong>多视角方法论</strong>：融合编程思维、心理学原理和工程实践</li>
+<li><strong>大量实战练习</strong>：每章6-8道精心设计的习题，含基础巩固和进阶挑战</li>
+<li><strong>系统化知识体系</strong>：从基础原理到前沿研究的完整覆盖</li>
+<li><strong>实用导向</strong>：注重实际应用场景和最佳实践</li>
+</ul>
+<h2 id="_4">目录</h2>
+<h3 id="_5">第一部分：基础理论</h3>
+<h4 id="1-"><a href="chapter1.html">第1章 - 基础概念与原理</a></h4>
+<p>深入理解语言模型的工作机制、prompt的本质、token化过程、注意力机制对prompt设计的影响，以及信息论视角下的prompt优化。</p>
+<ul>
+<li><strong>高级话题</strong>：基于困惑度(Perplexity)的prompt质量评估与信息熵优化</li>
+<li><strong>精彩示例</strong>：构建自适应prompt系统，根据模型的不确定性动态调整指令详细程度</li>
+</ul>
+<h4 id="2-few-shot-learning"><a href="chapter2.html">第2章 - Few-Shot Learning与示例工程</a></h4>
+<p>探讨few-shot、one-shot、zero-shot的区别与应用，示例选择策略，示例顺序的影响，以及大规模示例管理的工程实践。</p>
+<ul>
+<li><strong>高级话题</strong>：基于语义相似度的动态示例检索与k-NN prompt选择</li>
+<li><strong>精彩示例</strong>：构建100+示例的向量数据库，实现毫秒级最优示例匹配</li>
+</ul>
+<h4 id="3-chain-of-thought"><a href="chapter3.html">第3章 - Chain-of-Thought推理链设计</a></h4>
+<p>掌握CoT prompt的设计原则，自动CoT生成，推理步骤的优化，以及在复杂问题求解中的应用。</p>
+<ul>
+<li><strong>高级话题</strong>：Tree-of-Thoughts与Graph-of-Thoughts的实现与优化</li>
+<li><strong>精彩示例</strong>：设计多路径推理系统解决数学奥赛难题，自动评估并选择最优推理路径</li>
+</ul>
+<h3 id="_6">第二部分：设计模式与方法论</h3>
+<h4 id="4-prompt"><a href="chapter4.html">第4章 - 伪代码风格的Prompt设计</a></h4>
+<p>将编程思维引入prompt设计：条件逻辑、循环结构、函数抽象、异常处理在prompt中的实现。</p>
+<ul>
+<li><strong>高级话题</strong>：递归prompt设计与尾递归优化技巧</li>
+<li><strong>精彩示例</strong>：实现类似MapReduce的分布式prompt处理框架，处理超长文档分析</li>
+</ul>
+<h4 id="5-prompt"><a href="chapter5.html">第5章 - 心理学视角的Prompt工程</a></h4>
+<p>认知负荷理论、注意力机制、记忆模型、框架效应等心理学原理在prompt设计中的应用。</p>
+<ul>
+<li><strong>高级话题</strong>：基于双系统理论的快慢思考prompt设计</li>
+<li><strong>精彩示例</strong>：运用启发式偏差原理，设计反直觉问题求解prompt，准确率提升40%</li>
+</ul>
+<h4 id="6-"><a href="chapter6.html">第6章 - 角色扮演与人格设定</a></h4>
+<p>系统化的角色定义方法、人格一致性维护、专业领域模拟、多角色协作场景的设计。</p>
+<ul>
+<li><strong>高级话题</strong>：基于OCEAN人格模型的角色一致性量化评估</li>
+<li><strong>精彩示例</strong>：构建虚拟专家团队系统，模拟跨学科学术讨论会</li>
+</ul>
+<h3 id="_7">第三部分：高级技术</h3>
+<h4 id="7-"><a href="chapter7.html">第7章 - 结构化输出与格式控制</a></h4>
+<p>JSON/XML/Markdown等格式的可靠生成，schema验证，格式错误的预防与修复策略。</p>
+<ul>
+<li><strong>高级话题</strong>：基于类型系统的prompt编译器设计</li>
+<li><strong>精彩示例</strong>：实现100%格式正确的复杂嵌套JSON生成，支持递归schema验证</li>
+</ul>
+<h4 id="8-"><a href="chapter8.html">第8章 - 多轮对话与上下文管理</a></h4>
+<p>对话状态管理、上下文窗口优化、历史信息压缩、长对话的连贯性维护。</p>
+<ul>
+<li><strong>高级话题</strong>：基于注意力掩码的选择性记忆机制</li>
+<li><strong>精彩示例</strong>：实现10000轮对话的状态管理系统，内存占用仅为原始的5%</li>
+</ul>
+<h4 id="9-prompt"><a href="chapter9.html">第9章 - Prompt模板与复用架构</a></h4>
+<p>模板设计模式、参数化prompt、组件化架构、版本控制与A/B测试框架。</p>
+<ul>
+<li><strong>高级话题</strong>：基于继承与多态的面向对象prompt设计</li>
+<li><strong>精彩示例</strong>：构建企业级prompt管理平台，支持版本回滚、灰度发布、性能监控</li>
+</ul>
+<h3 id="_8">第四部分：工程实践</h3>
+<h4 id="10-"><a href="chapter10.html">第10章 - 错误处理与调试技巧</a></h4>
+<p>常见失败模式分析、调试工具与方法、鲁棒性设计、降级策略与容错机制。</p>
+<ul>
+<li><strong>高级话题</strong>：基于因果推断的prompt失败根因分析</li>
+<li><strong>精彩示例</strong>：实现自诊断prompt系统，自动检测并修复90%的常见错误</li>
+</ul>
+<h4 id="11-prompt"><a href="chapter11.html">第11章 - 安全性与对抗性Prompt</a></h4>
+<p>注入攻击防御、越狱检测、内容过滤、隐私保护、伦理边界的技术实现。</p>
+<ul>
+<li><strong>高级话题</strong>：基于对抗训练的prompt robustness提升</li>
+<li><strong>精彩示例</strong>：构建多层防御系统，成功防御99.9%的prompt注入攻击</li>
+</ul>
+<h4 id="12-prompt"><a href="chapter12.html">第12章 - 多模态Prompt工程</a></h4>
+<p>图像-文本、音频-文本等多模态场景的prompt设计，跨模态对齐与协同策略。</p>
+<ul>
+<li><strong>高级话题</strong>：跨模态注意力机制与特征融合策略</li>
+<li><strong>精彩示例</strong>：实现视觉推理链(Visual CoT)，让模型"看图说话"解释复杂图表</li>
+</ul>
+<h3 id="_9">第五部分：优化与评估</h3>
+<h4 id="13-prompt"><a href="chapter13.html">第13章 - 自动化Prompt优化</a></h4>
+<p>梯度优化方法、强化学习在prompt优化中的应用、自动prompt搜索、元学习策略。</p>
+<ul>
+<li><strong>高级话题</strong>：基于进化算法的prompt种群优化</li>
+<li><strong>精彩示例</strong>：实现AutoPrompt系统，24小时内自动优化出超越人类专家的prompt</li>
+</ul>
+<h4 id="14-"><a href="chapter14.html">第14章 - 评估与基准测试</a></h4>
+<p>评估指标设计、基准数据集构建、A/B测试方法论、统计显著性分析、性能监控体系。</p>
+<ul>
+<li><strong>高级话题</strong>：基于贝叶斯优化的超参数调优与置信区间估计</li>
+<li><strong>精彩示例</strong>：构建prompt性能画像系统，多维度评估prompt在不同场景下的表现</li>
+</ul>
+<h3 id="_10">第六部分：专业应用与前沿</h3>
+<h4 id="15-prompt"><a href="chapter15.html">第15章 - 领域特定Prompt设计</a></h4>
+<p>代码生成、数学推理、科学研究、创意写作、数据分析等专业领域的prompt模式与最佳实践。</p>
+<ul>
+<li><strong>高级话题</strong>：领域知识图谱增强的prompt设计</li>
+<li><strong>精彩示例</strong>：为量子计算研究设计专用prompt，成功推导出新的量子算法</li>
+</ul>
+<h4 id="16-"><a href="chapter16.html">第16章 - 前沿研究与未来趋势</a></h4>
+<p>最新研究进展、emergent abilities、scaling laws、未来技术趋势与研究方向。</p>
+<ul>
+<li><strong>高级话题</strong>：神经符号推理与prompt的深度融合</li>
+<li><strong>精彩示例</strong>：探索prompt引发的涌现能力，发现模型的"顿悟"时刻</li>
+</ul>
+<h2 id="_11">如何使用本教程</h2>
+<h3 id="_12">学习路径建议</h3>
+<ol>
+<li><strong>系统学习路径</strong>：按章节顺序学习，适合希望建立完整知识体系的读者</li>
+<li><strong>快速上手路径</strong>：第1、2、4、7、10章，适合有急迫应用需求的读者</li>
+<li><strong>研究导向路径</strong>：第3、5、13、14、16章，适合对理论研究感兴趣的读者</li>
+</ol>
+<h3 id="_13">练习题说明</h3>
+<p>每章练习题分为：</p>
+<ul>
+<li><strong>基础题</strong> (50%)：巩固概念理解，熟悉基本技巧</li>
+<li><strong>挑战题</strong> (50%)：开放性问题，培养创新思维</li>
+</ul>
+<p>所有题目都提供：</p>
+<ul>
+<li>💡 <strong>提示</strong> (Hint)：解题思路引导</li>
+<li>📝 <strong>参考答案</strong>：默认折叠，点击展开查看</li>
+</ul>
+<h3 id="_14">代码与资源</h3>
+<p>本教程配套资源：</p>
+<ul>
+<li>示例prompt库</li>
+<li>评估工具集</li>
+<li>最佳实践模板</li>
+</ul>
+<h2 id="_15">前置知识</h2>
+<p>建议读者具备：</p>
+<ul>
+<li>熟悉至少一种编程语言</li>
+<li>了解基础的机器学习概念</li>
+<li>有使用LLM的基本经验</li>
+</ul>
+<h2 id="_16">作者与贡献</h2>
+<p>本教程由AI领域资深从业者编写，欢迎社区贡献和反馈。</p>
+<hr />
+<p><em>让我们开始这段深入Prompt Engineering世界的旅程。</em></p>
+<p><a href="chapter1.html">开始学习 → 第1章：基础概念与原理</a></p>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter1.html" class="nav-link next">第1章 - 基础概念与原理 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

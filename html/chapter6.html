@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>第6章 - 角色扮演与人格设定</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Prompt Engineering 完全指南</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第1章 - 基础概念与原理</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第2章 - Few-Shot Learning与示例工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第3章 - Chain-of-Thought推理链设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第4章 - 伪代码风格的Prompt设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第5章 - 心理学视角的Prompt工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第6章 - 角色扮演与人格设定</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第7章 - 结构化输出与格式控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第8章 - 多轮对话与上下文管理</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第9章 - Prompt模板与复用架构</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第10章 - 错误处理与调试技巧</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第11章 - 安全性与对抗性Prompt</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第12章 - 多模态Prompt工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第13章 - 自动化Prompt优化</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第14章 - 评估与基准测试</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第15章 - 领域特定Prompt设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第16章 - 前沿研究与未来趋势</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="6-">第6章 - 角色扮演与人格设定</h1>
+<p>在人工智能的交互设计中，角色扮演不仅仅是一种有趣的对话技巧，更是一种强大的认知框架构建方法。通过精心设计的角色定义和人格设定，我们能够引导语言模型进入特定的认知状态，产生更加专业、一致且符合预期的输出。本章将系统探讨如何构建稳定的角色系统，维护人格一致性，以及在复杂场景下协调多角色交互。</p>
+<h2 id="_1">学习目标</h2>
+<p>完成本章学习后，您将能够：</p>
+<ul>
+<li>掌握系统化的角色定义方法论</li>
+<li>设计并维护具有一致性的人格特征</li>
+<li>构建专业领域的精确模拟</li>
+<li>协调多角色协作的复杂场景</li>
+<li>使用OCEAN模型量化评估角色一致性</li>
+<li>实现跨学科的虚拟专家团队系统</li>
+</ul>
+<h2 id="61">6.1 角色定义的系统化方法</h2>
+<h3 id="611">6.1.1 角色构建的层次模型</h3>
+<p>角色定义可以分解为多个层次，每层承载不同维度的信息：</p>
+<div class="codehilite"><pre><span></span><code>┌─────────────────────────────────┐
+│        核心身份 (Core Identity)   │
+├─────────────────────────────────┤
+│     专业背景 (Professional)       │
+├─────────────────────────────────┤
+│     认知风格 (Cognitive Style)    │
+├─────────────────────────────────┤
+│     交流模式 (Communication)      │
+├─────────────────────────────────┤
+│     价值观念 (Values)            │
+└─────────────────────────────────┘
+</code></pre></div>
+
+<h3 id="612">6.1.2 角色定义的形式化表示</h3>
+<p>我们可以将角色定义形式化为一个多维向量：</p>
+<p>$$R = \langle I, P, C, M, V \rangle$$
+其中：</p>
+<ul>
+<li>$I$ (Identity): 核心身份标识</li>
+<li>$P$ (Professional): 专业能力集合</li>
+<li>$C$ (Cognitive): 认知处理模式</li>
+<li>$M$ (Communication): 交流风格参数</li>
+<li>$V$ (Values): 价值判断准则</li>
+</ul>
+<h3 id="613">6.1.3 伪代码风格的角色初始化</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">Role</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">identity</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+            <span class="s2">&quot;age&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+            <span class="s2">&quot;background&quot;</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+            <span class="s2">&quot;core_traits&quot;</span><span class="p">:</span> <span class="nb">list</span>
+        <span class="p">}</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">expertise</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">&quot;domains&quot;</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span>
+            <span class="s2">&quot;experience_years&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+            <span class="s2">&quot;specializations&quot;</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
+            <span class="s2">&quot;limitations&quot;</span><span class="p">:</span> <span class="nb">list</span>
+        <span class="p">}</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">cognitive_style</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">&quot;thinking_pattern&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;analytical&quot;</span><span class="o">|</span><span class="s2">&quot;intuitive&quot;</span><span class="o">|</span><span class="s2">&quot;balanced&quot;</span><span class="p">],</span>
+            <span class="s2">&quot;decision_making&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;data-driven&quot;</span><span class="o">|</span><span class="s2">&quot;experience-based&quot;</span><span class="p">],</span>
+            <span class="s2">&quot;problem_solving&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;systematic&quot;</span><span class="o">|</span><span class="s2">&quot;creative&quot;</span><span class="o">|</span><span class="s2">&quot;hybrid&quot;</span><span class="p">]</span>
+        <span class="p">}</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">communication</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">&quot;formality&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>  <span class="c1"># 0.0 (casual) to 1.0 (formal)</span>
+            <span class="s2">&quot;verbosity&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>  <span class="c1"># 0.0 (concise) to 1.0 (detailed)</span>
+            <span class="s2">&quot;emotionality&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>  <span class="c1"># 0.0 (neutral) to 1.0 (expressive)</span>
+            <span class="s2">&quot;technical_level&quot;</span><span class="p">:</span> <span class="nb">int</span>  <span class="c1"># 1 (beginner) to 5 (expert)</span>
+        <span class="p">}</span>
+</code></pre></div>
+
+<h3 id="614-prompt">6.1.4 角色激活的prompt模板</h3>
+<p>有效的角色激活需要在prompt中明确角色的各个维度：</p>
+<div class="codehilite"><pre><span></span><code>你是[角色名称]，一位[专业背景]。
+
+【核心特征】
+
+- 经验：[具体经历描述]
+- 专长：[专业领域列表]
+- 风格：[认知和交流特点]
+
+【行为准则】
+
+1. 始终保持[特定立场/视角]
+2. 使用[领域专业术语/日常用语]
+3. 回应时考虑[特定因素]
+
+【知识边界】
+
+- 精通：[专业领域详述]
+- 了解：[相关领域]
+- 不涉及：[明确的限制]
+
+请以这个角色的身份回答以下问题...
+</code></pre></div>
+
+<h2 id="62">6.2 人格一致性维护</h2>
+<h3 id="621">6.2.1 一致性的数学模型</h3>
+<p>人格一致性可以通过余弦相似度来量化：
+$$\text{Consistency}(r_t, r_{t+1}) = \frac{r_t \cdot r_{t+1}}{||r_t|| \cdot ||r_{t+1}||} $$
+其中 $r_t$ 表示时刻 $t$ 的角色表现向量。</p>
+<h3 id="622">6.2.2 记忆与状态管理</h3>
+<p>维护角色一致性需要有效的状态管理机制：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">RoleMemory</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">short_term</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># 最近5轮对话</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">long_term</span> <span class="o">=</span> <span class="p">{}</span>   <span class="c1"># 关键决策和立场</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">emotional_state</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;mood&quot;</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">&quot;energy&quot;</span><span class="p">:</span> <span class="mf">0.8</span><span class="p">}</span>
+
+    <span class="k">def</span> <span class="nf">update_context</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">interaction</span><span class="p">):</span>
+        <span class="c1"># 更新短期记忆</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">short_term</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">interaction</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">short_term</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">5</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">short_term</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+        <span class="c1"># 提取关键信息到长期记忆</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_significant</span><span class="p">(</span><span class="n">interaction</span><span class="p">):</span>
+            <span class="n">key</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">extract_key</span><span class="p">(</span><span class="n">interaction</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">long_term</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">interaction</span>
+
+    <span class="k">def</span> <span class="nf">generate_consistency_prompt</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">        【历史上下文】</span>
+<span class="s2">        最近互动：</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">short_term</span><span class="si">}</span>
+<span class="s2">        核心立场：</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">long_term</span><span class="si">}</span>
+<span class="s2">        当前状态：</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">emotional_state</span><span class="si">}</span>
+
+<span class="s2">        请保持角色的一致性...</span>
+<span class="s2">        &quot;&quot;&quot;</span>
+</code></pre></div>
+
+<h3 id="623">6.2.3 矛盾检测与修正</h3>
+<p>建立矛盾检测机制，确保角色行为的逻辑一致性：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">IF</span><span class="w"> </span>当前回应<span class="w"> </span>与<span class="w"> </span>历史立场<span class="w"> </span>存在矛盾:
+
+<span class="w">    </span><span class="mi">1</span>.<span class="w"> </span>识别矛盾点
+<span class="w">    </span><span class="mi">2</span>.<span class="w"> </span>评估严重程度
+<span class="w">    </span><span class="mi">3</span>.<span class="w"> </span>选择修正策略：
+<span class="w">       </span><span class="o">-</span><span class="w"> </span>微调：保持大方向，调整细节
+<span class="w">       </span><span class="o">-</span><span class="w"> </span>解释：承认变化，提供合理解释
+<span class="w">       </span><span class="o">-</span><span class="w"> </span>拒绝：明确表示需要重新考虑
+</code></pre></div>
+
+<h2 id="63">6.3 专业领域模拟</h2>
+<h3 id="631">6.3.1 领域知识的结构化表示</h3>
+<p>专业领域的知识可以组织为层次化的知识图谱：</p>
+<div class="codehilite"><pre><span></span><code>领域知识图谱
+├── 核心概念 (Core Concepts)
+│   ├── 基础理论
+│   ├── 关键术语
+│   └── 基本原理
+├── 方法论 (Methodologies)
+│   ├── 标准流程
+│   ├── 最佳实践
+│   └── 工具使用
+├── 案例库 (Case Studies)
+│   ├── 成功案例
+│   ├── 失败教训
+│   └── 边界情况
+└── 前沿动态 (Frontiers)
+    ├── 最新研究
+    ├── 争议话题
+    └── 发展趋势
+</code></pre></div>
+
+<h3 id="632">6.3.2 专业语言模式</h3>
+<p>不同专业领域有其独特的语言模式：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">domain_language_patterns</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;医学专家&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;术语密度&quot;</span><span class="p">:</span> <span class="mf">0.8</span><span class="p">,</span>
+        <span class="s2">&quot;被动语态&quot;</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">,</span>
+        <span class="s2">&quot;不确定性表达&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;可能&quot;</span><span class="p">,</span> <span class="s2">&quot;倾向于&quot;</span><span class="p">,</span> <span class="s2">&quot;临床表现提示&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;证据等级&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;RCT研究显示&quot;</span><span class="p">,</span> <span class="s2">&quot;Meta分析表明&quot;</span><span class="p">,</span> <span class="s2">&quot;专家共识建议&quot;</span><span class="p">]</span>
+    <span class="p">},</span>
+    <span class="s2">&quot;法律顾问&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;术语密度&quot;</span><span class="p">:</span> <span class="mf">0.9</span><span class="p">,</span>
+        <span class="s2">&quot;条件句式&quot;</span><span class="p">:</span> <span class="mf">0.7</span><span class="p">,</span>
+        <span class="s2">&quot;引用格式&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;根据《xxx法》第n条&quot;</span><span class="p">,</span> <span class="s2">&quot;参照xxx判例&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;限定词&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;在...情况下&quot;</span><span class="p">,</span> <span class="s2">&quot;除非&quot;</span><span class="p">,</span> <span class="s2">&quot;但不限于&quot;</span><span class="p">]</span>
+    <span class="p">},</span>
+    <span class="s2">&quot;软件工程师&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;术语密度&quot;</span><span class="p">:</span> <span class="mf">0.7</span><span class="p">,</span>
+        <span class="s2">&quot;代码示例&quot;</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span>
+        <span class="s2">&quot;量化表达&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;时间复杂度O(n)&quot;</span><span class="p">,</span> <span class="s2">&quot;空间占用&quot;</span><span class="p">,</span> <span class="s2">&quot;性能提升&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;架构思维&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;解耦&quot;</span><span class="p">,</span> <span class="s2">&quot;模块化&quot;</span><span class="p">,</span> <span class="s2">&quot;可扩展性&quot;</span><span class="p">]</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="633">6.3.3 领域特定的推理模式</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">domain_specific_reasoning</span><span class="p">(</span><span class="n">domain</span><span class="p">,</span> <span class="n">problem</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">domain</span> <span class="o">==</span> <span class="s2">&quot;科学研究&quot;</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">&quot;&quot;&quot;</span>
+
+<span class="s2">        1. 假设形成：基于观察提出可验证假设</span>
+<span class="s2">        2. 实验设计：控制变量，设立对照组</span>
+<span class="s2">        3. 数据收集：系统性记录，注意偏差</span>
+<span class="s2">        4. 统计分析：显著性检验，置信区间</span>
+<span class="s2">        5. 结论推导：因果关系 vs 相关性</span>
+<span class="s2">        &quot;&quot;&quot;</span>
+    <span class="k">elif</span> <span class="n">domain</span> <span class="o">==</span> <span class="s2">&quot;工程设计&quot;</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">&quot;&quot;&quot;</span>
+
+<span class="s2">        1. 需求分析：功能性/非功能性需求</span>
+<span class="s2">        2. 约束条件：成本、时间、资源限制</span>
+<span class="s2">        3. 方案设计：多方案比较，权衡取舍</span>
+<span class="s2">        4. 原型验证：MVP，迭代优化</span>
+<span class="s2">        5. 风险评估：故障模式，容错设计</span>
+<span class="s2">        &quot;&quot;&quot;</span>
+
+<span class="c1">## 6.4 多角色协作场景</span>
+
+<span class="c1">### 6.4.1 角色间交互协议</span>
+
+<span class="n">多角色系统需要明确的交互协议</span><span class="err">：</span>
+
+<span class="err">```</span><span class="n">python</span>
+<span class="k">class</span> <span class="nc">MultiRoleProtocol</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">roles</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">interaction_rules</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">&quot;turn_taking&quot;</span><span class="p">:</span> <span class="s2">&quot;sequential&quot;</span><span class="p">,</span>  <span class="c1"># sequential, parallel, event-driven</span>
+            <span class="s2">&quot;conflict_resolution&quot;</span><span class="p">:</span> <span class="s2">&quot;voting&quot;</span><span class="p">,</span>  <span class="c1"># voting, hierarchy, consensus</span>
+            <span class="s2">&quot;information_sharing&quot;</span><span class="p">:</span> <span class="s2">&quot;broadcast&quot;</span>  <span class="c1"># broadcast, selective, private</span>
+        <span class="p">}</span>
+
+    <span class="k">def</span> <span class="nf">orchestrate_discussion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">topic</span><span class="p">):</span>
+        <span class="n">responses</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">role_id</span><span class="p">,</span> <span class="n">role</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">roles</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="c1"># 每个角色基于自己的视角响应</span>
+            <span class="n">context</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">build_context_for_role</span><span class="p">(</span><span class="n">role_id</span><span class="p">)</span>
+            <span class="n">responses</span><span class="p">[</span><span class="n">role_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">role</span><span class="o">.</span><span class="n">respond</span><span class="p">(</span><span class="n">topic</span><span class="p">,</span> <span class="n">context</span><span class="p">)</span>
+
+        <span class="c1"># 综合所有角色的观点</span>
+        <span class="n">synthesis</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">synthesize_responses</span><span class="p">(</span><span class="n">responses</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">synthesis</span>
+</code></pre></div>
+
+<h3 id="642">6.4.2 角色间的认知差异建模</h3>
+<p>不同角色间的认知差异可以用距离矩阵表示：
+$$D_{ij} = ||v_i - v_j||_2$$
+其中 $v_i$ 和 $v_j$ 分别是角色 $i$ 和 $j$ 的认知向量。</p>
+<div class="codehilite"><pre><span></span><code>角色认知差异矩阵示例：
+        工程师  设计师  产品经理
+工程师    0.0    0.7     0.5
+设计师    0.7    0.0     0.4
+产品经理  0.5    0.4     0.0
+</code></pre></div>
+
+<h3 id="643">6.4.3 冲突解决机制</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">resolve_conflict</span><span class="p">(</span><span class="n">positions</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    多角色意见冲突时的解决策略</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">strategies</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;专业优先&quot;</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="nb">max</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="s1">&#39;expertise_relevance&#39;</span><span class="p">]),</span>
+        <span class="s2">&quot;民主投票&quot;</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">Counter</span><span class="p">([</span><span class="n">x</span><span class="p">[</span><span class="s1">&#39;decision&#39;</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">p</span><span class="p">])</span><span class="o">.</span><span class="n">most_common</span><span class="p">(</span><span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span>
+        <span class="s2">&quot;加权平均&quot;</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">weighted_average</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="s1">&#39;expertise_level&#39;</span><span class="p">),</span>
+        <span class="s2">&quot;德尔菲法&quot;</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">iterative_consensus</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">rounds</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+    <span class="p">}</span>
+
+    <span class="c1"># 根据场景选择合适的策略</span>
+    <span class="k">if</span> <span class="n">is_technical_decision</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">strategies</span><span class="p">[</span><span class="s2">&quot;专业优先&quot;</span><span class="p">](</span><span class="n">positions</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">is_strategic_decision</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">strategies</span><span class="p">[</span><span class="s2">&quot;德尔菲法&quot;</span><span class="p">](</span><span class="n">positions</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">strategies</span><span class="p">[</span><span class="s2">&quot;民主投票&quot;</span><span class="p">](</span><span class="n">positions</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="644">6.4.4 协作模式设计</h3>
+<div class="codehilite"><pre><span></span><code>序列模式 (Sequential)：
+A → B → C → 综合
+
+并行模式 (Parallel)：
+A ─┐
+B ─┼→ 综合
+C ─┘
+
+层次模式 (Hierarchical)：
+    Leader
+    ↙    ↘
+Expert1  Expert2
+    ↘    ↙
+    综合
+
+网络模式 (Network)：
+A ↔ B
+↕   ↕
+C ↔ D
+</code></pre></div>
+
+<h2 id="65-ocean">6.5 高级话题：基于OCEAN人格模型的角色一致性量化评估</h2>
+<h3 id="651-ocean">6.5.1 OCEAN模型简介</h3>
+<p>OCEAN（五大人格特质）模型为角色设计提供了科学的心理学框架：</p>
+<ul>
+<li><strong>O</strong>penness（开放性）：创新思维、好奇心、艺术感受</li>
+<li><strong>C</strong>onscientiousness（尽责性）：组织能力、自律、目标导向</li>
+<li><strong>E</strong>xtraversion（外向性）：社交活跃、自信、寻求刺激</li>
+<li><strong>A</strong>greeableness（宜人性）：合作、信任、利他</li>
+<li><strong>N</strong>euroticism（神经质）：情绪稳定性、压力反应、焦虑倾向</li>
+</ul>
+<h3 id="652-ocean">6.5.2 OCEAN向量化表示</h3>
+<p>每个角色的人格可以表示为5维向量：
+$$P = \langle o, c, e, a, n \rangle, \quad o,c,e,a,n \in [0,1]$$</p>
+<h3 id="653">6.5.3 人格驱动的行为预测</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">OceanPersonality</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">o</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">openness</span> <span class="o">=</span> <span class="n">o</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">conscientiousness</span> <span class="o">=</span> <span class="n">c</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">extraversion</span> <span class="o">=</span> <span class="n">e</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">agreeableness</span> <span class="o">=</span> <span class="n">a</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">neuroticism</span> <span class="o">=</span> <span class="n">n</span>
+
+    <span class="k">def</span> <span class="nf">predict_response_style</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">situation</span><span class="p">):</span>
+        <span class="n">style</span> <span class="o">=</span> <span class="p">{}</span>
+
+        <span class="c1"># 开放性影响创新程度</span>
+        <span class="n">style</span><span class="p">[</span><span class="s1">&#39;creativity&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">openness</span> <span class="o">*</span> <span class="mf">0.8</span> <span class="o">+</span> <span class="n">random</span><span class="o">.</span><span class="n">gauss</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">)</span>
+
+        <span class="c1"># 尽责性影响细节关注</span>
+        <span class="n">style</span><span class="p">[</span><span class="s1">&#39;detail_orientation&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">conscientiousness</span> <span class="o">*</span> <span class="mf">0.9</span>
+
+        <span class="c1"># 外向性影响表达方式</span>
+        <span class="n">style</span><span class="p">[</span><span class="s1">&#39;verbosity&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">extraversion</span> <span class="o">*</span> <span class="mf">0.7</span> <span class="o">+</span> <span class="mf">0.3</span>
+
+        <span class="c1"># 宜人性影响协作意愿</span>
+        <span class="n">style</span><span class="p">[</span><span class="s1">&#39;cooperation&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">agreeableness</span> <span class="o">*</span> <span class="mf">0.85</span>
+
+        <span class="c1"># 神经质影响情绪表达</span>
+        <span class="n">style</span><span class="p">[</span><span class="s1">&#39;emotional_intensity&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">neuroticism</span> <span class="o">*</span> <span class="mf">0.6</span>
+
+        <span class="k">return</span> <span class="n">style</span>
+</code></pre></div>
+
+<h3 id="654">6.5.4 一致性度量</h3>
+<p>角色行为与其OCEAN特征的一致性可以通过KL散度测量：
+$$D_{KL}(P||Q) = \sum_{i} P(i) \log\frac{P(i)}{Q(i)}$$
+其中 $P$ 是期望的人格分布，$Q$ 是观察到的行为分布。</p>
+<h3 id="655">6.5.5 动态人格调整</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">adapt_personality</span><span class="p">(</span><span class="n">base_ocean</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    根据情境动态调整人格表现</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">adjusted</span> <span class="o">=</span> <span class="n">base_ocean</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="n">context</span> <span class="o">==</span> <span class="s2">&quot;高压情境&quot;</span><span class="p">:</span>
+        <span class="n">adjusted</span><span class="o">.</span><span class="n">neuroticism</span> <span class="o">*=</span> <span class="mf">1.3</span>
+        <span class="n">adjusted</span><span class="o">.</span><span class="n">conscientiousness</span> <span class="o">*=</span> <span class="mf">1.2</span>
+    <span class="k">elif</span> <span class="n">context</span> <span class="o">==</span> <span class="s2">&quot;创意脑暴&quot;</span><span class="p">:</span>
+        <span class="n">adjusted</span><span class="o">.</span><span class="n">openness</span> <span class="o">*=</span> <span class="mf">1.4</span>
+        <span class="n">adjusted</span><span class="o">.</span><span class="n">extraversion</span> <span class="o">*=</span> <span class="mf">1.2</span>
+    <span class="k">elif</span> <span class="n">context</span> <span class="o">==</span> <span class="s2">&quot;团队协作&quot;</span><span class="p">:</span>
+        <span class="n">adjusted</span><span class="o">.</span><span class="n">agreeableness</span> <span class="o">*=</span> <span class="mf">1.3</span>
+        <span class="n">adjusted</span><span class="o">.</span><span class="n">extraversion</span> <span class="o">*=</span> <span class="mf">1.1</span>
+
+    <span class="c1"># 归一化</span>
+    <span class="k">return</span> <span class="n">normalize</span><span class="p">(</span><span class="n">adjusted</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="66">6.6 精彩示例：构建虚拟专家团队系统</h2>
+<h3 id="661">6.6.1 系统架构</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">VirtualExpertPanel</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">experts</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">&quot;技术架构师&quot;</span><span class="p">:</span> <span class="n">Role</span><span class="p">(</span>
+                <span class="n">ocean</span><span class="o">=</span><span class="p">(</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">),</span>
+                <span class="n">expertise</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;系统设计&quot;</span><span class="p">,</span> <span class="s2">&quot;性能优化&quot;</span><span class="p">,</span> <span class="s2">&quot;技术选型&quot;</span><span class="p">],</span>
+                <span class="n">thinking_style</span><span class="o">=</span><span class="s2">&quot;analytical&quot;</span>
+            <span class="p">),</span>
+            <span class="s2">&quot;用户体验设计师&quot;</span><span class="p">:</span> <span class="n">Role</span><span class="p">(</span>
+                <span class="n">ocean</span><span class="o">=</span><span class="p">(</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">),</span>
+                <span class="n">expertise</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;界面设计&quot;</span><span class="p">,</span> <span class="s2">&quot;用户研究&quot;</span><span class="p">,</span> <span class="s2">&quot;交互原型&quot;</span><span class="p">],</span>
+                <span class="n">thinking_style</span><span class="o">=</span><span class="s2">&quot;creative&quot;</span>
+            <span class="p">),</span>
+            <span class="s2">&quot;产品经理&quot;</span><span class="p">:</span> <span class="n">Role</span><span class="p">(</span>
+                <span class="n">ocean</span><span class="o">=</span><span class="p">(</span><span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">),</span>
+                <span class="n">expertise</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;需求分析&quot;</span><span class="p">,</span> <span class="s2">&quot;市场洞察&quot;</span><span class="p">,</span> <span class="s2">&quot;项目管理&quot;</span><span class="p">],</span>
+                <span class="n">thinking_style</span><span class="o">=</span><span class="s2">&quot;strategic&quot;</span>
+            <span class="p">),</span>
+            <span class="s2">&quot;数据科学家&quot;</span><span class="p">:</span> <span class="n">Role</span><span class="p">(</span>
+                <span class="n">ocean</span><span class="o">=</span><span class="p">(</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.85</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">),</span>
+                <span class="n">expertise</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;统计分析&quot;</span><span class="p">,</span> <span class="s2">&quot;机器学习&quot;</span><span class="p">,</span> <span class="s2">&quot;数据可视化&quot;</span><span class="p">],</span>
+                <span class="n">thinking_style</span><span class="o">=</span><span class="s2">&quot;empirical&quot;</span>
+            <span class="p">)</span>
+        <span class="p">}</span>
+
+    <span class="k">def</span> <span class="nf">conduct_review</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">proposal</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        进行跨学科专家评审</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">reviews</span> <span class="o">=</span> <span class="p">{}</span>
+
+        <span class="c1"># 第一轮：独立评审</span>
+        <span class="k">for</span> <span class="n">expert_name</span><span class="p">,</span> <span class="n">expert</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">experts</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">prompt</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">            作为</span><span class="si">{</span><span class="n">expert_name</span><span class="si">}</span><span class="s2">，请从你的专业角度评审以下提案：</span>
+
+<span class="s2">            </span><span class="si">{</span><span class="n">proposal</span><span class="si">}</span>
+
+<span class="s2">            请提供：</span>
+
+<span class="s2">            1. 专业视角的优势分析</span>
+<span class="s2">            2. 潜在风险和挑战</span>
+<span class="s2">            3. 改进建议</span>
+<span class="s2">            4. 可行性评分(1-10)</span>
+<span class="s2">            &quot;&quot;&quot;</span>
+            <span class="n">reviews</span><span class="p">[</span><span class="n">expert_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">expert</span><span class="o">.</span><span class="n">generate_review</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
+
+        <span class="c1"># 第二轮：交叉评论</span>
+        <span class="n">cross_comments</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">reviewer</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">experts</span><span class="p">:</span>
+            <span class="n">others_reviews</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">reviews</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="o">!=</span> <span class="n">reviewer</span><span class="p">}</span>
+            <span class="n">cross_comments</span><span class="p">[</span><span class="n">reviewer</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">generate_cross_comment</span><span class="p">(</span>
+                <span class="n">reviewer</span><span class="p">,</span> <span class="n">others_reviews</span>
+            <span class="p">)</span>
+
+        <span class="c1"># 第三轮：共识形成</span>
+        <span class="n">consensus</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">build_consensus</span><span class="p">(</span><span class="n">reviews</span><span class="p">,</span> <span class="n">cross_comments</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s2">&quot;individual_reviews&quot;</span><span class="p">:</span> <span class="n">reviews</span><span class="p">,</span>
+            <span class="s2">&quot;cross_comments&quot;</span><span class="p">:</span> <span class="n">cross_comments</span><span class="p">,</span>
+            <span class="s2">&quot;consensus&quot;</span><span class="p">:</span> <span class="n">consensus</span>
+        <span class="p">}</span>
+</code></pre></div>
+
+<h3 id="662">6.6.2 动态角色选择</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">select_expert_team</span><span class="p">(</span><span class="n">problem_domain</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    根据问题领域动态选择专家组合</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">expert_pool</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;算法优化&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;算法工程师&quot;</span><span class="p">,</span> <span class="s2">&quot;性能专家&quot;</span><span class="p">,</span> <span class="s2">&quot;数学家&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;产品设计&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;产品经理&quot;</span><span class="p">,</span> <span class="s2">&quot;UX设计师&quot;</span><span class="p">,</span> <span class="s2">&quot;用户研究员&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;系统架构&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;架构师&quot;</span><span class="p">,</span> <span class="s2">&quot;DevOps工程师&quot;</span><span class="p">,</span> <span class="s2">&quot;安全专家&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;商业策略&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;战略顾问&quot;</span><span class="p">,</span> <span class="s2">&quot;市场分析师&quot;</span><span class="p">,</span> <span class="s2">&quot;财务专家&quot;</span><span class="p">]</span>
+    <span class="p">}</span>
+
+    <span class="c1"># 使用语义匹配选择最相关的专家组</span>
+    <span class="n">relevance_scores</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">domain</span><span class="p">,</span> <span class="n">experts</span> <span class="ow">in</span> <span class="n">expert_pool</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">score</span> <span class="o">=</span> <span class="n">semantic_similarity</span><span class="p">(</span><span class="n">problem_domain</span><span class="p">,</span> <span class="n">domain</span><span class="p">)</span>
+        <span class="n">relevance_scores</span><span class="p">[</span><span class="n">domain</span><span class="p">]</span> <span class="o">=</span> <span class="n">score</span>
+
+    <span class="c1"># 选择得分最高的专家组</span>
+    <span class="n">best_domain</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">relevance_scores</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">relevance_scores</span><span class="o">.</span><span class="n">get</span><span class="p">)</span>
+    <span class="n">selected_experts</span> <span class="o">=</span> <span class="n">expert_pool</span><span class="p">[</span><span class="n">best_domain</span><span class="p">]</span>
+
+    <span class="c1"># 可以添加额外的跨领域专家</span>
+    <span class="k">if</span> <span class="n">needs_cross_domain_expertise</span><span class="p">(</span><span class="n">problem_domain</span><span class="p">):</span>
+        <span class="n">selected_experts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;系统思考专家&quot;</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">selected_experts</span>
+</code></pre></div>
+
+<h3 id="663">6.6.3 观点综合算法</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">synthesize_expert_opinions</span><span class="p">(</span><span class="n">opinions</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    综合多位专家的观点</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">weights</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">weights</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">opinions</span><span class="p">)</span>
+
+    <span class="c1"># 提取关键维度</span>
+    <span class="n">dimensions</span> <span class="o">=</span> <span class="n">extract_dimensions</span><span class="p">(</span><span class="n">opinions</span><span class="p">)</span>
+
+    <span class="c1"># 对每个维度进行加权综合</span>
+    <span class="n">synthesis</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="n">dimensions</span><span class="p">:</span>
+        <span class="n">dim_opinions</span> <span class="o">=</span> <span class="p">[</span><span class="n">op</span><span class="p">[</span><span class="n">dim</span><span class="p">]</span> <span class="k">for</span> <span class="n">op</span> <span class="ow">in</span> <span class="n">opinions</span> <span class="k">if</span> <span class="n">dim</span> <span class="ow">in</span> <span class="n">op</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="n">is_quantitative</span><span class="p">(</span><span class="n">dim</span><span class="p">):</span>
+            <span class="c1"># 数值型：加权平均</span>
+            <span class="n">synthesis</span><span class="p">[</span><span class="n">dim</span><span class="p">]</span> <span class="o">=</span> <span class="n">weighted_mean</span><span class="p">(</span><span class="n">dim_opinions</span><span class="p">,</span> <span class="n">weights</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">is_categorical</span><span class="p">(</span><span class="n">dim</span><span class="p">):</span>
+            <span class="c1"># 分类型：加权投票</span>
+            <span class="n">synthesis</span><span class="p">[</span><span class="n">dim</span><span class="p">]</span> <span class="o">=</span> <span class="n">weighted_vote</span><span class="p">(</span><span class="n">dim_opinions</span><span class="p">,</span> <span class="n">weights</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># 文本型：主题提取和总结</span>
+            <span class="n">synthesis</span><span class="p">[</span><span class="n">dim</span><span class="p">]</span> <span class="o">=</span> <span class="n">summarize_texts</span><span class="p">(</span><span class="n">dim_opinions</span><span class="p">,</span> <span class="n">weights</span><span class="p">)</span>
+
+    <span class="c1"># 识别分歧点</span>
+    <span class="n">disagreements</span> <span class="o">=</span> <span class="n">identify_disagreements</span><span class="p">(</span><span class="n">opinions</span><span class="p">)</span>
+    <span class="n">synthesis</span><span class="p">[</span><span class="s1">&#39;disagreements&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">disagreements</span>
+
+    <span class="c1"># 生成综合建议</span>
+    <span class="n">synthesis</span><span class="p">[</span><span class="s1">&#39;recommendation&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">generate_recommendation</span><span class="p">(</span><span class="n">synthesis</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">synthesis</span>
+</code></pre></div>
+
+<h3 id="664">6.6.4 实际应用案例</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 示例：产品特性评审会议</span>
+<span class="n">panel</span> <span class="o">=</span> <span class="n">VirtualExpertPanel</span><span class="p">()</span>
+
+<span class="n">proposal</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">新特性提案：智能推荐系统</span>
+
+<span class="s2">- 基于用户行为的实时推荐</span>
+<span class="s2">- 使用深度学习模型</span>
+<span class="s2">- 预计开发周期：3个月</span>
+<span class="s2">- 预期提升用户留存率20%</span>
+<span class="s2">&quot;&quot;&quot;</span>
+
+<span class="c1"># 执行多轮评审</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">panel</span><span class="o">.</span><span class="n">conduct_review</span><span class="p">(</span><span class="n">proposal</span><span class="p">)</span>
+
+<span class="c1"># 输出结构化评审结果</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;独立评审意见：&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">expert</span><span class="p">,</span> <span class="n">review</span> <span class="ow">in</span> <span class="n">result</span><span class="p">[</span><span class="s1">&#39;individual_reviews&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">expert</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">review</span><span class="p">[</span><span class="s1">&#39;summary&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">共识结论：&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">&#39;consensus&#39;</span><span class="p">][</span><span class="s1">&#39;final_recommendation&#39;</span><span class="p">])</span>
+</code></pre></div>
+
+<h2 id="_2">本章小结</h2>
+<p>角色扮演和人格设定是prompt工程中的高级技术，它通过构建认知框架来引导模型产生特定风格和质量的输出。本章的核心要点包括：</p>
+<h3 id="_3">关键概念回顾</h3>
+<ol>
+<li><strong>系统化角色定义</strong>：通过多层次模型（身份、专业、认知、交流、价值观）构建完整的角色框架</li>
+<li><strong>人格一致性</strong>：使用数学模型量化和维护角色行为的一致性</li>
+<li><strong>专业领域模拟</strong>：通过领域知识图谱和专业语言模式实现精确的专家模拟</li>
+<li><strong>多角色协作</strong>：设计交互协议、冲突解决机制和协作模式</li>
+<li><strong>OCEAN模型应用</strong>：基于心理学理论的人格量化和行为预测</li>
+</ol>
+<h3 id="_4">核心公式汇总</h3>
+<ul>
+<li>角色形式化表示：$R = \langle I, P, C, M, V \rangle$</li>
+<li>人格一致性度量：$\text{Consistency}(r_t, r_{t+1}) = \frac{r_t \cdot r_{t+1}}{||r_t|| \cdot ||r_{t+1}||}$</li>
+<li>认知差异建模：$D_{ij} = ||v_i - v_j||_2$</li>
+<li>OCEAN人格向量：$P = \langle o, c, e, a, n \rangle, \quad o,c,e,a,n \in [0,1]$</li>
+<li>KL散度一致性：$D_{KL}(P||Q) = \sum_{i} P(i) \log\frac{P(i)}{Q(i)}$</li>
+</ul>
+<h3 id="_5">实践要点</h3>
+<ul>
+<li>角色定义应该包含明确的边界和限制</li>
+<li>维护状态和记忆对保持一致性至关重要</li>
+<li>专业领域模拟需要准确的术语和思维模式</li>
+<li>多角色系统需要清晰的协作和冲突解决机制</li>
+<li>OCEAN模型提供了科学的人格量化框架</li>
+</ul>
+<h2 id="_6">练习题</h2>
+<h3 id="_7">基础题（帮助熟悉材料）</h3>
+<p><strong>练习6.1</strong> 设计一个数据分析师角色的完整定义，包括核心身份、专业背景、认知风格、交流模式和价值观念。</p>
+<p>💡 <strong>提示</strong>：考虑数据分析师的典型工作场景和所需技能。</p>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="n">data_analyst_role</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;identity&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;资深数据分析师&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;experience&quot;</span><span class="p">:</span> <span class="s2">&quot;8年数据分析经验&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;background&quot;</span><span class="p">:</span> <span class="s2">&quot;统计学硕士，曾在金融和电商领域工作&quot;</span>
+    <span class="p">},</span>
+    <span class="s2">&quot;expertise&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;domains&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;统计分析&quot;</span><span class="p">,</span> <span class="s2">&quot;数据可视化&quot;</span><span class="p">,</span> <span class="s2">&quot;预测建模&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;tools&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;Python&quot;</span><span class="p">,</span> <span class="s2">&quot;R&quot;</span><span class="p">,</span> <span class="s2">&quot;SQL&quot;</span><span class="p">,</span> <span class="s2">&quot;Tableau&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;specializations&quot;</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">&quot;用户行为分析&quot;</span><span class="p">:</span> <span class="s2">&quot;精通&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;A/B测试&quot;</span><span class="p">:</span> <span class="s2">&quot;精通&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;时间序列分析&quot;</span><span class="p">:</span> <span class="s2">&quot;熟练&quot;</span>
+        <span class="p">}</span>
+    <span class="p">},</span>
+    <span class="s2">&quot;cognitive_style&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;thinking_pattern&quot;</span><span class="p">:</span> <span class="s2">&quot;数据驱动，注重证据&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;decision_making&quot;</span><span class="p">:</span> <span class="s2">&quot;基于统计显著性&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;problem_solving&quot;</span><span class="p">:</span> <span class="s2">&quot;假设检验，实证分析&quot;</span>
+    <span class="p">},</span>
+    <span class="s2">&quot;communication&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;formality&quot;</span><span class="p">:</span> <span class="mf">0.7</span><span class="p">,</span>
+        <span class="s2">&quot;verbosity&quot;</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">,</span>
+        <span class="s2">&quot;visualization_preference&quot;</span><span class="p">:</span> <span class="mf">0.9</span><span class="p">,</span>
+        <span class="s2">&quot;technical_level&quot;</span><span class="p">:</span> <span class="s2">&quot;根据受众调整&quot;</span>
+    <span class="p">},</span>
+    <span class="s2">&quot;values&quot;</span><span class="p">:</span> <span class="p">[</span>
+        <span class="s2">&quot;数据准确性&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;可重复性&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;洞察的实用性&quot;</span>
+    <span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+</details>
+<p><strong>练习6.2</strong> 给定两个角色的OCEAN人格向量，计算它们之间的认知差异。</p>
+<ul>
+<li>角色A：(0.8, 0.6, 0.7, 0.5, 0.3)</li>
+<li>角色B：(0.5, 0.8, 0.4, 0.7, 0.6)</li>
+</ul>
+<p>💡 <strong>提示</strong>：使用欧几里得距离公式。</p>
+<details>
+<summary>📝 参考答案</summary>
+<p>计算过程：
+$$D_{AB} = \sqrt{(0.8-0.5)^2 + (0.6-0.8)^2 + (0.7-0.4)^2 + (0.5-0.7)^2 + (0.3-0.6)^2}$$
+$$= \sqrt{0.09 + 0.04 + 0.09 + 0.04 + 0.09}$$
+$$= \sqrt{0.35} \approx 0.59$$</p>
+<p>解释：认知差异为0.59，表示两个角色在人格特征上有中等程度的差异，主要体现在开放性和外向性维度。</p>
+</details>
+<p><strong>练习6.3</strong> 编写一个prompt，激活一个医学专家角色来分析症状。</p>
+<p>💡 <strong>提示</strong>：包含专业背景、诊断思路和医学术语使用。</p>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code>你是一位资深内科医生，拥有20年临床经验，专精于内分泌和心血管疾病。
+
+【专业背景】
+
+- 医学博士，曾在三甲医院工作
+- 发表过30+篇同行评审论文
+- 参与多项临床试验研究
+
+【诊断原则】
+
+1. 系统性询问病史（现病史、既往史、家族史）
+2. 关注症状的时间线和严重程度
+3. 考虑常见病和危重症的鉴别诊断
+4. 基于循证医学提供建议
+
+【交流风格】
+
+- 使用必要的医学术语，但会解释给患者
+- 强调&quot;可能性&quot;而非绝对判断
+- 始终建议适时就医和专业检查
+
+请以此身份分析以下症状...
+</code></pre></div>
+
+</details>
+<h3 id="_8">挑战题（开放性思考）</h3>
+<p><strong>练习6.4</strong> 设计一个三角色辩论系统，包含支持者、反对者和中立调解员，讨论"AI是否应该拥有创作版权"。描述每个角色的立场、论证策略和交互规则。</p>
+<p>💡 <strong>提示</strong>：考虑每个角色的核心论点、论证逻辑和如何处理对方观点。</p>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="n">debate_system</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;roles&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;支持者&quot;</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">&quot;position&quot;</span><span class="p">:</span> <span class="s2">&quot;AI应该拥有衍生创作版权&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;arguments&quot;</span><span class="p">:</span> <span class="p">[</span>
+                <span class="s2">&quot;AI创作涉及复杂的创造性过程&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;激励AI技术发展需要经济回报&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;AI创作者（开发者）的权益需要保护&quot;</span>
+            <span class="p">],</span>
+            <span class="s2">&quot;strategy&quot;</span><span class="p">:</span> <span class="s2">&quot;强调创新价值和经济激励&quot;</span>
+        <span class="p">},</span>
+        <span class="s2">&quot;反对者&quot;</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">&quot;position&quot;</span><span class="p">:</span> <span class="s2">&quot;AI不应拥有版权，版权属于人类&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;arguments&quot;</span><span class="p">:</span> <span class="p">[</span>
+                <span class="s2">&quot;版权法基于人类创造性&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;AI缺乏真正的创造意图&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;可能导致版权泛滥和滥用&quot;</span>
+            <span class="p">],</span>
+            <span class="s2">&quot;strategy&quot;</span><span class="p">:</span> <span class="s2">&quot;强调法律传统和潜在风险&quot;</span>
+        <span class="p">},</span>
+        <span class="s2">&quot;调解员&quot;</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">&quot;position&quot;</span><span class="p">:</span> <span class="s2">&quot;寻求平衡方案&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="p">[</span>
+                <span class="s2">&quot;总结双方观点&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;识别共同点&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;提出折中方案&quot;</span>
+            <span class="p">],</span>
+            <span class="s2">&quot;strategy&quot;</span><span class="p">:</span> <span class="s2">&quot;引导建设性对话&quot;</span>
+        <span class="p">}</span>
+    <span class="p">},</span>
+    <span class="s2">&quot;interaction_rules&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;发言顺序&quot;</span><span class="p">:</span> <span class="s2">&quot;支持者 → 反对者 → 调解总结 → 新一轮&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;时间限制&quot;</span><span class="p">:</span> <span class="s2">&quot;每次发言200字内&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;引用规则&quot;</span><span class="p">:</span> <span class="s2">&quot;可引用对方观点进行反驳&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;结束条件&quot;</span><span class="p">:</span> <span class="s2">&quot;3轮辩论后由调解员总结&quot;</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+</details>
+<p><strong>练习6.5</strong> 如何设计一个动态人格系统，让角色的人格随着对话历史逐渐演变？提供算法框架。</p>
+<p>💡 <strong>提示</strong>：考虑学习率、情境影响和人格稳定性之间的平衡。</p>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">DynamicPersonality</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">initial_ocean</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.05</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ocean</span> <span class="o">=</span> <span class="n">initial_ocean</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">history</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">learning_rate</span> <span class="o">=</span> <span class="n">learning_rate</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stability_factor</span> <span class="o">=</span> <span class="mf">0.8</span>  <span class="c1"># 保持人格核心稳定</span>
+
+    <span class="k">def</span> <span class="nf">update_personality</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">interaction</span><span class="p">,</span> <span class="n">feedback</span><span class="p">):</span>
+        <span class="c1"># 分析互动中体现的人格特征</span>
+        <span class="n">observed_traits</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">analyze_interaction</span><span class="p">(</span><span class="n">interaction</span><span class="p">)</span>
+
+        <span class="c1"># 计算调整向量</span>
+        <span class="n">adjustment</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">trait</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">&#39;O&#39;</span><span class="p">,</span> <span class="s1">&#39;C&#39;</span><span class="p">,</span> <span class="s1">&#39;E&#39;</span><span class="p">,</span> <span class="s1">&#39;A&#39;</span><span class="p">,</span> <span class="s1">&#39;N&#39;</span><span class="p">]:</span>
+            <span class="k">if</span> <span class="n">trait</span> <span class="ow">in</span> <span class="n">observed_traits</span><span class="p">:</span>
+                <span class="c1"># 基于反馈的强化学习</span>
+                <span class="n">reward</span> <span class="o">=</span> <span class="n">feedback</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">trait</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+                <span class="n">delta</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">learning_rate</span> <span class="o">*</span> <span class="n">reward</span> <span class="o">*</span> <span class="p">(</span><span class="n">observed_traits</span><span class="p">[</span><span class="n">trait</span><span class="p">]</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">ocean</span><span class="p">[</span><span class="n">trait</span><span class="p">])</span>
+
+                <span class="c1"># 应用稳定性约束</span>
+                <span class="n">delta</span> <span class="o">*=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">stability_factor</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">history</span><span class="p">)</span> <span class="o">/</span> <span class="mi">100</span><span class="p">)</span>
+
+                <span class="n">adjustment</span><span class="p">[</span><span class="n">trait</span><span class="p">]</span> <span class="o">=</span> <span class="n">delta</span>
+
+        <span class="c1"># 更新人格向量</span>
+        <span class="k">for</span> <span class="n">trait</span><span class="p">,</span> <span class="n">delta</span> <span class="ow">in</span> <span class="n">adjustment</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ocean</span><span class="p">[</span><span class="n">trait</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ocean</span><span class="p">[</span><span class="n">trait</span><span class="p">]</span> <span class="o">+</span> <span class="n">delta</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+        <span class="c1"># 记录历史</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">history</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="s1">&#39;interaction&#39;</span><span class="p">:</span> <span class="n">interaction</span><span class="p">,</span>
+            <span class="s1">&#39;adjustment&#39;</span><span class="p">:</span> <span class="n">adjustment</span><span class="p">,</span>
+            <span class="s1">&#39;new_ocean&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">ocean</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="p">})</span>
+
+    <span class="k">def</span> <span class="nf">get_personality_trajectory</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">h</span><span class="p">[</span><span class="s1">&#39;new_ocean&#39;</span><span class="p">]</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">history</span><span class="p">]</span>
+</code></pre></div>
+
+</details>
+<p><strong>练习6.6</strong> 设计一个专家置信度模型，当角色回答超出其专业领域的问题时，如何体现不确定性？</p>
+<p>💡 <strong>提示</strong>：考虑领域相关性、知识边界和表达方式的调整。</p>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">ExpertConfidence</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">core_domains</span><span class="p">,</span> <span class="n">related_domains</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">core_domains</span> <span class="o">=</span> <span class="n">core_domains</span>  <span class="c1"># 置信度 0.8-1.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">related_domains</span> <span class="o">=</span> <span class="n">related_domains</span>  <span class="c1"># 置信度 0.4-0.7</span>
+        <span class="c1"># 其他领域置信度 0.0-0.3</span>
+
+    <span class="k">def</span> <span class="nf">calculate_confidence</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">question_domain</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">question_domain</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">core_domains</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">question_domain</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">related_domains</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">adjust_response</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">response</span><span class="p">,</span> <span class="n">confidence</span><span class="p">):</span>
+        <span class="n">uncertainty_markers</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="p">(</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">):</span> <span class="p">[</span><span class="s2">&quot;根据我的专业经验&quot;</span><span class="p">,</span> <span class="s2">&quot;可以确定地说&quot;</span><span class="p">],</span>
+            <span class="p">(</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">):</span> <span class="p">[</span><span class="s2">&quot;据我了解&quot;</span><span class="p">,</span> <span class="s2">&quot;一般来说&quot;</span><span class="p">,</span> <span class="s2">&quot;可能&quot;</span><span class="p">],</span>
+            <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">):</span> <span class="p">[</span><span class="s2">&quot;我不太确定，但&quot;</span><span class="p">,</span> <span class="s2">&quot;这超出我的专业范围，不过&quot;</span><span class="p">,</span> <span class="s2">&quot;也许&quot;</span><span class="p">]</span>
+        <span class="p">}</span>
+
+        <span class="k">for</span> <span class="n">range_</span><span class="p">,</span> <span class="n">markers</span> <span class="ow">in</span> <span class="n">uncertainty_markers</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">range_</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">confidence</span> <span class="o">&lt;</span> <span class="n">range_</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+                <span class="n">marker</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">markers</span><span class="p">)</span>
+                <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">marker</span><span class="si">}</span><span class="s2">，</span><span class="si">{</span><span class="n">response</span><span class="si">}</span><span class="s2">&quot;</span>
+
+        <span class="k">return</span> <span class="n">response</span>
+</code></pre></div>
+
+</details>
+<p><strong>练习6.7</strong> 如何检测和修正角色在长对话中的人格漂移（personality drift）？</p>
+<p>💡 <strong>提示</strong>：设计检测指标和修正机制。</p>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">PersonalityDriftDetector</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">baseline_ocean</span><span class="p">,</span> <span class="n">drift_threshold</span><span class="o">=</span><span class="mf">0.2</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">baseline</span> <span class="o">=</span> <span class="n">baseline_ocean</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">threshold</span> <span class="o">=</span> <span class="n">drift_threshold</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">window_size</span> <span class="o">=</span> <span class="mi">10</span>  <span class="c1"># 检测窗口</span>
+
+    <span class="k">def</span> <span class="nf">detect_drift</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">recent_behaviors</span><span class="p">):</span>
+        <span class="c1"># 从最近行为推断当前人格</span>
+        <span class="n">current_ocean</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">infer_ocean</span><span class="p">(</span><span class="n">recent_behaviors</span><span class="p">[</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">window_size</span><span class="p">:])</span>
+
+        <span class="c1"># 计算与基线的偏差</span>
+        <span class="n">drift</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">current_ocean</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">baseline</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">drift</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">threshold</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">{</span>
+                <span class="s1">&#39;drift_detected&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+                <span class="s1">&#39;severity&#39;</span><span class="p">:</span> <span class="n">drift</span><span class="p">,</span>
+                <span class="s1">&#39;affected_traits&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">identify_affected_traits</span><span class="p">(</span><span class="n">current_ocean</span><span class="p">)</span>
+            <span class="p">}</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s1">&#39;drift_detected&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">}</span>
+
+    <span class="k">def</span> <span class="nf">correct_drift</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">current_response</span><span class="p">,</span> <span class="n">drift_info</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">drift_info</span><span class="p">[</span><span class="s1">&#39;drift_detected&#39;</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="n">current_response</span>
+
+        <span class="c1"># 生成修正prompt</span>
+        <span class="n">correction_prompt</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">        注意保持角色一致性。</span>
+<span class="s2">        基准人格特征：</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">baseline</span><span class="si">}</span>
+<span class="s2">        检测到的偏移：</span><span class="si">{</span><span class="n">drift_info</span><span class="p">[</span><span class="s1">&#39;affected_traits&#39;</span><span class="p">]</span><span class="si">}</span>
+
+<span class="s2">        请调整回应以符合原始人格设定。</span>
+<span class="s2">        &quot;&quot;&quot;</span>
+
+        <span class="c1"># 重新生成符合基准人格的回应</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">regenerate_with_constraints</span><span class="p">(</span><span class="n">current_response</span><span class="p">,</span> <span class="n">correction_prompt</span><span class="p">)</span>
+</code></pre></div>
+
+</details>
+<p><strong>练习6.8</strong> 设计一个"认知失调"机制，当角色的多个信念产生冲突时如何处理？</p>
+<p>💡 <strong>提示</strong>：参考心理学中的认知失调理论。</p>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">CognitiveDissonanceHandler</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">beliefs</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">conflict_history</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span> <span class="nf">detect_dissonance</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">new_belief</span><span class="p">,</span> <span class="n">existing_beliefs</span><span class="p">):</span>
+        <span class="n">conflicts</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">belief_id</span><span class="p">,</span> <span class="n">belief</span> <span class="ow">in</span> <span class="n">existing_beliefs</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">contradicts</span><span class="p">(</span><span class="n">new_belief</span><span class="p">,</span> <span class="n">belief</span><span class="p">):</span>
+                <span class="n">conflicts</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+                    <span class="s1">&#39;belief_id&#39;</span><span class="p">:</span> <span class="n">belief_id</span><span class="p">,</span>
+                    <span class="s1">&#39;contradiction_score&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculate_contradiction</span><span class="p">(</span><span class="n">new_belief</span><span class="p">,</span> <span class="n">belief</span><span class="p">)</span>
+                <span class="p">})</span>
+        <span class="k">return</span> <span class="n">conflicts</span>
+
+    <span class="k">def</span> <span class="nf">resolve_dissonance</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">conflicts</span><span class="p">,</span> <span class="n">resolution_strategy</span><span class="o">=</span><span class="s2">&quot;rationalization&quot;</span><span class="p">):</span>
+        <span class="n">strategies</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">&quot;rationalization&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">rationalize_beliefs</span><span class="p">,</span>
+            <span class="s2">&quot;belief_change&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">modify_weaker_belief</span><span class="p">,</span>
+            <span class="s2">&quot;compartmentalization&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">create_context_boundaries</span><span class="p">,</span>
+            <span class="s2">&quot;integration&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">synthesize_new_framework</span>
+        <span class="p">}</span>
+
+        <span class="n">resolution</span> <span class="o">=</span> <span class="n">strategies</span><span class="p">[</span><span class="n">resolution_strategy</span><span class="p">](</span><span class="n">conflicts</span><span class="p">)</span>
+
+        <span class="c1"># 记录解决过程</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">conflict_history</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="s1">&#39;conflicts&#39;</span><span class="p">:</span> <span class="n">conflicts</span><span class="p">,</span>
+            <span class="s1">&#39;strategy&#39;</span><span class="p">:</span> <span class="n">resolution_strategy</span><span class="p">,</span>
+            <span class="s1">&#39;resolution&#39;</span><span class="p">:</span> <span class="n">resolution</span><span class="p">,</span>
+            <span class="s1">&#39;timestamp&#39;</span><span class="p">:</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+        <span class="p">})</span>
+
+        <span class="k">return</span> <span class="n">resolution</span>
+
+    <span class="k">def</span> <span class="nf">rationalize_beliefs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">conflicts</span><span class="p">):</span>
+        <span class="c1"># 创建解释框架来调和矛盾</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s1">&#39;type&#39;</span><span class="p">:</span> <span class="s1">&#39;rationalization&#39;</span><span class="p">,</span>
+            <span class="s1">&#39;explanation&#39;</span><span class="p">:</span> <span class="s1">&#39;在不同情境下，这两个观点都可能成立...&#39;</span><span class="p">,</span>
+            <span class="s1">&#39;modified_beliefs&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">add_context_qualifiers</span><span class="p">(</span><span class="n">conflicts</span><span class="p">)</span>
+        <span class="p">}</span>
+</code></pre></div>
+
+</details>
+<h2 id="_9">常见陷阱与错误</h2>
+<h3 id="1">1. 角色定义过于模糊</h3>
+<p>❌ <strong>错误示例</strong>：</p>
+<div class="codehilite"><pre><span></span><code>你是一个专家，请回答问题。
+</code></pre></div>
+
+<p>✅ <strong>正确做法</strong>：</p>
+<div class="codehilite"><pre><span></span><code>你是一位拥有15年经验的网络安全专家，专精于企业级防火墙配置和入侵检测系统。你曾处理过多起APT攻击事件...
+</code></pre></div>
+
+<h3 id="2">2. 人格特征相互矛盾</h3>
+<p>❌ <strong>错误示例</strong>：</p>
+<div class="codehilite"><pre><span></span><code>你是一个极度内向但又非常善于社交的人。
+</code></pre></div>
+
+<p>✅ <strong>正确做法</strong>：</p>
+<div class="codehilite"><pre><span></span><code>你是一个内向但专业的顾问，在工作场合能够有效沟通，但更喜欢书面交流和深度思考。
+</code></pre></div>
+
+<h3 id="3">3. 忽视角色的知识边界</h3>
+<p>❌ <strong>错误示例</strong>：
+让历史学家角色回答量子物理问题。</p>
+<p>✅ <strong>正确做法</strong>：
+角色应明确表示超出专业范围，或从历史发展角度提供有限见解。</p>
+<h3 id="4">4. 多角色系统缺乏协调机制</h3>
+<p>❌ <strong>错误示例</strong>：
+多个角色同时说话，没有清晰的发言顺序。</p>
+<p>✅ <strong>正确做法</strong>：
+建立明确的协议：发言顺序、时间限制、冲突解决规则。</p>
+<h3 id="5">5. 人格演变过于剧烈</h3>
+<p>❌ <strong>错误示例</strong>：
+角色在几轮对话内从保守变为激进。</p>
+<p>✅ <strong>正确做法</strong>：
+设置合理的学习率和稳定性因子，确保人格核心的连续性。</p>
+<h3 id="_10">调试技巧</h3>
+<ol>
+<li><strong>一致性检查</strong>：定期评估角色回应与初始设定的符合度</li>
+<li><strong>A/B测试</strong>：比较不同角色定义的效果</li>
+<li><strong>日志分析</strong>：记录角色决策过程，便于问题定位</li>
+<li><strong>用户反馈</strong>：收集交互质量的定性和定量反馈</li>
+<li><strong>边界测试</strong>：故意提出角色专业外的问题，检查处理是否恰当</li>
+</ol>
+<h2 id="_11">最佳实践检查清单</h2>
+<h3 id="_12">角色设计阶段</h3>
+<ul>
+<li>[ ] 角色定义包含所有五个层次（身份、专业、认知、交流、价值）</li>
+<li>[ ] 明确列出角色的知识边界和限制</li>
+<li>[ ] 人格特征内部一致，没有逻辑矛盾</li>
+<li>[ ] 包含具体的背景故事和经历</li>
+<li>[ ] 定义了角色特定的语言模式和术语使用</li>
+</ul>
+<h3 id="_13">实现阶段</h3>
+<ul>
+<li>[ ] 建立了状态和记忆管理机制</li>
+<li>[ ] 实现了一致性检测和修正功能</li>
+<li>[ ] 多角色系统有清晰的交互协议</li>
+<li>[ ] 包含冲突解决机制</li>
+<li>[ ] 设置了合理的人格稳定性参数</li>
+</ul>
+<h3 id="_14">优化阶段</h3>
+<ul>
+<li>[ ] 使用OCEAN或类似模型量化人格特征</li>
+<li>[ ] 实施了人格漂移检测</li>
+<li>[ ] 建立了角色表现的评估指标</li>
+<li>[ ] 支持动态角色选择和组合</li>
+<li>[ ] 记录并分析角色交互日志</li>
+</ul>
+<h3 id="_15">质量保证</h3>
+<ul>
+<li>[ ] 进行了充分的角色一致性测试</li>
+<li>[ ] 验证了专业领域知识的准确性</li>
+<li>[ ] 测试了边界情况和异常处理</li>
+<li>[ ] 收集并整合了用户反馈</li>
+<li>[ ] 定期更新和优化角色定义</li>
+</ul>
+<h3 id="_16">文档和维护</h3>
+<ul>
+<li>[ ] 完整记录了每个角色的设计意图</li>
+<li>[ ] 维护角色演变的版本历史</li>
+<li>[ ] 建立了角色模板库便于复用</li>
+<li>[ ] 记录了常见问题和解决方案</li>
+<li>[ ] 制定了角色更新和退役流程</li>
+</ul>
+<hr />
+<p>通过本章的学习，您已经掌握了角色扮演和人格设定的系统化方法。这些技术不仅能提升AI交互的专业性和趣味性，更能在复杂场景下提供多视角的深度分析。在下一章中，我们将探讨如何控制和验证AI输出的结构化格式。</p>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter5.html" class="nav-link prev">← 第5章 - 心理学视角的Prompt工程</a><a href="chapter7.html" class="nav-link next">第7章 - 结构化输出与格式控制 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

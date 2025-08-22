@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>第2章 - Few-Shot Learning与示例工程</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Prompt Engineering 完全指南</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第1章 - 基础概念与原理</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第2章 - Few-Shot Learning与示例工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第3章 - Chain-of-Thought推理链设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第4章 - 伪代码风格的Prompt设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第5章 - 心理学视角的Prompt工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第6章 - 角色扮演与人格设定</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第7章 - 结构化输出与格式控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第8章 - 多轮对话与上下文管理</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第9章 - Prompt模板与复用架构</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第10章 - 错误处理与调试技巧</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第11章 - 安全性与对抗性Prompt</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第12章 - 多模态Prompt工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第13章 - 自动化Prompt优化</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第14章 - 评估与基准测试</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第15章 - 领域特定Prompt设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第16章 - 前沿研究与未来趋势</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="2-few-shot-learning">第2章 - Few-Shot Learning与示例工程</h1>
+<p>在上一章中，我们探讨了prompt engineering的基础概念和理论框架。本章将深入研究few-shot learning这一核心技术，它让语言模型能够通过少量示例快速适应新任务。我们将从信息论和认知科学的角度理解示例学习的本质，掌握示例选择和组织的工程方法，并构建能够处理海量示例的智能检索系统。通过本章学习，您将能够设计出既高效又鲁棒的few-shot prompt系统。</p>
+<h2 id="21-few-shotone-shotzero-shot">2.1 Few-Shot、One-Shot与Zero-Shot的本质区别</h2>
+<h3 id="211">2.1.1 定义与边界</h3>
+<p>从形式化角度，我们可以将不同的shot设置定义为：</p>
+<p>$$P(y|x, \theta) = \begin{cases}
+f_\theta(x) &amp; \text{zero-shot} \\
+f_\theta(x | \{(x_1, y_1)\}) &amp; \text{one-shot} \\
+f_\theta(x | \{(x_i, y_i)\}_{i=1}^k) &amp; \text{k-shot}
+\end{cases}$$
+其中 $\theta$ 表示模型参数，$(x_i, y_i)$ 为示例对。</p>
+<h3 id="212">2.1.2 信息论视角</h3>
+<p>从信息论角度，示例提供的信息量可以用互信息(Mutual Information)衡量：
+$$I(Y; E) = H(Y) - H(Y|E)$$
+其中 $E$ 表示示例集合，$H(Y)$ 是输出的熵，$H(Y|E)$ 是给定示例后的条件熵。</p>
+<p><strong>Zero-Shot的挑战</strong>：</p>
+<ul>
+<li>完全依赖预训练知识</li>
+<li>任务定义必须极其清晰</li>
+<li>适合well-defined的标准任务</li>
+</ul>
+<p><strong>One-Shot的平衡</strong>：</p>
+<ul>
+<li>提供最小化的任务示范</li>
+<li>减少过拟合单一模式的风险</li>
+<li>适合概念清晰但需要格式示例的任务</li>
+</ul>
+<p><strong>Few-Shot的优势</strong>：</p>
+<ul>
+<li>覆盖任务空间的多个模式</li>
+<li>隐式学习任务的分布特征</li>
+<li>通过多样性提高泛化能力</li>
+</ul>
+<h3 id="213">2.1.3 认知负荷与示例数量</h3>
+<div class="codehilite"><pre><span></span><code>认知负荷曲线：
+性能↑
+    │     ╱─────── 饱和区
+    │   ╱ 
+    │ ╱   最优区间
+    │╱
+    └────────────→ 示例数量
+    0  1  3-5  10+
+</code></pre></div>
+
+<p>研究表明，3-5个示例通常达到性能收益的拐点，这与人类的工作记忆容量(7±2)理论相吻合。</p>
+<h2 id="22">2.2 示例选择策略：从随机到智能</h2>
+<h3 id="221">2.2.1 示例质量的多维评估</h3>
+<p>优质示例应该满足以下特征矩阵：</p>
+<p>| 维度 | 权重 | 评估指标 |</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>权重</th>
+<th>评估指标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>代表性</td>
+<td>0.3</td>
+<td>与任务分布的KL散度</td>
+</tr>
+<tr>
+<td>多样性</td>
+<td>0.25</td>
+<td>示例间的平均余弦距离</td>
+</tr>
+<tr>
+<td>清晰度</td>
+<td>0.2</td>
+<td>输入输出的互信息</td>
+</tr>
+<tr>
+<td>简洁性</td>
+<td>0.15</td>
+<td>Token长度的倒数</td>
+</tr>
+<tr>
+<td>边界性</td>
+<td>0.1</td>
+<td>包含边界情况的数量</td>
+</tr>
+</tbody>
+</table>
+<h3 id="222">2.2.2 主动学习策略</h3>
+<p><strong>不确定性采样</strong>：
+选择模型最不确定的样本作为示例：
+$$x^* = \arg\max_x H(P(y|x))$$
+<strong>多样性采样</strong>：
+最大化示例集合的多样性：
+$$\mathcal{E}^* = \arg\max_{\mathcal{E}} \sum_{i,j \in \mathcal{E}, i \neq j} d(x_i, x_j)$$</p>
+<h3 id="223">2.2.3 对抗性示例的价值</h3>
+<p>策略性地包含"反例"可以显著提升模型的判别能力：</p>
+<div class="codehilite"><pre><span></span><code>正例：输入：&quot;这部电影真是太精彩了！&quot; → 输出：&quot;正面&quot;
+反例：输入：&quot;这部电影真是太糟糕了！&quot; → 输出：&quot;负面&quot;
+边界：输入：&quot;这部电影还行吧。&quot; → 输出：&quot;中性&quot;
+</code></pre></div>
+
+<h2 id="23">2.3 示例顺序的影响：顺序偏差与优化</h2>
+<h3 id="231">2.3.1 序列位置效应</h3>
+<p>实验数据显示，示例位置对模型影响的权重分布近似为：
+$$w_i = \alpha \cdot e^{-\beta \cdot i} + \gamma \cdot \mathbb{1}_{i \in \{1, n\}}$$
+其中首位效应(primacy)和近因效应(recency)最为显著。</p>
+<h3 id="232">2.3.2 渐进式难度设计</h3>
+<p>采用课程学习(Curriculum Learning)思想组织示例：</p>
+<div class="codehilite"><pre><span></span><code>Level 1: 基础模式识别
+示例1: 简单直接的案例
+↓
+Level 2: 变体处理
+示例2-3: 包含常见变化
+↓  
+Level 3: 边界情况
+示例4-5: 复杂或异常案例
+</code></pre></div>
+
+<h3 id="233">2.3.3 交错式布局优化</h3>
+<p>通过交错不同类型的示例，防止模型陷入局部模式：</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 伪代码风格的示例排序</span>
+<span class="k">def</span> <span class="nf">optimize_example_order</span><span class="p">(</span><span class="n">examples</span><span class="p">):</span>
+    <span class="n">clusters</span> <span class="o">=</span> <span class="n">cluster_by_similarity</span><span class="p">(</span><span class="n">examples</span><span class="p">)</span>
+    <span class="n">ordered</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">while</span> <span class="nb">any</span><span class="p">(</span><span class="n">clusters</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">cluster</span> <span class="ow">in</span> <span class="n">clusters</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">cluster</span><span class="p">:</span>
+                <span class="n">ordered</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cluster</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">ordered</span>
+</code></pre></div>
+
+<h2 id="24">2.4 大规模示例管理的工程实践</h2>
+<h3 id="241">2.4.1 分层示例库架构</h3>
+<div class="codehilite"><pre><span></span><code>示例库架构：
+┌─────────────────────────────┐
+│      元示例 (Meta)          │ ← 任务定义模板
+├─────────────────────────────┤
+│      核心示例 (Core)        │ ← 高质量标注
+├─────────────────────────────┤
+│    领域示例 (Domain)        │ ← 特定领域
+├─────────────────────────────┤
+│    长尾示例 (Long-tail)     │ ← 边缘案例
+└─────────────────────────────┘
+</code></pre></div>
+
+<h3 id="242">2.4.2 示例版本控制</h3>
+<p>采用Git-like的版本管理机制：</p>
+<div class="codehilite"><pre><span></span><code><span class="nt">example_v2.1</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">parent</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">example_v2.0</span>
+<span class="w">  </span><span class="nt">changes</span><span class="p">:</span>
+
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">output_format</span>
+<span class="w">      </span><span class="nt">reason</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;添加结构化字段&quot;</span>
+
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">explanation</span><span class="w">  </span>
+<span class="w">      </span><span class="nt">reason</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;增强可解释性&quot;</span>
+<span class="w">  </span><span class="nt">performance_delta</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">+3.2%</span>
+<span class="w">  </span><span class="nt">tested_models</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">gpt-4</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">claude-3</span><span class="p p-Indicator">]</span>
+</code></pre></div>
+
+<h3 id="243">2.4.3 缓存与预计算策略</h3>
+<p><strong>层级缓存系统</strong>：</p>
+<ul>
+<li>L1: 热点示例的embedding缓存</li>
+<li>L2: 常用组合的预计算结果</li>
+<li>L3: 完整示例库的索引结构</li>
+</ul>
+<p>缓存命中率优化公式：
+$$\text{Hit Rate} = \frac{\sum_{i} f_i \cdot \mathbb{1}_{i \in cache}}{\sum_{i} f_i}$$
+其中 $f_i$ 为示例 $i$ 的访问频率。</p>
+<h2 id="25">2.5 动态示例检索系统设计</h2>
+<h3 id="251">2.5.1 向量化与索引构建</h3>
+<p><strong>多粒度向量表示</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 示例的多层次编码</span>
+<span class="k">class</span> <span class="nc">ExampleEmbedding</span><span class="p">:</span>
+    <span class="n">semantic_vec</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span>     <span class="c1"># 语义向量 (768d)</span>
+    <span class="n">syntactic_vec</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span>    <span class="c1"># 句法特征 (128d)  </span>
+    <span class="n">task_vec</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span>         <span class="c1"># 任务特征 (64d)</span>
+    <span class="n">quality_score</span><span class="p">:</span> <span class="nb">float</span>       <span class="c1"># 质量分数</span>
+</code></pre></div>
+
+<p><strong>混合索引策略</strong>：</p>
+<div class="codehilite"><pre><span></span><code>查询流程：
+输入查询 → 粗筛(LSH) → 精排(HNSW) → 重排序(Cross-Encoder)
+   ↓           ↓              ↓                ↓
+ 10ms      候选1000个      Top-100          Top-K
+</code></pre></div>
+
+<h3 id="252">2.5.2 相似度度量的选择</h3>
+<p>不同场景下的度量函数：</p>
+<p>| 场景 | 度量函数 | 计算复杂度 | 适用性 |</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>度量函数</th>
+<th>计算复杂度</th>
+<th>适用性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>语义匹配</td>
+<td>余弦相似度</td>
+<td>O(d)</td>
+<td>通用</td>
+</tr>
+<tr>
+<td>精确匹配</td>
+<td>欧氏距离</td>
+<td>O(d)</td>
+<td>数值任务</td>
+</tr>
+<tr>
+<td>分布匹配</td>
+<td>JS散度</td>
+<td>O(d log d)</td>
+<td>概率任务</td>
+</tr>
+<tr>
+<td>结构匹配</td>
+<td>编辑距离</td>
+<td>O(n²)</td>
+<td>代码/公式</td>
+</tr>
+</tbody>
+</table>
+<h3 id="253-k-nn">2.5.3 k-NN检索的优化</h3>
+<p><strong>自适应k值选择</strong>：
+$$k^* = \arg\min_k \lambda \cdot k + (1-\lambda) \cdot \text{Uncertainty}(k)$$
+其中不确定性定义为：
+$$\text{Uncertainty}(k) = -\sum_{i=1}^k \frac{s_i}{\sum_j s_j} \log \frac{s_i}{\sum_j s_j}$$</p>
+<p>$s_i$ 为第 $i$ 个近邻的相似度分数。</p>
+<h3 id="254">2.5.4 实时检索管道</h3>
+<div class="codehilite"><pre><span></span><code>检索管道架构：
+┌──────────┐    ┌──────────┐    ┌──────────┐
+│  请求队列  │───▶│ 向量检索  │───▶│  后处理   │
+└──────────┘    └──────────┘    └──────────┘
+      │              │               │
+      ▼              ▼               ▼
+  批处理优化      GPU加速        去重&amp;排序
+</code></pre></div>
+
+<p><strong>性能基准</strong>：</p>
+<ul>
+<li>P50延迟: &lt; 20ms</li>
+<li>P99延迟: &lt; 100ms  </li>
+<li>QPS: &gt; 10000</li>
+<li>召回率: &gt; 95%</li>
+</ul>
+<h3 id="255">2.5.5 增量学习与反馈循环</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 伪代码：在线学习流程</span>
+<span class="k">def</span> <span class="nf">update_retrieval_model</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">selected_examples</span><span class="p">,</span> <span class="n">feedback</span><span class="p">):</span>
+    <span class="c1"># 1. 收集反馈信号</span>
+    <span class="n">reward</span> <span class="o">=</span> <span class="n">compute_reward</span><span class="p">(</span><span class="n">feedback</span><span class="p">)</span>
+
+    <span class="c1"># 2. 更新示例权重</span>
+    <span class="k">for</span> <span class="n">example</span> <span class="ow">in</span> <span class="n">selected_examples</span><span class="p">:</span>
+        <span class="n">example</span><span class="o">.</span><span class="n">weight</span> <span class="o">*=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">learning_rate</span> <span class="o">*</span> <span class="n">reward</span><span class="p">)</span>
+
+    <span class="c1"># 3. 更新检索模型</span>
+    <span class="k">if</span> <span class="n">reward</span> <span class="o">&lt;</span> <span class="n">threshold</span><span class="p">:</span>
+        <span class="n">negative_samples</span><span class="o">.</span><span class="n">add</span><span class="p">((</span><span class="n">query</span><span class="p">,</span> <span class="n">selected_examples</span><span class="p">))</span>
+        <span class="n">retrain_encoder</span><span class="p">(</span><span class="n">negative_samples</span><span class="p">)</span>
+
+    <span class="c1"># 4. 更新索引</span>
+    <span class="k">if</span> <span class="n">index_staleness</span> <span class="o">&gt;</span> <span class="n">max_staleness</span><span class="p">:</span>
+        <span class="n">rebuild_index</span><span class="p">()</span>
+</code></pre></div>
+
+<h2 id="_1">本章小结</h2>
+<p>本章深入探讨了few-shot learning在prompt engineering中的核心地位。我们从信息论角度理解了不同shot设置的本质区别，掌握了示例选择的多种策略，分析了示例顺序对模型性能的影响，并构建了可扩展的示例管理和检索系统。</p>
+<p><strong>关键要点</strong>：</p>
+<ol>
+<li><strong>Shot数量选择</strong>：3-5个示例通常是性价比最优的选择，过多示例带来边际收益递减</li>
+<li><strong>示例质量 &gt; 数量</strong>：一个高质量示例胜过多个平庸示例</li>
+<li><strong>顺序影响显著</strong>：首尾示例权重最高，应放置最重要的模式</li>
+<li><strong>动态检索价值</strong>：基于上下文的示例选择可提升20-40%的任务性能</li>
+<li><strong>工程化思维</strong>：大规模示例管理需要系统化的架构设计</li>
+</ol>
+<p><strong>核心公式回顾</strong>：</p>
+<ul>
+<li>互信息度量：$I(Y; E) = H(Y) - H(Y|E)$</li>
+<li>位置权重：$w_i = \alpha \cdot e^{-\beta \cdot i} + \gamma \cdot \mathbb{1}_{i \in \{1, n\}}$</li>
+<li>自适应k值：$k^* = \arg\min_k \lambda \cdot k + (1-\lambda) \cdot \text{Uncertainty}(k)$</li>
+</ul>
+<h2 id="_2">练习题</h2>
+<h3 id="_3">基础题</h3>
+<p><strong>练习2.1</strong> 给定一个情感分析任务，设计一组3-shot示例，要求覆盖正面、负面和中性情感。</p>
+<p>💡 <strong>提示</strong>：考虑选择情感表达明确且具有代表性的例子。</p>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code>示例1 (正面)：
+输入：&quot;今天收到了心仪已久的工作offer，整个团队都很专业，期待未来的合作！&quot;
+输出：&quot;正面&quot;
+
+示例2 (负面)：
+输入：&quot;产品质量太差了，客服态度还特别恶劣，完全不推荐购买。&quot;  
+输出：&quot;负面&quot;
+
+示例3 (中性)：
+输入：&quot;这家餐厅的位置在市中心，营业时间是早上9点到晚上10点。&quot;
+输出：&quot;中性&quot;
+</code></pre></div>
+
+<p>关键点：</p>
+<ul>
+<li>正负例子情感词明确</li>
+<li>中性例子纯陈述事实</li>
+<li>长度适中，避免过长影响模型注意力</li>
+</ul>
+</details>
+<p><strong>练习2.2</strong> 计算以下示例集合的多样性分数（使用平均余弦距离）。</p>
+<p>给定三个示例的向量表示：</p>
+<ul>
+<li>E1: [0.8, 0.6, 0.0]</li>
+<li>E2: [0.6, 0.8, 0.0]  </li>
+<li>E3: [0.0, 0.0, 1.0]</li>
+</ul>
+<p>💡 <strong>提示</strong>：余弦相似度 = $\frac{a \cdot b}{||a|| \cdot ||b||}$，距离 = 1 - 相似度</p>
+<details>
+<summary>📝 参考答案</summary>
+<p>计算过程：</p>
+<ol>
+<li>归一化向量（已经是单位向量）</li>
+<li>
+<p>计算两两余弦相似度：
+   - sim(E1, E2) = 0.8×0.6 + 0.6×0.8 + 0×0 = 0.96
+   - sim(E1, E3) = 0.8×0 + 0.6×0 + 0×1 = 0
+   - sim(E2, E3) = 0.6×0 + 0.8×0 + 0×1 = 0</p>
+</li>
+<li>
+<p>转换为距离：
+   - d(E1, E2) = 1 - 0.96 = 0.04
+   - d(E1, E3) = 1 - 0 = 1.0
+   - d(E2, E3) = 1 - 0 = 1.0</p>
+</li>
+<li>
+<p>平均距离 = (0.04 + 1.0 + 1.0) / 3 = 0.68</p>
+</li>
+</ol>
+<p>多样性分数：0.68（较高，说明示例覆盖不同模式）</p>
+</details>
+<p><strong>练习2.3</strong> 设计一个简单的示例缓存策略，支持LRU(Least Recently Used)淘汰。</p>
+<p>💡 <strong>提示</strong>：考虑使用双向链表和哈希表的组合。</p>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">ExampleCache</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">capacity</span><span class="o">=</span><span class="mi">100</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">capacity</span> <span class="o">=</span> <span class="n">capacity</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cache</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># query_hash -&gt; (examples, timestamp)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">access_order</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># 访问顺序队列</span>
+
+    <span class="k">def</span> <span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">query_hash</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">query_hash</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="p">:</span>
+            <span class="c1"># 更新访问顺序</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">access_order</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">query_hash</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">access_order</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">query_hash</span><span class="p">)</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="p">[</span><span class="n">query_hash</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="k">def</span> <span class="nf">put</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">query_hash</span><span class="p">,</span> <span class="n">examples</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">capacity</span><span class="p">:</span>
+            <span class="c1"># LRU淘汰</span>
+            <span class="n">oldest</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">access_order</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+            <span class="k">del</span> <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="p">[</span><span class="n">oldest</span><span class="p">]</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="p">[</span><span class="n">query_hash</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">examples</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">())</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">access_order</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">query_hash</span><span class="p">)</span>
+</code></pre></div>
+
+<p>优化点：</p>
+<ul>
+<li>使用OrderedDict可以简化实现</li>
+<li>添加TTL机制防止过期数据</li>
+<li>考虑热点数据的特殊处理</li>
+</ul>
+</details>
+<h3 id="_4">挑战题</h3>
+<p><strong>练习2.4</strong> 设计一个自适应的few-shot示例选择算法，能够根据输入的复杂度动态调整示例数量和类型。</p>
+<p>💡 <strong>提示</strong>：考虑定义"复杂度"指标，如句子长度、词汇多样性、语法复杂度等。</p>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">AdaptiveFewShotSelector</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">example_bank</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">example_bank</span> <span class="o">=</span> <span class="n">example_bank</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">complexity_weights</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s1">&#39;length&#39;</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">,</span>
+            <span class="s1">&#39;vocabulary&#39;</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span>
+            <span class="s1">&#39;syntax&#39;</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span>
+            <span class="s1">&#39;ambiguity&#39;</span><span class="p">:</span> <span class="mf">0.2</span>
+        <span class="p">}</span>
+
+    <span class="k">def</span> <span class="nf">compute_complexity</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">input_text</span><span class="p">):</span>
+        <span class="n">scores</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s1">&#39;length&#39;</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">input_text</span><span class="o">.</span><span class="n">split</span><span class="p">())</span> <span class="o">/</span> <span class="mi">50</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+            <span class="s1">&#39;vocabulary&#39;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">input_text</span><span class="o">.</span><span class="n">split</span><span class="p">()))</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">input_text</span><span class="o">.</span><span class="n">split</span><span class="p">()),</span>
+            <span class="s1">&#39;syntax&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">syntax_complexity</span><span class="p">(</span><span class="n">input_text</span><span class="p">),</span>
+            <span class="s1">&#39;ambiguity&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">semantic_ambiguity</span><span class="p">(</span><span class="n">input_text</span><span class="p">)</span>
+        <span class="p">}</span>
+        <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">w</span> <span class="o">*</span> <span class="n">scores</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">complexity_weights</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
+
+    <span class="k">def</span> <span class="nf">select_examples</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">input_text</span><span class="p">,</span> <span class="n">base_k</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
+        <span class="n">complexity</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compute_complexity</span><span class="p">(</span><span class="n">input_text</span><span class="p">)</span>
+
+        <span class="c1"># 动态调整k值</span>
+        <span class="n">k</span> <span class="o">=</span> <span class="n">base_k</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">complexity</span> <span class="o">*</span> <span class="mi">3</span><span class="p">)</span>  <span class="c1"># 复杂输入需要更多示例</span>
+
+        <span class="c1"># 选择策略</span>
+        <span class="k">if</span> <span class="n">complexity</span> <span class="o">&lt;</span> <span class="mf">0.3</span><span class="p">:</span>
+            <span class="c1"># 简单情况：选择最典型的示例</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">example_bank</span><span class="o">.</span><span class="n">get_prototypes</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">complexity</span> <span class="o">&lt;</span> <span class="mf">0.7</span><span class="p">:</span>
+            <span class="c1"># 中等复杂：混合典型和相似示例</span>
+            <span class="n">prototypes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">example_bank</span><span class="o">.</span><span class="n">get_prototypes</span><span class="p">(</span><span class="n">k</span><span class="o">//</span><span class="mi">2</span><span class="p">)</span>
+            <span class="n">similar</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">example_bank</span><span class="o">.</span><span class="n">get_similar</span><span class="p">(</span><span class="n">input_text</span><span class="p">,</span> <span class="n">k</span> <span class="o">-</span> <span class="n">k</span><span class="o">//</span><span class="mi">2</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">prototypes</span> <span class="o">+</span> <span class="n">similar</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># 高复杂度：优先选择相似的复杂示例</span>
+            <span class="n">candidates</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">example_bank</span><span class="o">.</span><span class="n">get_complex_examples</span><span class="p">()</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">rank_by_similarity</span><span class="p">(</span><span class="n">input_text</span><span class="p">,</span> <span class="n">candidates</span><span class="p">)[:</span><span class="n">k</span><span class="p">]</span>
+</code></pre></div>
+
+<p>关键创新：</p>
+<ul>
+<li>复杂度感知的k值调整</li>
+<li>分层选择策略</li>
+<li>混合原型和实例检索</li>
+</ul>
+</details>
+<p><strong>练习2.5</strong> 实现一个基于强化学习的示例顺序优化器，通过用户反馈不断改进示例排列。</p>
+<p>💡 <strong>提示</strong>：将示例排序建模为多臂老虎机(Multi-Armed Bandit)问题。</p>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">RLExampleOrderOptimizer</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n_examples</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.1</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n_examples</span> <span class="o">=</span> <span class="n">n_examples</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">lr</span> <span class="o">=</span> <span class="n">learning_rate</span>
+        <span class="c1"># 位置价值矩阵: position -&gt; example -&gt; value</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">Q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n_examples</span><span class="p">,</span> <span class="n">n_examples</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n_examples</span><span class="p">,</span> <span class="n">n_examples</span><span class="p">))</span>
+
+    <span class="k">def</span> <span class="nf">select_order</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">epsilon</span><span class="o">=</span><span class="mf">0.1</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;ε-贪婪策略选择顺序&quot;&quot;&quot;</span>
+        <span class="n">order</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">available</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_examples</span><span class="p">))</span>
+
+        <span class="k">for</span> <span class="n">position</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_examples</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">epsilon</span><span class="p">:</span>
+                <span class="c1"># 探索：随机选择</span>
+                <span class="n">choice</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">available</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="c1"># 利用：选择当前位置最优</span>
+                <span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="n">position</span><span class="p">][</span><span class="n">ex</span><span class="p">]</span> <span class="k">for</span> <span class="n">ex</span> <span class="ow">in</span> <span class="n">available</span><span class="p">]</span>
+                <span class="n">choice</span> <span class="o">=</span> <span class="n">available</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">values</span><span class="p">)]</span>
+
+            <span class="n">order</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">choice</span><span class="p">)</span>
+            <span class="n">available</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">choice</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">order</span>
+
+    <span class="k">def</span> <span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">order</span><span class="p">,</span> <span class="n">reward</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;根据反馈更新价值函数&quot;&quot;&quot;</span>
+        <span class="k">for</span> <span class="n">position</span><span class="p">,</span> <span class="n">example</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">order</span><span class="p">):</span>
+            <span class="c1"># 使用时序差分学习</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">counts</span><span class="p">[</span><span class="n">position</span><span class="p">][</span><span class="n">example</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">alpha</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">lr</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">counts</span><span class="p">[</span><span class="n">position</span><span class="p">][</span><span class="n">example</span><span class="p">])</span>
+
+            <span class="c1"># 位置权重：首尾位置权重更高</span>
+            <span class="n">position_weight</span> <span class="o">=</span> <span class="mf">1.5</span> <span class="k">if</span> <span class="n">position</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">order</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">else</span> <span class="mf">1.0</span>
+
+            <span class="c1"># 更新Q值</span>
+            <span class="n">old_q</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="n">position</span><span class="p">][</span><span class="n">example</span><span class="p">]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="n">position</span><span class="p">][</span><span class="n">example</span><span class="p">]</span> <span class="o">=</span> <span class="n">old_q</span> <span class="o">+</span> <span class="n">alpha</span> <span class="o">*</span> <span class="p">(</span><span class="n">reward</span> <span class="o">*</span> <span class="n">position_weight</span> <span class="o">-</span> <span class="n">old_q</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">get_optimal_order</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;返回当前最优顺序&quot;&quot;&quot;</span>
+        <span class="n">order</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">available</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_examples</span><span class="p">))</span>
+
+        <span class="k">for</span> <span class="n">position</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_examples</span><span class="p">):</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="p">[(</span><span class="n">ex</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="n">position</span><span class="p">][</span><span class="n">ex</span><span class="p">])</span> <span class="k">for</span> <span class="n">ex</span> <span class="ow">in</span> <span class="n">available</span><span class="p">]</span>
+            <span class="n">best_ex</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">order</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">best_ex</span><span class="p">)</span>
+            <span class="n">available</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">best_ex</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">order</span>
+</code></pre></div>
+
+<p>算法特点：</p>
+<ul>
+<li>在线学习，持续优化</li>
+<li>平衡探索与利用</li>
+<li>考虑位置特定的价值</li>
+<li>收敛到局部最优排序</li>
+</ul>
+</details>
+<p><strong>练习2.6</strong> 设计一个能处理100万+示例的检索系统架构，要求P99延迟&lt;50ms。</p>
+<p>💡 <strong>提示</strong>：考虑分片、多级索引、异步处理等技术。</p>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 系统架构设计</span>
+<span class="nt">architecture</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">ingestion_layer</span><span class="p">:</span>
+
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">async_queue</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Redis Stream</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">batch_processor</span><span class="p">:</span><span class="w"> </span>
+<span class="w">        </span><span class="nt">batch_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span>
+<span class="w">        </span><span class="nt">encoding</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Sentence-BERT</span>
+
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">vector_db</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Milvus/Weaviate</span>
+
+<span class="w">  </span><span class="nt">indexing_layer</span><span class="p">:</span>
+
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">primary_index</span><span class="p">:</span><span class="w"> </span>
+<span class="w">        </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">IVF-PQ</span><span class="w">  </span><span class="c1"># 倒排文件+乘积量化</span>
+<span class="w">        </span><span class="nt">nlist</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1024</span>
+<span class="w">        </span><span class="nt">nprobe</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">32</span>
+
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">secondary_index</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HNSW</span><span class="w">  </span><span class="c1"># 分层导航小世界</span>
+<span class="w">        </span><span class="nt">M</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">16</span>
+<span class="w">        </span><span class="nt">ef_construction</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">200</span>
+
+<span class="w">  </span><span class="nt">retrieval_layer</span><span class="p">:</span>
+
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">load_balancer</span><span class="p">:</span><span class="w"> </span>
+<span class="w">        </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">consistent_hashing</span>
+<span class="w">        </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">cache</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">L1</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Redis (热点查询)</span>
+<span class="w">        </span><span class="nt">L2</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Local memory (LRU)</span>
+
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">sharding</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">semantic_clustering</span>
+<span class="w">        </span><span class="nt">shards</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">16</span>
+
+<span class="w">  </span><span class="nt">serving_layer</span><span class="p">:</span>
+
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">api_gateway</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">rate_limit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10000/s</span>
+<span class="w">        </span><span class="nt">timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100ms</span>
+
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">result_merger</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">reciprocal_rank_fusion</span>
+
+<span class="nt">performance_optimizations</span><span class="p">:</span>
+
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GPU加速向量运算</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">预计算常见查询</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">增量索引更新</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">查询剪枝(early termination)</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">批量查询合并</span>
+
+<span class="nt">monitoring</span><span class="p">:</span>
+
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">metrics</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Prometheus</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">tracing</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Jaeger</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">alerts</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">p99_latency</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;</span><span class="err"> 50ms</span>
+<span class="w">      </span><span class="nt">error_rate</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;</span><span class="err"> 0.1%</span>
+</code></pre></div>
+
+<p>关键设计决策：</p>
+<ol>
+<li>分层索引减少搜索空间</li>
+<li>多副本提高可用性</li>
+<li>缓存降低热点压力</li>
+<li>异步处理避免阻塞</li>
+<li>语义分片提高局部性</li>
+</ol>
+</details>
+<p><strong>练习2.7</strong> 构建一个few-shot prompt自动优化系统，能够通过A/B测试持续改进示例质量。</p>
+<p>💡 <strong>提示</strong>：结合贝叶斯优化和多臂老虎机算法。</p>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">AutoPromptOptimizer</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">initial_examples</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">example_pool</span> <span class="o">=</span> <span class="n">initial_examples</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">performance_history</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">thompson_sampler</span> <span class="o">=</span> <span class="n">ThompsonSampling</span><span class="p">()</span>
+
+    <span class="k">def</span> <span class="nf">generate_variant</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">base_examples</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;生成prompt变体&quot;&quot;&quot;</span>
+        <span class="n">strategies</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mutate_order</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">replace_example</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">paraphrase_example</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">add_example</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">remove_example</span>
+        <span class="p">]</span>
+
+        <span class="n">strategy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">strategies</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">strategy</span><span class="p">(</span><span class="n">base_examples</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">run_ab_test</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">variant_a</span><span class="p">,</span> <span class="n">variant_b</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mi">100</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;执行A/B测试&quot;&quot;&quot;</span>
+        <span class="n">results_a</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">results_b</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">test_size</span><span class="p">):</span>
+            <span class="c1"># Thompson采样决定分配</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">thompson_sampler</span><span class="o">.</span><span class="n">should_explore</span><span class="p">():</span>
+                <span class="n">chosen</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="n">variant_a</span><span class="p">,</span> <span class="n">variant_b</span><span class="p">])</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="c1"># 选择历史表现更好的</span>
+                <span class="n">score_a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">performance_history</span><span class="p">[</span><span class="nb">hash</span><span class="p">(</span><span class="n">variant_a</span><span class="p">)])</span>
+                <span class="n">score_b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">performance_history</span><span class="p">[</span><span class="nb">hash</span><span class="p">(</span><span class="n">variant_b</span><span class="p">)])</span>
+                <span class="n">chosen</span> <span class="o">=</span> <span class="n">variant_a</span> <span class="k">if</span> <span class="n">score_a</span> <span class="o">&gt;</span> <span class="n">score_b</span> <span class="k">else</span> <span class="n">variant_b</span>
+
+            <span class="c1"># 执行测试</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">evaluate_variant</span><span class="p">(</span><span class="n">chosen</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">chosen</span> <span class="o">==</span> <span class="n">variant_a</span><span class="p">:</span>
+                <span class="n">results_a</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">results_b</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+
+        <span class="c1"># 统计显著性检验</span>
+        <span class="n">p_value</span> <span class="o">=</span> <span class="n">scipy</span><span class="o">.</span><span class="n">stats</span><span class="o">.</span><span class="n">ttest_ind</span><span class="p">(</span><span class="n">results_a</span><span class="p">,</span> <span class="n">results_b</span><span class="p">)</span><span class="o">.</span><span class="n">pvalue</span>
+
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s1">&#39;variant_a&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;mean&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">results_a</span><span class="p">),</span> <span class="s1">&#39;std&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">results_a</span><span class="p">)},</span>
+            <span class="s1">&#39;variant_b&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;mean&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">results_b</span><span class="p">),</span> <span class="s1">&#39;std&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">results_b</span><span class="p">)},</span>
+            <span class="s1">&#39;significant&#39;</span><span class="p">:</span> <span class="n">p_value</span> <span class="o">&lt;</span> <span class="mf">0.05</span><span class="p">,</span>
+            <span class="s1">&#39;winner&#39;</span><span class="p">:</span> <span class="s1">&#39;a&#39;</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">results_a</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">results_b</span><span class="p">)</span> <span class="k">else</span> <span class="s1">&#39;b&#39;</span>
+        <span class="p">}</span>
+
+    <span class="k">def</span> <span class="nf">bayesian_optimize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n_iterations</span><span class="o">=</span><span class="mi">50</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;贝叶斯优化主循环&quot;&quot;&quot;</span>
+        <span class="kn">from</span> <span class="nn">skopt</span> <span class="kn">import</span> <span class="n">gp_minimize</span>
+
+        <span class="k">def</span> <span class="nf">objective</span><span class="p">(</span><span class="n">params</span><span class="p">):</span>
+            <span class="c1"># 将参数转换为示例配置</span>
+            <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params_to_config</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+            <span class="n">examples</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">generate_examples_from_config</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+
+            <span class="c1"># 评估性能</span>
+            <span class="n">score</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">evaluate_variant</span><span class="p">(</span><span class="n">examples</span><span class="p">,</span> <span class="n">n_trials</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+            <span class="k">return</span> <span class="o">-</span><span class="n">score</span>  <span class="c1"># 最小化负分数</span>
+
+        <span class="c1"># 定义搜索空间</span>
+        <span class="n">space</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>  <span class="c1"># 示例数量</span>
+            <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>  <span class="c1"># 多样性权重</span>
+            <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>  <span class="c1"># 相似度阈值</span>
+            <span class="p">[</span><span class="s1">&#39;random&#39;</span><span class="p">,</span> <span class="s1">&#39;similarity&#39;</span><span class="p">,</span> <span class="s1">&#39;diversity&#39;</span><span class="p">,</span> <span class="s1">&#39;hybrid&#39;</span><span class="p">]</span>  <span class="c1"># 选择策略</span>
+        <span class="p">]</span>
+
+        <span class="c1"># 执行优化</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">gp_minimize</span><span class="p">(</span><span class="n">objective</span><span class="p">,</span> <span class="n">space</span><span class="p">,</span> <span class="n">n_calls</span><span class="o">=</span><span class="n">n_iterations</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">params_to_config</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>
+</code></pre></div>
+
+<p>系统特性：</p>
+<ul>
+<li>自动生成和测试变体</li>
+<li>统计显著性验证</li>
+<li>探索-利用平衡</li>
+<li>持续学习和改进</li>
+</ul>
+</details>
+<h2 id="gotchas">常见陷阱与错误 (Gotchas)</h2>
+<h3 id="1">1. 示例污染</h3>
+<p><strong>问题</strong>：包含错误或矛盾的示例导致模型混淆
+<strong>解决</strong>：建立严格的示例审核流程，使用自动化一致性检查</p>
+<h3 id="2">2. 过拟合少量示例</h3>
+<p><strong>问题</strong>：模型过度拟合给定示例的表面模式
+<strong>解决</strong>：增加示例多样性，使用数据增强技术</p>
+<h3 id="3">3. 顺序依赖陷阱</h3>
+<p><strong>问题</strong>：模型对示例顺序过度敏感
+<strong>解决</strong>：随机化示例顺序进行多次测试，取平均性能</p>
+<h3 id="4">4. 长度偏差</h3>
+<p><strong>问题</strong>：模型倾向于生成与示例长度相似的输出
+<strong>解决</strong>：提供不同长度的示例，明确指定期望的输出长度</p>
+<h3 id="5">5. 语义漂移</h3>
+<p><strong>问题</strong>：检索的示例语义与当前任务不匹配
+<strong>解决</strong>：定期更新embedding模型，引入人工反馈循环</p>
+<h2 id="_5">最佳实践检查清单</h2>
+<h3 id="_6">示例设计阶段</h3>
+<ul>
+<li>[ ] 示例覆盖主要用例和边界情况</li>
+<li>[ ] 每个示例都有清晰的输入输出对应关系</li>
+<li>[ ] 示例之间没有矛盾或歧义</li>
+<li>[ ] 示例复杂度呈梯度分布</li>
+</ul>
+<h3 id="_7">示例选择阶段</h3>
+<ul>
+<li>[ ] 实施多维度的示例质量评估</li>
+<li>[ ] 平衡代表性和多样性</li>
+<li>[ ] 包含必要的反例和边界案例</li>
+<li>[ ] 验证选择的示例与任务相关性</li>
+</ul>
+<h3 id="_8">系统实现阶段</h3>
+<ul>
+<li>[ ] 建立示例版本控制机制</li>
+<li>[ ] 实现高效的缓存策略</li>
+<li>[ ] 设计可扩展的检索架构</li>
+<li>[ ] 添加性能监控和报警</li>
+</ul>
+<h3 id="_9">优化迭代阶段</h3>
+<ul>
+<li>[ ] 收集用户反馈并更新示例库</li>
+<li>[ ] 定期进行A/B测试</li>
+<li>[ ] 监控示例使用频率和效果</li>
+<li>[ ] 保持示例库的时效性和准确性</li>
+</ul>
+<h3 id="_10">部署运维阶段</h3>
+<ul>
+<li>[ ] 确保检索延迟满足SLA要求</li>
+<li>[ ] 实现优雅降级策略</li>
+<li>[ ] 建立示例质量审计机制</li>
+<li>[ ] 准备回滚方案和应急预案</li>
+</ul>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter1.html" class="nav-link prev">← 第1章 - 基础概念与原理</a><a href="chapter3.html" class="nav-link next">第3章 - Chain-of-Thought推理链设计 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

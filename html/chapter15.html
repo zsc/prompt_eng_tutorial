@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>第15章 - 领域特定Prompt设计</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Prompt Engineering 完全指南</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第1章 - 基础概念与原理</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第2章 - Few-Shot Learning与示例工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第3章 - Chain-of-Thought推理链设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第4章 - 伪代码风格的Prompt设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第5章 - 心理学视角的Prompt工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第6章 - 角色扮演与人格设定</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第7章 - 结构化输出与格式控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第8章 - 多轮对话与上下文管理</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第9章 - Prompt模板与复用架构</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第10章 - 错误处理与调试技巧</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第11章 - 安全性与对抗性Prompt</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第12章 - 多模态Prompt工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第13章 - 自动化Prompt优化</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第14章 - 评估与基准测试</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第15章 - 领域特定Prompt设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第16章 - 前沿研究与未来趋势</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="15-prompt">第15章 - 领域特定Prompt设计</h1>
+<h2 id="_1">章节大纲</h2>
+<h3 id="151-prompt">15.1 引言：领域知识与Prompt的深度融合</h3>
+<ul>
+<li>领域特定语言(DSL)的概念映射</li>
+<li>认知负载与领域抽象层次</li>
+<li>跨领域迁移学习策略</li>
+</ul>
+<h3 id="152-prompt">15.2 代码生成的Prompt工程</h3>
+<ul>
+<li>15.2.1 编程范式感知的Prompt设计</li>
+<li>15.2.2 类型系统与约束表达</li>
+<li>15.2.3 测试驱动的代码生成策略</li>
+<li>15.2.4 代码质量与安全性保障</li>
+</ul>
+<h3 id="153-prompt">15.3 数学推理的Prompt架构</h3>
+<ul>
+<li>15.3.1 符号计算与数值计算的平衡</li>
+<li>15.3.2 定理证明的步骤化引导</li>
+<li>15.3.3 数学直觉的激发技巧</li>
+<li>15.3.4 错误检测与自验证机制</li>
+</ul>
+<h3 id="154-prompt">15.4 科学研究的Prompt模式</h3>
+<ul>
+<li>15.4.1 假设生成与实验设计</li>
+<li>15.4.2 文献综述与知识图谱构建</li>
+<li>15.4.3 跨学科知识整合</li>
+<li>15.4.4 科学写作的结构化指导</li>
+</ul>
+<h3 id="155-prompt">15.5 创意写作的Prompt策略</h3>
+<ul>
+<li>15.5.1 叙事结构与情节发展</li>
+<li>15.5.2 角色塑造与对话生成</li>
+<li>15.5.3 风格模仿与创新</li>
+<li>15.5.4 情感调控与氛围营造</li>
+</ul>
+<h3 id="156-prompt">15.6 数据分析的Prompt框架</h3>
+<ul>
+<li>15.6.1 探索性数据分析(EDA)引导</li>
+<li>15.6.2 统计推断与假设检验</li>
+<li>15.6.3 可视化建议与洞察生成</li>
+<li>15.6.4 报告自动化与解释性</li>
+</ul>
+<h3 id="157">15.7 领域知识图谱增强技术</h3>
+<ul>
+<li>15.7.1 本体构建与概念映射</li>
+<li>15.7.2 实体关系抽取</li>
+<li>15.7.3 推理规则编码</li>
+<li>15.7.4 动态知识更新</li>
+</ul>
+<h3 id="158">15.8 跨领域通用模式</h3>
+<ul>
+<li>15.8.1 元prompt设计原则</li>
+<li>15.8.2 领域适应性评估</li>
+<li>15.8.3 迁移学习策略</li>
+</ul>
+<h3 id="159">15.9 本章小结</h3>
+<h3 id="1510">15.10 练习题</h3>
+<h3 id="1511">15.11 常见陷阱与错误</h3>
+<h3 id="1512">15.12 最佳实践检查清单</h3>
+<hr />
+<h2 id="prompt">引言：当Prompt遇见专业领域</h2>
+<p>在前面的章节中，我们探讨了prompt工程的通用原理和技术。然而，当我们将这些技术应用于特定专业领域时，会发现每个领域都有其独特的语言体系、思维模式和质量标准。本章将深入探讨如何为不同专业领域设计高效的prompt系统，实现领域知识与AI能力的深度融合。</p>
+<p>想象一下，同样是"解决问题"这个任务，数学家会寻求严格的证明，程序员会构建可执行的算法，科学家会设计可验证的实验，作家会编织引人入胜的叙事。每个领域都有其独特的"认知指纹"，而优秀的领域特定prompt正是要捕捉并利用这些特征。</p>
+<h3 id="_2">学习目标</h3>
+<p>完成本章学习后，您将能够：</p>
+<ul>
+<li>识别不同领域的核心认知模式和语言特征</li>
+<li>设计符合领域规范的专业prompt系统</li>
+<li>构建领域知识图谱增强的prompt架构</li>
+<li>实现跨领域知识迁移和融合</li>
+<li>评估和优化领域特定prompt的效果</li>
+</ul>
+<h3 id="_3">核心概念：领域适应性金字塔</h3>
+<div class="codehilite"><pre><span></span><code>        /\
+       /  \
+      /领域\
+     /专家  \
+    /_______ \
+   /  领域   \
+  /  语言层   \
+ /____________ \
+/   通用基础    \
+/________________\
+</code></pre></div>
+
+<p>这个金字塔模型展示了领域特定prompt设计的层次结构：</p>
+<ul>
+<li><strong>通用基础层</strong>：所有prompt共享的基本原理（如清晰性、结构化）</li>
+<li><strong>领域语言层</strong>：特定领域的术语、符号系统和表达习惯</li>
+<li><strong>领域专家层</strong>：深层次的领域知识、推理模式和质量标准</li>
+</ul>
+<h2 id="151-prompt_1">15.1 领域知识与Prompt的深度融合</h2>
+<h3 id="1511-dsl">15.1.1 领域特定语言(DSL)的概念映射</h3>
+<p>每个专业领域都发展出了自己的"方言"——一套精确、高效的交流系统。在prompt设计中，我们需要将这些DSL映射到自然语言指令中：</p>
+<div class="codehilite"><pre><span></span><code>数学DSL → Prompt映射示例：
+∀ε&gt;0, ∃δ&gt;0, |x-a|&lt;δ ⇒ |f(x)-L|&lt;ε
+
+映射为：
+&quot;对于任意小的正数epsilon，证明存在一个正数delta，
+使得当x与a的距离小于delta时，f(x)与L的距离小于epsilon。
+请使用epsilon-delta语言严格证明函数在点a处的极限为L。&quot;
+</code></pre></div>
+
+<h3 id="1512_1">15.1.2 认知负载与领域抽象层次</h3>
+<p>不同领域对认知负载的管理策略不同。编程强调模块化和抽象，数学追求简洁优雅，科学研究重视可重复性。我们的prompt设计需要反映这些差异：</p>
+<div class="codehilite"><pre><span></span><code>认知负载管理策略：
+编程领域：分解 → 抽象 → 组合
+数学领域：直觉 → 形式化 → 验证
+科学领域：观察 → 假设 → 实验 → 结论
+创意领域：发散 → 探索 → 收敛 → 精炼
+</code></pre></div>
+
+<h3 id="1513">15.1.3 跨领域迁移学习策略</h3>
+<p>虽然每个领域都有其特殊性，但许多问题解决模式是可以跨领域迁移的：</p>
+<div class="codehilite"><pre><span></span><code>通用问题解决模式：
+分而治之 (Divide and Conquer)
+├── 编程：递归算法设计
+├── 数学：数学归纳法
+├── 科学：控制变量法
+└── 写作：章节结构规划
+
+类比推理 (Analogical Reasoning)
+├── 编程：设计模式复用
+├── 数学：同构映射
+├── 科学：模型迁移
+└── 写作：隐喻构建
+</code></pre></div>
+
+<h2 id="152-prompt_1">15.2 代码生成的Prompt工程</h2>
+<p>代码生成是LLM最成功的应用之一，但高质量的代码生成需要精心设计的prompt策略。</p>
+<h3 id="1521-prompt">15.2.1 编程范式感知的Prompt设计</h3>
+<p>不同的编程范式需要不同的思维模式和prompt结构：</p>
+<p><strong>面向对象编程(OOP)Prompt模板：</strong></p>
+<div class="codehilite"><pre><span></span><code>请设计一个[类名]类，满足以下要求：
+
+1. 职责：[单一职责描述]
+2. 状态：[需要维护的内部状态]
+3. 行为：[公开接口列表]
+4. 约束：[不变量和前置/后置条件]
+5. 设计模式：[如果适用，指定使用的设计模式]
+
+示例用法：
+[提供客户端代码示例]
+
+质量要求：
+
+- SOLID原则合规
+- 适当的封装和信息隐藏
+- 清晰的接口设计
+</code></pre></div>
+
+<p><strong>函数式编程(FP)Prompt模板：</strong></p>
+<div class="codehilite"><pre><span></span><code>实现一个纯函数[函数名]，要求：
+
+1. 输入类型：[类型签名]
+2. 输出类型：[类型签名]
+3. 数学性质：[如交换律、结合律、幂等性等]
+4. 副作用：无（纯函数）
+5. 组合性：可与[其他函数]组合
+
+使用以下函数式概念：
+
+- 高阶函数：[map/filter/reduce等]
+- 不可变性：所有数据结构不可变
+- 惰性求值：[如果适用]
+
+测试属性：
+[基于属性的测试规范]
+</code></pre></div>
+
+<h3 id="1522">15.2.2 类型系统与约束表达</h3>
+<p>强类型语言需要更精确的类型约束表达：</p>
+<div class="codehilite"><pre><span></span><code><span class="err">类型驱动的</span><span class="n">Prompt设计</span><span class="err">：</span>
+
+<span class="err">泛型约束示例：</span>
+<span class="s2">&quot;实现一个泛型函数 merge&lt;T extends Comparable&lt;T&gt;&gt;，</span>
+<span class="err">合并两个已排序的列表，保持排序不变。</span>
+<span class="err">类型</span><span class="n">T必须实现Comparable接口</span><span class="err">。</span><span class="s2">&quot;</span>
+
+<span class="err">依赖类型示例：</span>
+<span class="s2">&quot;实现一个函数 take(n: Nat, list: List&lt;T&gt;): List&lt;T, length=min(n, list.length)&gt;</span>
+<span class="err">返回列表的前</span><span class="n">n个元素</span><span class="err">，返回类型的长度在类型级别被约束。</span><span class="s2">&quot;</span>
+
+<span class="err">代数数据类型</span><span class="p">(</span><span class="n">ADT</span><span class="p">)</span><span class="err">示例：</span>
+<span class="s2">&quot;定义一个Result&lt;T, E&gt;类型：</span>
+<span class="n">Result</span><span class="o">&lt;</span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="n">E</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Ok</span><span class="p">(</span><span class="n">T</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">Err</span><span class="p">(</span><span class="n">E</span><span class="p">)</span>
+<span class="err">实现</span><span class="n">map</span><span class="err">、</span><span class="n">flatMap</span><span class="err">、</span><span class="n">fold等组合子</span><span class="err">。</span><span class="s2">&quot;</span>
+</code></pre></div>
+
+<h3 id="1523">15.2.3 测试驱动的代码生成策略</h3>
+<p>TDD风格的prompt能生成更可靠的代码：</p>
+<div class="codehilite"><pre><span></span><code>TDD Prompt模板：
+
+给定以下测试用例，实现相应的函数：
+
+测试1：基本功能
+输入：[输入示例]
+期望输出：[输出示例]
+断言：assertEquals(expected, actual)
+
+测试2：边界条件
+输入：[边界输入]
+期望行为：[处理方式]
+
+测试3：异常处理
+输入：[异常输入]
+期望：抛出[异常类型]，消息包含[关键词]
+
+性能要求：
+
+- 时间复杂度：O(n log n)
+- 空间复杂度：O(1)
+- 对于n=10^6的输入，执行时间&lt;1秒
+</code></pre></div>
+
+<h3 id="1524">15.2.4 代码质量与安全性保障</h3>
+<p>生成安全、高质量代码的prompt策略：</p>
+<div class="codehilite"><pre><span></span><code>安全编码Prompt检查清单：
+
+输入验证：
+□ 所有用户输入都经过验证
+□ 边界检查（数组索引、整数溢出）
+□ 类型检查和转换安全
+
+资源管理：
+□ 内存正确分配和释放
+□ 文件句柄正确关闭
+□ 并发访问同步
+
+错误处理：
+□ 所有可能的错误都被处理
+□ 错误信息不泄露敏感信息
+□ 优雅降级策略
+
+安全性：
+□ 无SQL注入风险
+□ 无XSS漏洞
+□ 无路径遍历漏洞
+□ 密码学正确使用
+</code></pre></div>
+
+<h2 id="153-prompt_1">15.3 数学推理的Prompt架构</h2>
+<p>数学推理要求严格的逻辑性和精确性。设计数学prompt时，我们需要平衡形式化严格性与直观理解。</p>
+<h3 id="1531">15.3.1 符号计算与数值计算的平衡</h3>
+<p>数学问题常常需要在符号推理和数值计算之间切换：</p>
+<div class="codehilite"><pre><span></span><code>混合推理Prompt模板：
+
+问题：证明 e^(iπ) + 1 = 0
+
+第1步：符号展开
+&quot;使用欧拉公式 e^(ix) = cos(x) + i·sin(x) 展开表达式&quot;
+
+第2步：数值验证
+&quot;计算 cos(π) 和 sin(π) 的精确值&quot;
+
+第3步：代数简化
+&quot;将数值代入并进行代数化简&quot;
+
+第4步：几何解释
+&quot;在复平面上解释这个结果的几何意义&quot;
+
+验证策略：
+
+- 符号验证：检查每步推导的逻辑正确性
+- 数值验证：使用高精度计算验证结果
+- 可视化验证：绘制复平面图形
+</code></pre></div>
+
+<h3 id="1532">15.3.2 定理证明的步骤化引导</h3>
+<p>数学证明需要清晰的逻辑链条：</p>
+<div class="codehilite"><pre><span></span><code>证明架构Prompt：
+
+定理：[定理陈述]
+
+证明策略选择：
+□ 直接证明
+□ 反证法
+□ 数学归纳法
+□ 构造性证明
+□ 存在性证明
+
+证明框架：
+
+1. 明确已知条件和待证目标
+2. 识别可用的定理和引理
+3. 构建证明路径
+4. 填充证明细节
+5. 验证逻辑完整性
+
+示例 - 证明√2是无理数：
+策略：反证法
+假设：√2 = p/q，其中p、q互质
+推导：2q² = p²
+分析：p²是偶数 → p是偶数
+设置：p = 2k
+继续：2q² = 4k² → q² = 2k²
+结论：q也是偶数，与互质矛盾
+因此：√2是无理数 ∎
+</code></pre></div>
+
+<h3 id="1533">15.3.3 数学直觉的激发技巧</h3>
+<p>好的数学prompt应该激发直觉理解：</p>
+<div class="codehilite"><pre><span></span><code>直觉构建Prompt模式：
+
+概念：导数的几何意义
+
+视觉化引导：
+&quot;想象一条曲线y=f(x)，在点(a,f(a))处：
+
+1. 画一条切线
+2. 切线的斜率是什么？
+3. 当我们把放大镜对准这一点，曲线看起来像什么？&quot;
+
+物理类比：
+&quot;把f(x)想象成位置-时间图：
+
+- f(x)是t时刻的位置
+- f&#39;(x)是t时刻的瞬时速度
+- f&#39;&#39;(x)是t时刻的加速度&quot;
+
+极限过程可视化：
+&quot;割线→切线的动态过程：
+当h→0时，[f(a+h)-f(a)]/h 的几何意义变化&quot;
+
+数值实验：
+&quot;选择f(x)=x²，计算：
+h=1:    [f(2+1)-f(2)]/1 = 5
+h=0.1:  [f(2.1)-f(2)]/0.1 = 4.1
+h=0.01: [f(2.01)-f(2)]/0.01 = 4.01
+观察规律...&quot;
+</code></pre></div>
+
+<h3 id="1534">15.3.4 错误检测与自验证机制</h3>
+<p>数学推理容易出错，需要内置验证机制：</p>
+<div class="codehilite"><pre><span></span><code>数学自验证Prompt：
+
+主要证明完成后，执行以下检查：
+
+1. 维度分析
+   &quot;检查等式两边的单位/维度是否一致&quot;
+
+2. 特殊值检验
+   &quot;代入x=0, x=1, x=∞等特殊值验证&quot;
+
+3. 边界条件
+   &quot;检查n=1的基础情况（归纳法）&quot;
+   &quot;检查极限情况的表现&quot;
+
+4. 对称性检验
+   &quot;如果问题有对称性，答案是否反映了这种对称？&quot;
+
+5. 逆向验证
+   &quot;从结论出发，能否推回原始条件？&quot;
+
+6. 数值抽查
+   &quot;随机选择几个值进行数值验证&quot;
+
+示例 - 验证积分结果：
+原始：∫x²dx = x³/3 + C
+微分验证：d/dx(x³/3 + C) = x²  ✓
+定积分验证：∫₀¹ x²dx = 1/3（几何验证：旋转抛物线）✓
+</code></pre></div>
+
+<h2 id="154-prompt_1">15.4 科学研究的Prompt模式</h2>
+<p>科学研究强调可验证性、可重复性和系统性。科研prompt需要体现科学方法论的严谨性。</p>
+<h3 id="1541">15.4.1 假设生成与实验设计</h3>
+<p>科学研究始于好的假设和严密的实验设计：</p>
+<div class="codehilite"><pre><span></span><code>科学假设生成Prompt：
+
+研究问题：[具体问题描述]
+
+假设构建框架：
+
+1. 观察现象
+   &quot;描述观察到的现象和规律&quot;
+
+2. 理论基础
+   &quot;相关的已知理论和原理&quot;
+
+3. 假设陈述
+   &quot;如果...那么...&quot;格式
+   &quot;可证伪性检查&quot;
+
+4. 预测推导
+   &quot;从假设推导出可测试的预测&quot;
+
+5. 竞争假设
+   &quot;列出替代解释&quot;
+
+实验设计模板：
+变量识别：
+
+- 自变量：[操纵的变量]
+- 因变量：[测量的变量]
+- 控制变量：[保持恒定的变量]
+- 混淆变量：[潜在干扰因素]
+
+实验组设计：
+
+- 实验组：[处理条件]
+- 对照组：[基线条件]
+- 样本量计算：[统计功效分析]
+
+数据收集计划：
+
+- 测量方法：[具体技术]
+- 采样频率：[时间间隔]
+- 质量控制：[校准、重复测量]
+</code></pre></div>
+
+<h3 id="1542">15.4.2 文献综述与知识图谱构建</h3>
+<p>系统化的文献分析prompt：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">文献综述Prompt架构</span><span class="err">：</span>
+
+<span class="n">搜索策略</span><span class="err">：</span>
+<span class="s">&quot;关键词：[主要术语 AND/OR 组合]</span>
+<span class="n">数据库</span><span class="err">：</span><span class="p">[</span><span class="n">PubMed</span><span class="p">,</span><span class="w"> </span><span class="n">Web</span><span class="w"> </span><span class="n">of</span><span class="w"> </span><span class="n">Science</span><span class="p">,</span><span class="w"> </span><span class="n">arXiv等</span><span class="p">]</span>
+<span class="n">时间范围</span><span class="err">：</span><span class="p">[</span><span class="n">起止年份</span><span class="p">]</span>
+<span class="n">纳入标准</span><span class="err">：</span><span class="p">[</span><span class="n">相关性</span><span class="err">、</span><span class="n">质量标准</span><span class="p">]</span>
+<span class="n">排除标准</span><span class="err">：</span><span class="p">[</span><span class="n">不相关</span><span class="err">、</span><span class="n">低质量</span><span class="p">]</span><span class="s">&quot;</span>
+
+<span class="n">知识提取模板</span><span class="err">：</span>
+<span class="n">对每篇文献</span><span class="err">，</span><span class="n">提取</span><span class="err">：</span>
+
+<span class="mf">1.</span><span class="w"> </span><span class="n">核心贡献</span><span class="err">：</span><span class="p">[</span><span class="n">主要发现</span><span class="o">/</span><span class="n">创新</span><span class="p">]</span>
+<span class="mf">2.</span><span class="w"> </span><span class="n">方法论</span><span class="err">：</span><span class="p">[</span><span class="n">实验</span><span class="o">/</span><span class="n">理论方法</span><span class="p">]</span>
+<span class="mf">3.</span><span class="w"> </span><span class="n">局限性</span><span class="err">：</span><span class="p">[</span><span class="n">已知问题</span><span class="p">]</span>
+<span class="mf">4.</span><span class="w"> </span><span class="n">未解决问题</span><span class="err">：</span><span class="p">[</span><span class="n">future</span><span class="w"> </span><span class="n">work</span><span class="p">]</span>
+<span class="mf">5.</span><span class="w"> </span><span class="n">与其他工作的关系</span><span class="err">：</span><span class="p">[</span><span class="n">支持</span><span class="o">/</span><span class="n">反驳</span><span class="o">/</span><span class="n">扩展</span><span class="p">]</span>
+
+<span class="n">知识图谱构建</span><span class="err">：</span>
+<span class="n">节点类型</span><span class="err">：</span>
+
+<span class="o">-</span><span class="w"> </span><span class="n">概念节点</span><span class="err">：</span><span class="p">[</span><span class="n">理论</span><span class="err">、</span><span class="n">原理</span><span class="p">]</span>
+<span class="o">-</span><span class="w"> </span><span class="n">方法节点</span><span class="err">：</span><span class="p">[</span><span class="n">技术</span><span class="err">、</span><span class="n">工具</span><span class="p">]</span>
+<span class="o">-</span><span class="w"> </span><span class="n">发现节点</span><span class="err">：</span><span class="p">[</span><span class="n">结果</span><span class="err">、</span><span class="n">结论</span><span class="p">]</span>
+<span class="o">-</span><span class="w"> </span><span class="n">研究者节点</span><span class="err">：</span><span class="p">[</span><span class="n">作者</span><span class="err">、</span><span class="n">团队</span><span class="p">]</span>
+
+<span class="n">边类型</span><span class="err">：</span>
+
+<span class="o">-</span><span class="w"> </span><span class="n">支持关系</span><span class="err">：</span><span class="n">A证据支持B</span>
+<span class="o">-</span><span class="w"> </span><span class="n">反驳关系</span><span class="err">：</span><span class="n">A与B矛盾</span>
+<span class="o">-</span><span class="w"> </span><span class="n">扩展关系</span><span class="err">：</span><span class="n">A基于B发展</span>
+<span class="o">-</span><span class="w"> </span><span class="n">应用关系</span><span class="err">：</span><span class="n">A使用B方法</span>
+</code></pre></div>
+
+<h3 id="1543">15.4.3 跨学科知识整合</h3>
+<p>现代科学研究越来越跨学科：</p>
+<div class="codehilite"><pre><span></span><code>跨学科整合Prompt：
+
+学科映射矩阵：
+       物理  化学  生物  计算
+物理    -    界面  生物  模拟
+化学   界面   -    生化  计算
+生物   生物  生化   -    生信
+计算   模拟  计算  生信   -
+
+概念桥接策略：
+&quot;识别学科A中的概念X
+在学科B中寻找类似概念Y
+建立映射关系：X ↔ Y
+验证映射的有效性和局限性&quot;
+
+案例：信息论→生物学
+
+- 信息熵 → 遗传多样性
+- 信道容量 → 代谢通路流量
+- 纠错码 → DNA修复机制
+- 压缩算法 → 基因组紧凑性
+
+整合框架：
+
+1. 识别共同问题
+2. 翻译专业术语
+3. 迁移解决方案
+4. 验证适用性
+5. 创新融合点
+</code></pre></div>
+
+<h3 id="1544">15.4.4 科学写作的结构化指导</h3>
+<p>科学论文写作的prompt模板：</p>
+<div class="codehilite"><pre><span></span><code>IMRaD结构Prompt：
+
+Introduction（引言）：
+
+- 背景：领域现状的宏观描述
+- 缺口：现有研究的不足
+- 目标：本研究的具体目标
+- 意义：潜在贡献和影响
+- 结构：论文组织预览
+
+Methods（方法）：
+
+- 材料：试剂、样本、设备清单
+- 程序：步骤化的实验流程
+- 分析：数据处理和统计方法
+- 伦理：审批和合规声明
+- 可重复性：足够的细节
+
+Results（结果）：
+
+- 数据呈现：图表优先，文字补充
+- 逻辑顺序：从主要到次要
+- 客观描述：避免解释
+- 统计报告：p值、置信区间、效应量
+
+Discussion（讨论）：
+
+- 主要发现总结
+- 与已有研究比较
+- 机制解释和理论意义
+- 局限性和未来方向
+- 结论陈述
+
+图表设计原则：
+
+- 自解释性：图表应独立可懂
+- 色盲友好：避免红绿对比
+- 数据墨水比：最大化信息密度
+- 误差表示：明确标注误差类型
+</code></pre></div>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter14.html" class="nav-link prev">← 第14章 - 评估与基准测试</a><a href="chapter16.html" class="nav-link next">第16章 - 前沿研究与未来趋势 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

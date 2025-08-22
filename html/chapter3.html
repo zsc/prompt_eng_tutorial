@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>第3章 - Chain-of-Thought推理链设计</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Prompt Engineering 完全指南</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第1章 - 基础概念与原理</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第2章 - Few-Shot Learning与示例工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第3章 - Chain-of-Thought推理链设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第4章 - 伪代码风格的Prompt设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第5章 - 心理学视角的Prompt工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第6章 - 角色扮演与人格设定</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第7章 - 结构化输出与格式控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第8章 - 多轮对话与上下文管理</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第9章 - Prompt模板与复用架构</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第10章 - 错误处理与调试技巧</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第11章 - 安全性与对抗性Prompt</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第12章 - 多模态Prompt工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第13章 - 自动化Prompt优化</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第14章 - 评估与基准测试</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第15章 - 领域特定Prompt设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第16章 - 前沿研究与未来趋势</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="3-chain-of-thought">第3章 - Chain-of-Thought推理链设计</h1>
+<h2 id="_1">章节大纲</h2>
+<h3 id="31-cot">3.1 CoT基本原理与机制</h3>
+<ul>
+<li>推理链的认知科学基础</li>
+<li>从System 1到System 2思维的转换</li>
+<li>注意力机制在推理链中的作用</li>
+<li>信息流与梯度传播的数学解释</li>
+</ul>
+<h3 id="32">3.2 推理链设计的核心要素</h3>
+<ul>
+<li>步骤分解的粒度控制</li>
+<li>中间结果的表示与验证</li>
+<li>推理路径的分支与合并</li>
+<li>错误传播与纠正机制</li>
+</ul>
+<h3 id="33-cot">3.3 自动CoT生成技术</h3>
+<ul>
+<li>Zero-shot CoT: "Let's think step by step"</li>
+<li>Auto-CoT: 基于聚类的示例选择</li>
+<li>推理链模板的参数化设计</li>
+<li>动态推理深度调整</li>
+</ul>
+<h3 id="34-tree-of-thoughtsgraph-of-thoughts">3.4 Tree-of-Thoughts与Graph-of-Thoughts</h3>
+<ul>
+<li>从线性推理到树形搜索</li>
+<li>多路径探索与剪枝策略</li>
+<li>评估函数设计与优化</li>
+<li>图结构推理的循环检测</li>
+</ul>
+<h3 id="35">3.5 推理链的评估与优化</h3>
+<ul>
+<li>推理质量的量化指标</li>
+<li>推理效率与准确性的权衡</li>
+<li>基于强化学习的推理策略优化</li>
+<li>A/B测试框架设计</li>
+</ul>
+<h3 id="36">3.6 复杂问题求解案例</h3>
+<ul>
+<li>数学证明的分步推导</li>
+<li>算法设计的递归分解</li>
+<li>多约束优化问题</li>
+<li>因果推断链构建</li>
+</ul>
+<hr />
+<h2 id="31-cot_1">3.1 CoT基本原理与机制</h2>
+<h3 id="311">3.1.1 推理链的认知科学基础</h3>
+<p>人类解决复杂问题时，很少能够一步到位。我们通过将问题分解为更小的子问题，逐步推理，最终得出答案。这种认知过程在心理学中被称为"分析性思维"或"System 2思维"（Kahneman, 2011）。</p>
+<p>Chain-of-Thought prompting 正是模拟了这一认知过程。通过要求模型显式地展示推理步骤，我们实际上是在激活模型的"深度思考"模式：</p>
+<div class="codehilite"><pre><span></span><code>直觉反应 (System 1):
+Q: 23 × 47 = ?
+A: 1081
+
+推理链 (System 2):
+Q: 23 × 47 = ?
+A: 让我分步计算：
+   23 × 47 = 23 × (40 + 7)
+         = 23 × 40 + 23 × 7
+         = 920 + 161
+         = 1081
+</code></pre></div>
+
+<h3 id="312">3.1.2 注意力机制在推理链中的作用</h3>
+<p>从Transformer架构的角度看，CoT通过增加中间token，改变了注意力的分布模式：</p>
+<p>$$
+\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V
+$$</p>
+<p>当我们引入推理步骤时，每个中间结果都成为了一个"注意力锚点"(attention anchor)，使得后续token能够更好地聚焦于相关信息：</p>
+<div class="codehilite"><pre><span></span><code>无CoT的注意力模式:
+[问题] ←→ [答案]  (直接映射，注意力分散)
+
+有CoT的注意力模式:
+[问题] → [步骤1] → [步骤2] → ... → [答案]
+   ↑         ↑         ↑              ↑
+   └─────────┴─────────┴──────────────┘
+        (多层次注意力聚焦)
+</code></pre></div>
+
+<h3 id="313">3.1.3 信息流与梯度传播</h3>
+<p>CoT改善了信息在模型中的流动。考虑一个深度为 $L$ 的推理任务，直接回答的信息损失可以表示为：</p>
+<p>$$
+\mathcal{L}_{\text{direct}} = \prod_{i=1}^{L} (1 - \epsilon_i)
+$$</p>
+<p>其中 $\epsilon_i$ 是第 $i$ 层的信息损失率。</p>
+<p>而使用CoT时，通过中间步骤的"检查点"机制，信息损失变为：</p>
+<p>$$
+\mathcal{L}_{\text{CoT}} = \sum_{j=1}^{N} \prod_{i \in S_j} (1 - \epsilon_i)
+$$</p>
+<p>其中 $N$ 是推理步骤数，$S_j$ 是第 $j$ 个步骤涉及的层集合。这种分段传播显著减少了长程依赖带来的信息衰减。</p>
+<h3 id="314">3.1.4 推理链的概率解释</h3>
+<p>从贝叶斯角度，CoT将复杂的后验概率分解为条件概率的乘积：</p>
+<p>$$
+P(答案|问题) = \sum_{推理路径} P(答案|最后步骤) \prod_{i} P(步骤_i|步骤_{i-1}, 问题)
+$$</p>
+<p>这种分解使得模型能够在每个步骤进行局部优化，而不是尝试直接优化全局目标。</p>
+<h2 id="32_1">3.2 推理链设计的核心要素</h2>
+<h3 id="321">3.2.1 步骤分解的粒度控制</h3>
+<p>推理步骤的粒度直接影响推理质量和效率。过粗的步骤可能遗漏关键细节，过细则可能引入噪声和冗余。最优粒度取决于问题复杂度和模型能力。</p>
+<p><strong>粒度谱系</strong>：</p>
+<div class="codehilite"><pre><span></span><code>超细粒度 ──────────────────────────────────► 超粗粒度
+│                                                    │
+├─ 原子操作          ├─ 逻辑单元        ├─ 功能模块
+│  (每个运算)        │  (完整推理步)     │  (整体解法)
+│                    │                   │
+│  3+2=5             │  先算括号内       │  使用二次公式
+│  5×4=20            │  再算乘除         │  求解
+│  20-1=19           │  最后加减         │
+</code></pre></div>
+
+<p><strong>自适应粒度策略</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 伪代码表示的自适应粒度prompt</span>
+<span class="n">IF</span> <span class="n">problem_complexity</span> <span class="o">&gt;</span> <span class="n">threshold</span><span class="p">:</span>
+    <span class="n">SET</span> <span class="n">granularity</span> <span class="o">=</span> <span class="s2">&quot;fine&quot;</span>
+    <span class="n">INSTRUCTION</span> <span class="o">=</span> <span class="s2">&quot;请详细展示每个计算步骤&quot;</span>
+<span class="n">ELIF</span> <span class="n">domain</span> <span class="o">==</span> <span class="s2">&quot;mathematical_proof&quot;</span><span class="p">:</span>
+    <span class="n">SET</span> <span class="n">granularity</span> <span class="o">=</span> <span class="s2">&quot;theorem_level&quot;</span>
+    <span class="n">INSTRUCTION</span> <span class="o">=</span> <span class="s2">&quot;按定理和引理组织推理&quot;</span>
+<span class="n">ELSE</span><span class="p">:</span>
+    <span class="n">SET</span> <span class="n">granularity</span> <span class="o">=</span> <span class="s2">&quot;moderate&quot;</span>
+    <span class="n">INSTRUCTION</span> <span class="o">=</span> <span class="s2">&quot;展示主要推理步骤&quot;</span>
+</code></pre></div>
+
+<h3 id="322">3.2.2 中间结果的表示与验证</h3>
+<p>中间结果不仅是推理的副产品，更是验证推理正确性的关键检查点。</p>
+<p><strong>结构化中间表示</strong>：</p>
+<div class="codehilite"><pre><span></span><code>步骤1: [操作描述]
+  输入: {具体输入值}
+  计算: {计算过程}
+  输出: {中间结果}
+  验证: {合理性检查}
+
+步骤2: [基于步骤1的操作]
+  输入: {来自步骤1的输出}
+  ...
+</code></pre></div>
+
+<p><strong>验证机制的数学模型</strong>：</p>
+<p>设推理链为序列 $S = (s_1, s_2, ..., s_n)$，每步的验证函数为 $V_i: s_i \rightarrow [0,1]$，则整体可信度为：</p>
+<p>$$
+\text{Confidence} = \min_{i=1}^{n} V_i(s_i) \times \prod_{i=2}^{n} C(s_i|s_{i-1})
+$$</p>
+<p>其中 $C(s_i|s_{i-1})$ 表示步骤间的一致性得分。</p>
+<h3 id="323">3.2.3 推理路径的分支与合并</h3>
+<p>复杂问题常存在多个可能的推理路径。有效管理这些分支是高级CoT设计的关键。</p>
+<p><strong>分支决策树</strong>：</p>
+<div class="codehilite"><pre><span></span><code>                 [初始问题]
+                /     |     \
+            [假设A] [假设B] [假设C]
+              /  \      |       \
+          [推导] [矛盾]  [推导]  [推导]
+            |      ✗      |       |
+          [结果1]      [结果2] [结果3]
+               \         |      /
+                \        |     /
+                 [综合与验证]
+                      |
+                  [最终答案]
+</code></pre></div>
+
+<p><strong>路径选择策略</strong>：</p>
+<ol>
+<li><strong>贪心策略</strong>：每步选择局部最优</li>
+<li><strong>束搜索</strong>：保留top-k个最有希望的路径</li>
+<li><strong>蒙特卡洛树搜索</strong>：基于模拟评估路径价值</li>
+</ol>
+<h3 id="324">3.2.4 错误传播与纠正机制</h3>
+<p>推理链中的错误会逐步放大，需要主动的检测和纠正机制。</p>
+<p><strong>错误检测模式</strong>：</p>
+<div class="codehilite"><pre><span></span><code>一致性检测:
+
+  - 数值范围检查: &quot;结果应该在[min, max]之间&quot;
+  - 维度分析: &quot;单位应该保持一致&quot;
+  - 逻辑约束: &quot;概率和必须为1&quot;
+
+回溯验证:
+
+  - 逆向推理: &quot;从答案反推，能否回到问题？&quot;
+  - 替代路径: &quot;用另一种方法验证&quot;
+  - 边界测试: &quot;极端情况下是否成立？&quot;
+</code></pre></div>
+
+<p><strong>自纠正prompt模板</strong>：</p>
+<div class="codehilite"><pre><span></span><code>完成推理后，请执行以下检查：
+
+1. 验证每个步骤的数学正确性
+2. 检查单位和量纲的一致性
+3. 确认最终答案的合理性
+4. 如发现错误，标记位置并重新计算
+
+[推理过程]
+
+自检结果：
+□ 计算无误
+□ 逻辑连贯
+□ 答案合理
+如有错误：[错误位置] → [修正过程]
+</code></pre></div>
+
+<h2 id="33-cot_1">3.3 自动CoT生成技术</h2>
+<h3 id="331-zero-shot-cot-lets-think-step-by-step">3.3.1 Zero-shot CoT: "Let's think step by step"</h3>
+<p>Zero-shot CoT是最简单yet最强大的技术之一。仅通过添加魔法短语"Let's think step by step"，就能显著提升模型的推理能力。</p>
+<p><strong>触发机制分析</strong>：
+这个短语激活了模型训练数据中的推理模式。从信息论角度，它降低了直接输出答案的概率，增加了生成中间步骤的概率：</p>
+<p>$$
+P(\text{步骤}|\text{prompt+"step by step"}) &gt;&gt; P(\text{步骤}|\text{prompt})
+$$</p>
+<p><strong>变体与优化</strong>：</p>
+<div class="codehilite"><pre><span></span><code>基础版:<span class="w"> </span><span class="s2">&quot;Let&#39;s think step by step&quot;</span>
+增强版:<span class="w"> </span><span class="s2">&quot;Let&#39;s break this down step by step and show our work&quot;</span>
+领域特定版:<span class="w"> </span>
+
+<span class="w">  </span><span class="o">-</span><span class="w"> </span>数学:<span class="w"> </span><span class="s2">&quot;Let&#39;s solve this systematically, showing all calculations&quot;</span>
+<span class="w">  </span><span class="o">-</span><span class="w"> </span>编程:<span class="w"> </span><span class="s2">&quot;Let&#39;s trace through the algorithm step by step&quot;</span>
+<span class="w">  </span><span class="o">-</span><span class="w"> </span>逻辑:<span class="w"> </span><span class="s2">&quot;Let&#39;s apply formal reasoning, premise by premise&quot;</span>
+</code></pre></div>
+
+<h3 id="332-auto-cot">3.3.2 Auto-CoT: 基于聚类的示例选择</h3>
+<p>Auto-CoT通过自动选择多样化的示例来构建few-shot prompt，避免了手工设计的偏差。</p>
+<p><strong>算法流程</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="mf">1.</span><span class="w"> </span><span class="n">问题聚类</span>
+<span class="w">   </span><span class="kr">Input</span><span class="p">:</span><span class="w"> </span><span class="n">问题集</span><span class="w"> </span><span class="n">Q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="err">{</span><span class="n">q₁</span><span class="p">,</span><span class="w"> </span><span class="n">q₂</span><span class="p">,</span><span class="w"> </span><span class="mf">...</span><span class="p">,</span><span class="w"> </span><span class="n">qₙ</span><span class="err">}</span>
+<span class="w">   </span><span class="n">Embedding</span><span class="p">:</span><span class="w"> </span><span class="n">E</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">embed</span><span class="p">(</span><span class="n">Q</span><span class="p">)</span>
+<span class="w">   </span><span class="n">Clustering</span><span class="p">:</span><span class="w"> </span><span class="n">C</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">KMeans</span><span class="p">(</span><span class="n">E</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="o">=</span><span class="n">num_clusters</span><span class="p">)</span>
+
+<span class="mf">2.</span><span class="w"> </span><span class="n">代表性选择</span>
+<span class="w">   </span><span class="kr">For</span><span class="w"> </span><span class="n">each</span><span class="w"> </span><span class="n">cluster</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="n">in</span><span class="w"> </span><span class="n">C</span><span class="p">:</span>
+<span class="w">     </span><span class="n">representative</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">argmax_</span><span class="err">{</span><span class="n">q</span><span class="err">∈</span><span class="n">c</span><span class="err">}</span><span class="w"> </span><span class="n">diversity_score</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+
+<span class="mf">3.</span><span class="w"> </span><span class="n">推理链生成</span>
+<span class="w">   </span><span class="kr">For</span><span class="w"> </span><span class="n">each</span><span class="w"> </span><span class="n">representative</span><span class="w"> </span><span class="n">r</span><span class="p">:</span>
+<span class="w">     </span><span class="n">chain</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">generate_reasoning</span><span class="p">(</span><span class="s">&quot;Let&#39;s solve: &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">r</span><span class="p">)</span>
+
+<span class="mf">4.</span><span class="w"> </span><span class="n">Prompt构建</span>
+<span class="w">   </span><span class="n">final_prompt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">concatenate</span><span class="p">(</span><span class="n">all</span><span class="w"> </span><span class="n">chains</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">target_question</span>
+</code></pre></div>
+
+<p><strong>多样性度量</strong>：
+$$
+\text{Diversity}(S) = \sum_{i,j \in S, i \neq j} d(e_i, e_j) / |S|^2
+$$</p>
+<p>其中 $d$ 是embedding空间中的距离函数。</p>
+<h3 id="333">3.3.3 推理链模板的参数化设计</h3>
+<p>参数化模板允许动态调整推理策略，适应不同类型的问题。</p>
+<p><strong>模板架构</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">ReasoningTemplate</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">params</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">depth</span> <span class="o">=</span> <span class="n">params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;depth&#39;</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">verification</span> <span class="o">=</span> <span class="n">params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;verify&#39;</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">style</span> <span class="o">=</span> <span class="n">params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;style&#39;</span><span class="p">,</span> <span class="s1">&#39;analytical&#39;</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">generate_prompt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">problem</span><span class="p">):</span>
+        <span class="n">prompt</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">        Problem: </span><span class="si">{</span><span class="n">problem</span><span class="si">}</span>
+
+<span class="s2">        Reasoning Style: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="si">}</span>
+<span class="s2">        Required Depth: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">depth</span><span class="si">}</span><span class="s2"> levels</span>
+
+<span class="s2">        Step 1: [Understand the problem]</span>
+<span class="s2">        </span><span class="si">{</span><span class="s1">&#39;Step 2: [Decompose into subproblems]&#39;</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">depth</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span>
+<span class="s2">        </span><span class="si">{</span><span class="s1">&#39;Step 3: [Solve each subproblem]&#39;</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">depth</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">2</span><span class="si">}</span>
+<span class="s2">        </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">verification_block</span><span class="p">()</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">verification</span><span class="si">}</span>
+
+<span class="s2">        Final Answer: [Synthesize results]</span>
+<span class="s2">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="n">prompt</span>
+</code></pre></div>
+
+<h3 id="334">3.3.4 动态推理深度调整</h3>
+<p>不同复杂度的问题需要不同深度的推理。动态调整能够平衡效率和准确性。</p>
+<p><strong>复杂度估计</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="err">复杂度指标</span><span class="p">:</span>
+
+<span class="o">-</span><span class="w"> </span><span class="err">符号数量</span><span class="p">:</span><span class="w"> </span><span class="n">num_symbols</span>
+<span class="o">-</span><span class="w"> </span><span class="err">嵌套深度</span><span class="p">:</span><span class="w"> </span><span class="n">max_nesting_level</span><span class="w">  </span>
+<span class="o">-</span><span class="w"> </span><span class="err">操作数量</span><span class="p">:</span><span class="w"> </span><span class="n">num_operations</span>
+<span class="o">-</span><span class="w"> </span><span class="err">约束条件</span><span class="p">:</span><span class="w"> </span><span class="n">num_constraints</span>
+
+<span class="n">complexity_score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">w₁</span><span class="err">·</span><span class="n">num_symbols</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">w₂</span><span class="err">·</span><span class="n">nesting_level</span><span class="w"> </span><span class="o">+</span><span class="w"> </span>
+<span class="w">                  </span><span class="n">w₃</span><span class="err">·</span><span class="n">num_operations</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">w₄</span><span class="err">·</span><span class="n">num_constraints</span>
+
+<span class="err">推理深度</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="err">⌈</span><span class="n">log₂</span><span class="p">(</span><span class="n">complexity_score</span><span class="p">)</span><span class="err">⌉</span>
+</code></pre></div>
+
+<p><strong>自适应算法</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">function</span><span class="w"> </span><span class="nf">adaptive_reasoning</span><span class="p">(</span>problem<span class="p">):</span>
+<span class="w">    </span><span class="n">initial_depth</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">estimate_complexity</span><span class="p">(</span><span class="n">problem</span><span class="p">)</span>
+<span class="w">    </span><span class="n">solution</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">reason_with_depth</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span><span class="w"> </span><span class="n">initial_depth</span><span class="p">)</span>
+
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="n">not</span><span class="w"> </span><span class="n">verify</span><span class="p">(</span><span class="n">solution</span><span class="p">)</span><span class="w"> </span><span class="n">and</span><span class="w"> </span><span class="n">depth</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">max_depth</span><span class="p">:</span>
+<span class="w">        </span><span class="n">depth</span><span class="w"> </span><span class="o">+</span><span class="p">=</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">        </span><span class="n">solution</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">reason_with_depth</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span><span class="w"> </span><span class="n">depth</span><span class="p">)</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">still_uncertain</span><span class="p">(</span><span class="n">solution</span><span class="p">):</span>
+<span class="w">        </span><span class="n">solutions</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">parallel_reasoning</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span><span class="w"> </span><span class="n">multiple_depths</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">majority_vote</span><span class="p">(</span><span class="n">solutions</span><span class="p">)</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">solution</span>
+</code></pre></div>
+
+<h2 id="_2">开篇</h2>
+<p>Chain-of-Thought (CoT) prompting 代表了大语言模型推理能力的一次重大飞跃。通过引导模型展示中间推理步骤，我们不仅能够解决更复杂的问题，还能提高答案的可解释性和可靠性。本章将深入探讨CoT的设计原理、优化策略，以及前沿的Tree-of-Thoughts和Graph-of-Thoughts技术，帮助您构建能够进行深度推理的prompt系统。</p>
+<h3 id="_3">学习目标</h3>
+<ul>
+<li>理解CoT背后的认知科学原理和数学基础</li>
+<li>掌握设计高效推理链的核心技术</li>
+<li>学会构建多路径推理系统并自动选择最优路径</li>
+<li>能够评估和优化推理链的质量</li>
+<li>应用高级推理技术解决复杂的实际问题</li>
+</ul>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter2.html" class="nav-link prev">← 第2章 - Few-Shot Learning与示例工程</a><a href="chapter4.html" class="nav-link next">第4章 - 伪代码风格的Prompt设计 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

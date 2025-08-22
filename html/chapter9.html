@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>第9章 - Prompt模板与复用架构</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Prompt Engineering 完全指南</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第1章 - 基础概念与原理</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第2章 - Few-Shot Learning与示例工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第3章 - Chain-of-Thought推理链设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第4章 - 伪代码风格的Prompt设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第5章 - 心理学视角的Prompt工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第6章 - 角色扮演与人格设定</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第7章 - 结构化输出与格式控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第8章 - 多轮对话与上下文管理</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第9章 - Prompt模板与复用架构</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第10章 - 错误处理与调试技巧</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第11章 - 安全性与对抗性Prompt</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第12章 - 多模态Prompt工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第13章 - 自动化Prompt优化</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第14章 - 评估与基准测试</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第15章 - 领域特定Prompt设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第16章 - 前沿研究与未来趋势</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="9-prompt">第9章 - Prompt模板与复用架构</h1>
+<h2 id="_1">本章导读</h2>
+<p>在大规模生产环境中，prompt工程面临的最大挑战之一是如何实现高效的复用和维护。本章将探讨如何通过模板化、参数化和组件化的方式构建可扩展的prompt架构。我们将借鉴软件工程中成熟的设计模式，学习如何构建企业级的prompt管理系统，实现版本控制、A/B测试和性能监控。通过本章学习，您将掌握构建可维护、可扩展prompt系统的核心技术。</p>
+<h2 id="91">9.1 模板设计模式</h2>
+<h3 id="911">9.1.1 模板的本质与价值</h3>
+<p>Prompt模板是将可变部分与不变部分分离的设计模式。这种分离带来了诸多好处：</p>
+<ol>
+<li><strong>一致性保证</strong>：确保同类任务使用统一的指令格式</li>
+<li><strong>维护效率</strong>：修改模板即可批量更新所有实例</li>
+<li><strong>质量控制</strong>：经过验证的模板减少出错可能</li>
+<li><strong>知识沉淀</strong>：将最佳实践固化为可复用资产</li>
+</ol>
+<p>从信息论角度看，模板通过预定义结构减少了每次构建prompt所需的信息量：</p>
+<p>$$H(prompt) = H(template) + H(parameters|template)$$
+其中$H(template)$是模板的固定熵，$H(parameters|template)$是给定模板后参数的条件熵。</p>
+<h3 id="912">9.1.2 基础模板模式</h3>
+<h4 id="_2">简单替换模板</h4>
+<p>最基础的模板使用占位符替换：</p>
+<div class="codehilite"><pre><span></span><code>模板：
+&quot;请将以下{SOURCE_LANG}文本翻译成{TARGET_LANG}：
+{TEXT}
+
+翻译要求：
+
+<span class="k">-</span> 保持原文风格
+<span class="k">-</span> 注意文化差异
+<span class="k">-</span> 专业术语准确&quot;
+
+实例化：
+SOURCE_LANG = &quot;英文&quot;
+TARGET_LANG = &quot;中文&quot;
+TEXT = &quot;Machine learning is...&quot;
+</code></pre></div>
+
+<h4 id="_3">条件模板</h4>
+<p>包含条件逻辑的模板：</p>
+<div class="codehilite"><pre><span></span><code>IF {TASK_TYPE} == &quot;summary&quot;:
+    &quot;请用{WORD_LIMIT}字总结以下内容&quot;
+ELIF {TASK_TYPE} == &quot;analysis&quot;:
+    &quot;请从{PERSPECTIVE}角度分析以下内容&quot;
+ELSE:
+    &quot;请处理以下内容&quot;
+</code></pre></div>
+
+<h3 id="913">9.1.3 高级模板模式</h3>
+<h4 id="composite-pattern">组合模板 (Composite Pattern)</h4>
+<p>将多个子模板组合成复杂模板：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">BASE_TEMPLATE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="s2">&quot;role&quot;</span><span class="p">:</span><span class="w"> </span><span class="n">ROLE_TEMPLATE</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">&quot;context&quot;</span><span class="p">:</span><span class="w"> </span><span class="n">CONTEXT_TEMPLATE</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">&quot;task&quot;</span><span class="p">:</span><span class="w"> </span><span class="n">TASK_TEMPLATE</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">&quot;constraints&quot;</span><span class="p">:</span><span class="w"> </span><span class="n">CONSTRAINTS_TEMPLATE</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">&quot;output_format&quot;</span><span class="p">:</span><span class="w"> </span><span class="n">FORMAT_TEMPLATE</span>
+<span class="p">}</span>
+
+<span class="err">其中每个子模板又可以有自己的参数和逻辑</span>
+</code></pre></div>
+
+<h4 id="inheritance-pattern">继承模板 (Inheritance Pattern)</h4>
+<p>通过继承实现模板复用和扩展：</p>
+<div class="codehilite"><pre><span></span><code>AbstractAnalysisTemplate:
+
+    <span class="k">-</span> setup_context()
+    <span class="k">-</span> define_task()
+    <span class="k">-</span> specify_output()
+
+DataAnalysisTemplate(AbstractAnalysisTemplate):
+
+    <span class="k">-</span> add_statistical_requirements()
+    <span class="k">-</span> add_visualization_specs()
+
+TextAnalysisTemplate(AbstractAnalysisTemplate):
+
+    <span class="k">-</span> add_linguistic_requirements()
+    <span class="k">-</span> add_sentiment_specs()
+</code></pre></div>
+
+<h4 id="strategy-pattern">策略模板 (Strategy Pattern)</h4>
+<p>根据上下文动态选择模板策略：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="n">PromptStrategy:</span>
+    <span class="n">def</span> <span class="n">generate</span>(<span class="nb">self</span>, <span class="n">context</span>): <span class="nb">pass</span>
+
+<span class="k">class</span> <span class="n">DetailedStrategy</span>(<span class="n">PromptStrategy</span>):
+    <span class="n">def</span> <span class="n">generate</span>(<span class="nb">self</span>, <span class="n">context</span>):
+        <span class="k">return</span> <span class="nb">f</span><span class="s">&quot;请详细分析{context}，包括背景、过程、结果...&quot;</span>
+
+<span class="k">class</span> <span class="n">ConciseStrategy</span>(<span class="n">PromptStrategy</span>):
+    <span class="n">def</span> <span class="n">generate</span>(<span class="nb">self</span>, <span class="n">context</span>):
+        <span class="k">return</span> <span class="nb">f</span><span class="s">&quot;简要说明{context}的核心要点&quot;</span>
+
+<span class="c1"># 根据用户偏好或任务需求选择策略</span>
+<span class="n">strategy</span> = <span class="n">DetailedStrategy</span>() <span class="k">if</span> <span class="n">user</span>.<span class="n">prefers_detail</span> <span class="k">else</span> <span class="n">ConciseStrategy</span>()
+<span class="nb">prompt</span> = <span class="n">strategy</span>.<span class="n">generate</span>(<span class="n">task_context</span>)
+</code></pre></div>
+
+<h3 id="914">9.1.4 模板的数学建模</h3>
+<p>我们可以将模板系统建模为一个函数组合：
+$$P = T \circ F \circ V$$
+其中：</p>
+<ul>
+<li>$V$: 变量映射函数，将输入映射到参数空间</li>
+<li>$F$: 格式化函数，将参数插入模板</li>
+<li>$T$: 转换函数，生成最终prompt</li>
+</ul>
+<p>模板的复杂度可以用Kolmogorov复杂度衡量：
+$$K(P) = K(T) + K(F) + K(V) + O(\log n)$$</p>
+<p>这帮助我们评估模板系统的设计复杂度。</p>
+<h2 id="92-prompt">9.2 参数化Prompt</h2>
+<h3 id="921">9.2.1 参数设计原则</h3>
+<p>有效的参数化需要遵循以下原则：</p>
+<ol>
+<li><strong>原子性</strong>: 每个参数应代表单一概念</li>
+<li><strong>正交性</strong>: 参数之间相互独立</li>
+<li><strong>完备性</strong>: 参数集合能覆盖所有用例</li>
+<li><strong>类型安全</strong>: 参数有明确的类型约束</li>
+</ol>
+<h3 id="922">9.2.2 参数类型系统</h3>
+<h4 id="_4">基础类型参数</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nl">PromptParameter</span><span class="p">:</span>
+<span class="w">    </span><span class="nl">name</span><span class="p">:</span><span class="w"> </span><span class="nf">str</span>
+<span class="w">    </span><span class="nl">type</span><span class="p">:</span><span class="w"> </span><span class="n">Type</span>
+<span class="w">    </span><span class="k">default</span><span class="err">:</span><span class="w"> </span><span class="n">Optional</span><span class="o">[</span><span class="n">Any</span><span class="o">]</span>
+<span class="w">    </span><span class="nl">validator</span><span class="p">:</span><span class="w"> </span><span class="n">Optional</span><span class="o">[</span><span class="n">Callable</span><span class="o">]</span>
+
+<span class="k">class</span><span class="w"> </span><span class="n">StringParameter</span><span class="p">(</span><span class="n">PromptParameter</span><span class="p">)</span><span class="err">:</span>
+<span class="w">    </span><span class="nl">min_length</span><span class="p">:</span><span class="w"> </span><span class="nc">int</span>
+<span class="w">    </span><span class="nl">max_length</span><span class="p">:</span><span class="w"> </span><span class="nc">int</span>
+<span class="w">    </span><span class="nl">pattern</span><span class="p">:</span><span class="w"> </span><span class="n">Optional</span><span class="o">[</span><span class="n">str</span><span class="o">]</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="n">正则表达式</span>
+
+<span class="k">class</span><span class="w"> </span><span class="n">NumericParameter</span><span class="p">(</span><span class="n">PromptParameter</span><span class="p">)</span><span class="err">:</span>
+<span class="w">    </span><span class="nl">min_value</span><span class="p">:</span><span class="w"> </span><span class="nc">float</span>
+<span class="w">    </span><span class="nl">max_value</span><span class="p">:</span><span class="w"> </span><span class="nc">float</span>
+<span class="w">    </span><span class="nl">step</span><span class="p">:</span><span class="w"> </span><span class="nc">float</span>
+
+<span class="k">class</span><span class="w"> </span><span class="n">EnumParameter</span><span class="p">(</span><span class="n">PromptParameter</span><span class="p">)</span><span class="err">:</span>
+<span class="w">    </span><span class="nl">choices</span><span class="p">:</span><span class="w"> </span><span class="n">List</span><span class="o">[</span><span class="n">str</span><span class="o">]</span>
+<span class="w">    </span><span class="nl">allow_multiple</span><span class="p">:</span><span class="w"> </span><span class="n">bool</span>
+</code></pre></div>
+
+<h4 id="_5">复合类型参数</h4>
+<div class="codehilite"><pre><span></span><code><span class="kd">class</span><span class="w"> </span><span class="nx">StructuredParameter</span><span class="p">(</span><span class="nx">PromptParameter</span><span class="p">):</span>
+<span class="w">    </span><span class="nx">schema</span><span class="p">:</span><span class="w"> </span><span class="nx">Dict</span><span class="p">[</span><span class="nx">str</span><span class="p">,</span><span class="w"> </span><span class="nx">PromptParameter</span><span class="p">]</span>
+
+<span class="kd">class</span><span class="w"> </span><span class="nx">ListParameter</span><span class="p">(</span><span class="nx">PromptParameter</span><span class="p">):</span>
+<span class="w">    </span><span class="nx">item_type</span><span class="p">:</span><span class="w"> </span><span class="nx">PromptParameter</span>
+<span class="w">    </span><span class="nx">min_items</span><span class="p">:</span><span class="w"> </span><span class="nx">int</span>
+<span class="w">    </span><span class="nx">max_items</span><span class="p">:</span><span class="w"> </span><span class="nx">int</span>
+</code></pre></div>
+
+<h3 id="923">9.2.3 参数验证与约束</h3>
+<p>参数验证确保输入的合法性：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">def</span><span class="w"> </span><span class="n">validate_parameters</span><span class="p">(</span><span class="nl">params</span><span class="p">:</span><span class="w"> </span><span class="n">Dict</span><span class="p">,</span><span class="w"> </span><span class="k">schema</span><span class="err">:</span><span class="w"> </span><span class="k">Schema</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nl">ValidationResult</span><span class="p">:</span>
+<span class="w">    </span><span class="n">errors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="err">[]</span>
+
+<span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="n">类型检查</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="k">key</span><span class="p">,</span><span class="w"> </span><span class="k">value</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">params</span><span class="p">.</span><span class="n">items</span><span class="p">()</span><span class="err">:</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="k">key</span><span class="w"> </span><span class="ow">not</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="k">schema</span><span class="err">:</span>
+<span class="w">            </span><span class="n">errors</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">f</span><span class="ss">&quot;Unknown parameter: {key}&quot;</span><span class="p">)</span>
+<span class="w">        </span><span class="n">elif</span><span class="w"> </span><span class="ow">not</span><span class="w"> </span><span class="k">schema</span><span class="o">[</span><span class="n">key</span><span class="o">]</span><span class="p">.</span><span class="n">validate</span><span class="p">(</span><span class="k">value</span><span class="p">)</span><span class="err">:</span>
+<span class="w">            </span><span class="n">errors</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">f</span><span class="ss">&quot;Invalid value for {key}: {value}&quot;</span><span class="p">)</span>
+
+<span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="n">依赖检查</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">dependency</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="k">schema</span><span class="p">.</span><span class="nl">dependencies</span><span class="p">:</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="ow">not</span><span class="w"> </span><span class="n">dependency</span><span class="p">.</span><span class="k">check</span><span class="p">(</span><span class="n">params</span><span class="p">)</span><span class="err">:</span>
+<span class="w">            </span><span class="n">errors</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">dependency</span><span class="p">.</span><span class="nf">error_message</span><span class="p">)</span>
+
+<span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="n">互斥检查</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">mutex_group</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="k">schema</span><span class="p">.</span><span class="nl">mutex_groups</span><span class="p">:</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">mutex_group</span><span class="p">.</span><span class="n">count_present</span><span class="p">(</span><span class="n">params</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="err">:</span>
+<span class="w">            </span><span class="n">errors</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">f</span><span class="ss">&quot;Mutually exclusive: {mutex_group}&quot;</span><span class="p">)</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">ValidationResult</span><span class="p">(</span><span class="n">valid</span><span class="o">=</span><span class="nf">len</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span><span class="o">==</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">errors</span><span class="o">=</span><span class="n">errors</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="924">9.2.4 动态参数生成</h3>
+<p>基于上下文动态生成参数：</p>
+<div class="codehilite"><pre><span></span><code><span class="kd">class</span><span class="w"> </span><span class="nx">DynamicParameterGenerator</span><span class="p">:</span>
+<span class="w">    </span><span class="nx">def</span><span class="w"> </span><span class="nx">generate</span><span class="p">(</span><span class="kp">self</span><span class="p">,</span><span class="w"> </span><span class="nx">context</span><span class="p">:</span><span class="w"> </span><span class="nx">Context</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nx">Dict</span><span class="p">[</span><span class="nx">str</span><span class="p">,</span><span class="w"> </span><span class="nx">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="nx">params</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="w">        </span><span class="err">#</span><span class="w"> </span><span class="nx">基于任务复杂度调整</span>
+<span class="w">        </span><span class="nx">complexity</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kp">self</span><span class="p">.</span><span class="nx">assess_complexity</span><span class="p">(</span><span class="nx">context</span><span class="p">)</span>
+<span class="w">        </span><span class="nx">params</span><span class="p">[</span><span class="err">&#39;</span><span class="nx">detail_level</span><span class="err">&#39;</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="err">&#39;</span><span class="nx">high</span><span class="err">&#39;</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="nx">complexity</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="m m-Double">0.7</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="err">&#39;</span><span class="nx">medium</span><span class="err">&#39;</span>
+
+<span class="w">        </span><span class="err">#</span><span class="w"> </span><span class="nx">基于历史性能调整</span>
+<span class="w">        </span><span class="nx">history</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kp">self</span><span class="p">.</span><span class="nx">get_performance_history</span><span class="p">(</span><span class="nx">context</span><span class="p">.</span><span class="nx">task_type</span><span class="p">)</span>
+<span class="w">        </span><span class="nx">params</span><span class="p">[</span><span class="err">&#39;</span><span class="nx">example_count</span><span class="err">&#39;</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kp">self</span><span class="p">.</span><span class="nx">optimize_example_count</span><span class="p">(</span><span class="nx">history</span><span class="p">)</span>
+
+<span class="w">        </span><span class="err">#</span><span class="w"> </span><span class="nx">基于资源限制调整</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="nx">context</span><span class="p">.</span><span class="nx">token_budget</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="mi">1000</span><span class="p">:</span>
+<span class="w">            </span><span class="nx">params</span><span class="p">[</span><span class="err">&#39;</span><span class="nx">response_length</span><span class="err">&#39;</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="err">&#39;</span><span class="nx">concise</span><span class="err">&#39;</span>
+
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">params</span>
+</code></pre></div>
+
+<h2 id="93">9.3 组件化架构</h2>
+<h3 id="931">9.3.1 组件设计原则</h3>
+<p>Prompt组件化遵循SOLID原则：</p>
+<ol>
+<li><strong>单一责任原则(SRP)</strong>: 每个组件负责单一功能</li>
+<li><strong>开闭原则(OCP)</strong>: 对扩展开放，对修改关闭</li>
+<li><strong>里氏替换原则(LSP)</strong>: 子类可以替换父类</li>
+<li><strong>接口隔离原则(ISP)</strong>: 细粒度的专用接口</li>
+<li><strong>依赖倒置原则(DIP)</strong>: 依赖抽象而非具体实现</li>
+</ol>
+<h3 id="932">9.3.2 组件接口定义</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">interface</span><span class="w"> </span><span class="n">IPromptComponent</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">render</span><span class="p">(</span><span class="n">context</span><span class="p">:</span><span class="w"> </span><span class="n">RenderContext</span><span class="p">):</span><span class="w"> </span><span class="n">string</span>
+<span class="w">    </span><span class="n">validate</span><span class="p">():</span><span class="w"> </span><span class="n">ValidationResult</span>
+<span class="w">    </span><span class="n">getDependencies</span><span class="p">():</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">IPromptComponent</span><span class="o">&gt;</span>
+<span class="w">    </span><span class="n">getMetadata</span><span class="p">():</span><span class="w"> </span><span class="n">ComponentMetadata</span>
+<span class="p">}</span>
+
+<span class="n">interface</span><span class="w"> </span><span class="n">IComposableComponent</span><span class="w"> </span><span class="k">extends</span><span class="w"> </span><span class="n">IPromptComponent</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">addChild</span><span class="p">(</span><span class="n">component</span><span class="p">:</span><span class="w"> </span><span class="n">IPromptComponent</span><span class="p">):</span><span class="w"> </span><span class="nb nb-Type">void</span>
+<span class="w">    </span><span class="n">removeChild</span><span class="p">(</span><span class="n">component</span><span class="p">:</span><span class="w"> </span><span class="n">IPromptComponent</span><span class="p">):</span><span class="w"> </span><span class="nb nb-Type">void</span>
+<span class="w">    </span><span class="n">getChildren</span><span class="p">():</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">IPromptComponent</span><span class="o">&gt;</span>
+<span class="p">}</span>
+
+<span class="n">interface</span><span class="w"> </span><span class="n">IConfigurableComponent</span><span class="w"> </span><span class="k">extends</span><span class="w"> </span><span class="n">IPromptComponent</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">configure</span><span class="p">(</span><span class="n">config</span><span class="p">:</span><span class="w"> </span><span class="n">Configuration</span><span class="p">):</span><span class="w"> </span><span class="nb nb-Type">void</span>
+<span class="w">    </span><span class="n">getConfiguration</span><span class="p">():</span><span class="w"> </span><span class="n">Configuration</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="933">9.3.3 核心组件实现</h3>
+<h4 id="_6">角色组件</h4>
+<div class="codehilite"><pre><span></span><code><span class="kd">class</span><span class="w"> </span><span class="nx">RoleComponent</span><span class="w"> </span><span class="nx">implements</span><span class="w"> </span><span class="nx">IPromptComponent</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="nx">role</span><span class="p">:</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="nx">expertise</span><span class="p">:</span><span class="w"> </span><span class="nx">List</span><span class="p">&lt;</span><span class="kt">string</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="nx">personality</span><span class="p">:</span><span class="w"> </span><span class="nx">PersonalityTraits</span>
+
+<span class="w">    </span><span class="nx">render</span><span class="p">(</span><span class="nx">context</span><span class="p">:</span><span class="w"> </span><span class="nx">RenderContext</span><span class="p">):</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="nx">prompt</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">f</span><span class="s">&quot;你是一位{this.role}&quot;</span>
+
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">this</span><span class="p">.</span><span class="nx">expertise</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">prompt</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">f</span><span class="s">&quot;，精通{this.expertise.join(&#39;、&#39;)}&quot;</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">this</span><span class="p">.</span><span class="nx">personality</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">prompt</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">f</span><span class="s">&quot;。你的特点是{this.personality.describe()}&quot;</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">prompt</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h4 id="_7">上下文组件</h4>
+<div class="codehilite"><pre><span></span><code><span class="kd">class</span><span class="w"> </span><span class="nx">ContextComponent</span><span class="w"> </span><span class="nx">implements</span><span class="w"> </span><span class="nx">IComposableComponent</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="nx">children</span><span class="p">:</span><span class="w"> </span><span class="nx">List</span><span class="p">&lt;</span><span class="nx">IPromptComponent</span><span class="p">&gt;</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[]</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="nx">contextType</span><span class="p">:</span><span class="w"> </span><span class="kt">string</span><span class="w">  </span><span class="c1">// &#39;background&#39;, &#39;scenario&#39;, &#39;history&#39;</span>
+
+<span class="w">    </span><span class="nx">render</span><span class="p">(</span><span class="nx">context</span><span class="p">:</span><span class="w"> </span><span class="nx">RenderContext</span><span class="p">):</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="nx">prompt</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">this</span><span class="p">.</span><span class="nx">getContextPrefix</span><span class="p">()</span>
+
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="nx">child</span><span class="w"> </span><span class="nx">of</span><span class="w"> </span><span class="nx">this</span><span class="p">.</span><span class="nx">children</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">prompt</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="s">&quot;\n&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">child</span><span class="p">.</span><span class="nx">render</span><span class="p">(</span><span class="nx">context</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">prompt</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="nx">getContextPrefix</span><span class="p">():</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">switch</span><span class="p">(</span><span class="nx">this</span><span class="p">.</span><span class="nx">contextType</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">case</span><span class="w"> </span><span class="err">&#39;</span><span class="nx">background</span><span class="err">&#39;</span><span class="p">:</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;背景信息：&quot;</span>
+<span class="w">            </span><span class="k">case</span><span class="w"> </span><span class="err">&#39;</span><span class="nx">scenario</span><span class="err">&#39;</span><span class="p">:</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;当前场景：&quot;</span>
+<span class="w">            </span><span class="k">case</span><span class="w"> </span><span class="err">&#39;</span><span class="nx">history</span><span class="err">&#39;</span><span class="p">:</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;历史记录：&quot;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h4 id="_8">任务组件</h4>
+<div class="codehilite"><pre><span></span><code><span class="kd">class</span><span class="w"> </span><span class="nx">TaskComponent</span><span class="w"> </span><span class="nx">implements</span><span class="w"> </span><span class="nx">IConfigurableComponent</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="nx">taskType</span><span class="p">:</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="nx">objectives</span><span class="p">:</span><span class="w"> </span><span class="nx">List</span><span class="p">&lt;</span><span class="kt">string</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="nx">constraints</span><span class="p">:</span><span class="w"> </span><span class="nx">List</span><span class="p">&lt;</span><span class="nx">Constraint</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="nx">config</span><span class="p">:</span><span class="w"> </span><span class="nx">TaskConfiguration</span>
+
+<span class="w">    </span><span class="nx">render</span><span class="p">(</span><span class="nx">context</span><span class="p">:</span><span class="w"> </span><span class="nx">RenderContext</span><span class="p">):</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="nx">prompt</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">f</span><span class="s">&quot;你的任务是{this.describeTask()}&quot;</span>
+
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">this</span><span class="p">.</span><span class="nx">objectives</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">prompt</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="s">&quot;\n目标：\n&quot;</span>
+<span class="w">            </span><span class="nx">prompt</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">this</span><span class="p">.</span><span class="nx">objectives</span><span class="p">.</span><span class="nx">map</span><span class="p">(</span><span class="nx">o</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nx">f</span><span class="s">&quot;- {o}&quot;</span><span class="p">).</span><span class="nx">join</span><span class="p">(</span><span class="s">&quot;\n&quot;</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">this</span><span class="p">.</span><span class="nx">constraints</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">prompt</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="s">&quot;\n约束条件：\n&quot;</span>
+<span class="w">            </span><span class="nx">prompt</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">this</span><span class="p">.</span><span class="nx">constraints</span><span class="p">.</span><span class="nx">map</span><span class="p">(</span><span class="nx">c</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nx">f</span><span class="s">&quot;- {c.describe()}&quot;</span><span class="p">).</span><span class="nx">join</span><span class="p">(</span><span class="s">&quot;\n&quot;</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">prompt</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="934">9.3.4 组件组装器</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">class</span><span class="w"> </span><span class="n">PromptAssembler</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">private</span><span class="w"> </span><span class="nl">components:</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="k">string</span><span class="p">,</span><span class="w"> </span><span class="n">IPromptComponent</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">new</span><span class="w"> </span><span class="n">Map</span><span class="p">()</span>
+<span class="w">    </span><span class="n">private</span><span class="w"> </span><span class="nl">pipeline:</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="k">string</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span>
+
+<span class="w">    </span><span class="n">register</span><span class="p">(</span><span class="nl">name:</span><span class="w"> </span><span class="k">string</span><span class="p">,</span><span class="w"> </span><span class="nl">component:</span><span class="w"> </span><span class="n">IPromptComponent</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="k">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">this</span><span class="p">.</span><span class="n">components</span><span class="p">.</span><span class="n">set</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">component</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">setPipeline</span><span class="p">(</span><span class="nl">pipeline:</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="k">string</span><span class="o">&gt;</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="k">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">this</span><span class="p">.</span><span class="n">pipeline</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pipeline</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">assemble</span><span class="p">(</span><span class="nl">context:</span><span class="w"> </span><span class="n">AssemblyContext</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="k">string</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">let</span><span class="w"> </span><span class="n">prompt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;&quot;</span>
+
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">componentName</span><span class="w"> </span><span class="n">of</span><span class="w"> </span><span class="n">this</span><span class="p">.</span><span class="n">pipeline</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">let</span><span class="w"> </span><span class="n">component</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">this</span><span class="p">.</span><span class="n">components</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="n">componentName</span><span class="p">)</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">component</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">let</span><span class="w"> </span><span class="n">rendered</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">component</span><span class="p">.</span><span class="n">render</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
+<span class="w">                </span><span class="n">prompt</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">this</span><span class="p">.</span><span class="n">addSeparator</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span><span class="w"> </span><span class="n">rendered</span><span class="p">)</span>
+<span class="w">                </span><span class="n">prompt</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">rendered</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">this</span><span class="p">.</span><span class="n">postProcess</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">private</span><span class="w"> </span><span class="n">addSeparator</span><span class="p">(</span><span class="nl">existing:</span><span class="w"> </span><span class="k">string</span><span class="p">,</span><span class="w"> </span><span class="nl">new:</span><span class="w"> </span><span class="k">string</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="k">string</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">existing</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">new</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;</span><span class="se">\n\n</span><span class="s">&quot;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;&quot;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="p">##</span><span class="w"> </span><span class="mf">9.4</span><span class="w"> </span><span class="err">版本控制与</span><span class="n">A</span><span class="o">/</span><span class="n">B测试</span>
+
+<span class="p">###</span><span class="w"> </span><span class="mf">9.4.1</span><span class="w"> </span><span class="n">Prompt版本管理</span>
+
+<span class="p">####</span><span class="w"> </span><span class="err">版本号策略</span>
+
+<span class="err">采用语义化版本控制</span><span class="p">(</span><span class="n">Semantic</span><span class="w"> </span><span class="n">Versioning</span><span class="p">)</span><span class="err">：</span>
+</code></pre></div>
+
+<p>MAJOR.MINOR.PATCH</p>
+<p>MAJOR: 不兼容的改动（如输出格式完全改变）
+MINOR: 向后兼容的功能性改动（如增加新参数）
+PATCH: 向后兼容的问题修复（如措辞优化）</p>
+<p>示例：
+2.3.1 -&gt; 2.3.2 (修复错别字)
+2.3.2 -&gt; 2.4.0 (增加新的输出字段)
+2.4.0 -&gt; 3.0.0 (改变基础架构)</p>
+<div class="codehilite"><pre><span></span><code>#### 版本存储结构
+</code></pre></div>
+
+<p>class PromptVersion {
+    version: string
+    template: string
+    parameters: ParameterSchema
+    metadata: {
+        author: string
+        timestamp: Date
+        changeLog: string
+        performance: PerformanceMetrics
+        deprecated: boolean
+        successor: Optional<string>  // 后继版本
+    }</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">diff</span><span class="ss">(</span><span class="nv">other</span>:<span class="w"> </span><span class="nv">PromptVersion</span><span class="ss">)</span>:<span class="w"> </span><span class="nv">VersionDiff</span><span class="w"> </span>{
+<span class="w">    </span><span class="k">return</span><span class="w"> </span>{
+<span class="w">        </span><span class="nv">templateChanges</span>:<span class="w"> </span><span class="nv">this</span>.<span class="nv">computeTextDiff</span><span class="ss">(</span><span class="nv">this</span>.<span class="nv">template</span>,<span class="w"> </span><span class="nv">other</span>.<span class="nv">template</span><span class="ss">)</span>,
+<span class="w">        </span><span class="nv">parameterChanges</span>:<span class="w"> </span><span class="nv">this</span>.<span class="nv">computeSchemaD7iff</span><span class="ss">(</span><span class="nv">this</span>.<span class="nv">parameters</span>,<span class="w"> </span><span class="nv">other</span>.<span class="nv">parameters</span><span class="ss">)</span>,
+<span class="w">        </span><span class="nv">semanticDistance</span>:<span class="w"> </span><span class="nv">this</span>.<span class="nv">computeSemanticDistance</span><span class="ss">(</span><span class="nv">other</span><span class="ss">)</span>
+<span class="w">    </span>}
+}
+</code></pre></div>
+
+<p>}</p>
+<div class="codehilite"><pre><span></span><code>#### 版本迁移系统
+</code></pre></div>
+
+<p>class VersionMigration {
+    fromVersion: string
+    toVersion: string</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">migrate</span><span class="ss">(</span><span class="nv">oldPrompt</span>:<span class="w"> </span><span class="nv">Prompt</span><span class="ss">)</span>:<span class="w"> </span><span class="nv">Prompt</span><span class="w"> </span>{
+<span class="w">    </span><span class="o">//</span><span class="w"> </span>参数映射
+<span class="w">    </span><span class="nv">let</span><span class="w"> </span><span class="nv">newParams</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">this</span>.<span class="nv">mapParameters</span><span class="ss">(</span><span class="nv">oldPrompt</span>.<span class="nv">parameters</span><span class="ss">)</span>
+
+<span class="w">    </span><span class="o">//</span><span class="w"> </span>模板转换
+<span class="w">    </span><span class="nv">let</span><span class="w"> </span><span class="nv">newTemplate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">this</span>.<span class="nv">transformTemplate</span><span class="ss">(</span><span class="nv">oldPrompt</span>.<span class="nv">template</span><span class="ss">)</span>
+
+<span class="w">    </span><span class="o">//</span><span class="w"> </span>验证迁移结果
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="ss">(</span><span class="o">!</span><span class="nv">this</span>.<span class="nv">validateMigration</span><span class="ss">(</span><span class="nv">oldPrompt</span>,<span class="w"> </span><span class="nv">newTemplate</span>,<span class="w"> </span><span class="nv">newParams</span><span class="ss">))</span><span class="w"> </span>{
+<span class="w">        </span><span class="nv">throw</span><span class="w"> </span><span class="nv">new</span><span class="w"> </span><span class="nv">MigrationError</span><span class="ss">(</span><span class="s2">&quot;Migration validation failed&quot;</span><span class="ss">)</span>
+<span class="w">    </span>}
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nv">new</span><span class="w"> </span><span class="nv">Prompt</span><span class="ss">(</span><span class="nv">newTemplate</span>,<span class="w"> </span><span class="nv">newParams</span>,<span class="w"> </span><span class="nv">this</span>.<span class="nv">toVersion</span><span class="ss">)</span>
+}
+
+<span class="nv">rollback</span><span class="ss">(</span><span class="nv">prompt</span>:<span class="w"> </span><span class="nv">Prompt</span><span class="ss">)</span>:<span class="w"> </span><span class="nv">Prompt</span><span class="w"> </span>{
+<span class="w">    </span><span class="o">//</span><span class="w"> </span>支持版本回滚
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nv">this</span>.<span class="nv">reverseMapping</span><span class="ss">(</span><span class="nv">prompt</span><span class="ss">)</span>
+}
+</code></pre></div>
+
+<p>}</p>
+<div class="codehilite"><pre><span></span><code>### 9.4.2 A/B测试框架
+
+#### 实验设计
+</code></pre></div>
+
+<p>class ABTestExperiment {
+    name: string
+    hypothesis: string
+    variants: Map<string, PromptVersion>
+    allocation: AllocationStrategy
+    metrics: List<Metric></p>
+<div class="codehilite"><pre><span></span><code><span class="o">//</span><span class="w"> </span><span class="err">流量分配策略</span>
+<span class="n">assignVariant</span><span class="p">(</span><span class="n">context</span><span class="p">:</span><span class="w"> </span><span class="n">RequestContext</span><span class="p">):</span><span class="w"> </span><span class="n">string</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">this</span><span class="o">.</span><span class="n">allocation</span><span class="o">.</span><span class="n">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;random&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">this</span><span class="o">.</span><span class="n">randomAssignment</span><span class="p">()</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">this</span><span class="o">.</span><span class="n">allocation</span><span class="o">.</span><span class="n">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;deterministic&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">this</span><span class="o">.</span><span class="n">hashBasedAssignment</span><span class="p">(</span><span class="n">context</span><span class="o">.</span><span class="n">userId</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">this</span><span class="o">.</span><span class="n">allocation</span><span class="o">.</span><span class="n">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;adaptive&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">this</span><span class="o">.</span><span class="n">thompsonSampling</span><span class="p">()</span><span class="w">  </span><span class="o">//</span><span class="w"> </span><span class="err">多臂赌博机算法</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="o">//</span><span class="w"> </span><span class="n">Thompson采样实现</span>
+<span class="n">private</span><span class="w"> </span><span class="n">thompsonSampling</span><span class="p">():</span><span class="w"> </span><span class="n">string</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">let</span><span class="w"> </span><span class="n">maxSample</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">Infinity</span>
+<span class="w">    </span><span class="n">let</span><span class="w"> </span><span class="n">selectedVariant</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb nb-Type">null</span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">variant</span><span class="w"> </span><span class="n">of</span><span class="w"> </span><span class="n">this</span><span class="o">.</span><span class="n">variants</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">let</span><span class="w"> </span><span class="n">alpha</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">variant</span><span class="o">.</span><span class="n">successCount</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">        </span><span class="n">let</span><span class="w"> </span><span class="n">beta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">variant</span><span class="o">.</span><span class="n">failureCount</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">        </span><span class="n">let</span><span class="w"> </span><span class="n">sample</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">BetaDistribution</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span><span class="w"> </span><span class="n">beta</span><span class="p">)</span>
+
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">sample</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">maxSample</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">maxSample</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sample</span>
+<span class="w">            </span><span class="n">selectedVariant</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">variant</span><span class="o">.</span><span class="n">name</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">selectedVariant</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>}</p>
+<div class="codehilite"><pre><span></span><code>#### 统计分析
+</code></pre></div>
+
+<p>class StatisticalAnalyzer {
+    // 计算统计显著性
+    computeSignificance(control: VariantResults, treatment: VariantResults): SignificanceTest {
+        // Z-test for proportions
+        let p1 = control.successRate
+        let p2 = treatment.successRate
+        let n1 = control.sampleSize
+        let n2 = treatment.sampleSize</p>
+<div class="codehilite"><pre><span></span><code>    let pooledP = (control.successes + treatment.successes) / (n1 + n2)
+    let se = Math.sqrt(pooledP <span class="gs">* (1 - pooledP) *</span> (1/n1 + 1/n2))
+    let z = (p2 - p1) / se
+
+    let pValue = 2 <span class="gs">* (1 - NormalDistribution.cdf(Math.abs(z)))</span>
+
+<span class="gs">    return {</span>
+<span class="gs">        zScore: z,</span>
+<span class="gs">        pValue: pValue,</span>
+<span class="gs">        isSignificant: pValue &lt; 0.05,</span>
+<span class="gs">        confidenceInterval: this.computeCI(p2 - p1, se),</span>
+<span class="gs">        effectSize: this.computeCohenD(control, treatment)</span>
+<span class="gs">    }</span>
+<span class="gs">}</span>
+
+<span class="gs">// 计算最小样本量</span>
+<span class="gs">computeMinimumSampleSize(</span>
+<span class="gs">    baselineRate: number,</span>
+<span class="gs">    minimumDetectableEffect: number,</span>
+<span class="gs">    alpha: number = 0.05,</span>
+<span class="gs">    power: number = 0.80</span>
+<span class="gs">): number {</span>
+<span class="gs">    let z_alpha = NormalDistribution.quantile(1 - alpha/2)</span>
+<span class="gs">    let z_beta = NormalDistribution.quantile(power)</span>
+
+<span class="gs">    let p1 = baselineRate</span>
+<span class="gs">    let p2 = baselineRate + minimumDetectableEffect</span>
+<span class="gs">    let p_bar = (p1 + p2) / 2</span>
+
+<span class="gs">    let n = 2 *</span> Math.pow(z_alpha + z_beta, 2) <span class="gs">* p_bar *</span> (1 - p_bar) / Math.pow(p2 - p1, 2)
+
+    return Math.ceil(n)
+}
+</code></pre></div>
+
+<p>}</p>
+<div class="codehilite"><pre><span></span><code>#### 实验监控
+</code></pre></div>
+
+<p>class ExperimentMonitor {
+    private experiments: Map<string, ABTestExperiment>
+    private metrics: MetricsCollector</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// 实时监控</span>
+<span class="n">monitor</span><span class="p">():</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">experiment</span><span class="w"> </span><span class="n">of</span><span class="w"> </span><span class="n">this</span><span class="p">.</span><span class="n">experiments</span><span class="p">.</span><span class="n">values</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// 检查样本量是否足够</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">this</span><span class="p">.</span><span class="n">hasSufficientData</span><span class="p">(</span><span class="n">experiment</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">let</span><span class="w"> </span><span class="n">analysis</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">this</span><span class="p">.</span><span class="n">analyzeExperiment</span><span class="p">(</span><span class="n">experiment</span><span class="p">)</span>
+
+<span class="w">            </span><span class="c1">// 早停规则</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">this</span><span class="p">.</span><span class="n">shouldStopEarly</span><span class="p">(</span><span class="n">analysis</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">this</span><span class="p">.</span><span class="n">stopExperiment</span><span class="p">(</span><span class="n">experiment</span><span class="p">,</span><span class="w"> </span><span class="n">analysis</span><span class="p">.</span><span class="n">winner</span><span class="p">)</span>
+<span class="w">            </span><span class="p">}</span>
+
+<span class="w">            </span><span class="c1">// 性能告警</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">this</span><span class="p">.</span><span class="n">detectAnomaly</span><span class="p">(</span><span class="n">analysis</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">this</span><span class="p">.</span><span class="n">sendAlert</span><span class="p">(</span><span class="n">experiment</span><span class="p">,</span><span class="w"> </span><span class="n">analysis</span><span class="p">.</span><span class="n">anomaly</span><span class="p">)</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Sequential testing避免peeking问题</span>
+<span class="n">private</span><span class="w"> </span><span class="n">shouldStopEarly</span><span class="p">(</span><span class="n">analysis</span><span class="p">:</span><span class="w"> </span><span class="n">Analysis</span><span class="p">):</span><span class="w"> </span><span class="n">boolean</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// 使用Alpha spending function</span>
+<span class="w">    </span><span class="n">let</span><span class="w"> </span><span class="n">spentAlpha</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">this</span><span class="p">.</span><span class="n">computeAlphaSpent</span><span class="p">(</span><span class="n">analysis</span><span class="p">.</span><span class="n">dataFraction</span><span class="p">)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">analysis</span><span class="p">.</span><span class="n">pValue</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">spentAlpha</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>}</p>
+<div class="codehilite"><pre><span></span><code>### 9.4.3 灰度发布
+</code></pre></div>
+
+<p>class GradualRollout {
+    private stages: List<RolloutStage>
+    private currentStage: number = 0</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// 渐进式发布</span>
+<span class="n">async</span><span class="w"> </span><span class="n">executeRollout</span><span class="p">(</span><span class="n">newVersion</span><span class="p">:</span><span class="w"> </span><span class="n">PromptVersion</span><span class="p">):</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">stage</span><span class="w"> </span><span class="n">of</span><span class="w"> </span><span class="n">this</span><span class="p">.</span><span class="n">stages</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// 更新流量分配</span>
+<span class="w">        </span><span class="n">await</span><span class="w"> </span><span class="n">this</span><span class="p">.</span><span class="n">updateTrafficAllocation</span><span class="p">(</span><span class="n">stage</span><span class="p">.</span><span class="n">percentage</span><span class="p">)</span>
+
+<span class="w">        </span><span class="c1">// 监控关键指标</span>
+<span class="w">        </span><span class="n">let</span><span class="w"> </span><span class="n">metrics</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">await</span><span class="w"> </span><span class="n">this</span><span class="p">.</span><span class="n">collectMetrics</span><span class="p">(</span><span class="n">stage</span><span class="p">.</span><span class="n">duration</span><span class="p">)</span>
+
+<span class="w">        </span><span class="c1">// 检查发布条件</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span>!<span class="n">this</span><span class="p">.</span><span class="n">meetsRolloutCriteria</span><span class="p">(</span><span class="n">metrics</span><span class="p">,</span><span class="w"> </span><span class="n">stage</span><span class="p">.</span><span class="n">criteria</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">await</span><span class="w"> </span><span class="n">this</span><span class="p">.</span><span class="n">rollback</span><span class="p">()</span>
+<span class="w">            </span><span class="n">throw</span><span class="w"> </span><span class="n">new</span><span class="w"> </span><span class="n">RolloutError</span><span class="p">(</span><span class="s">&quot;Rollout criteria not met&quot;</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="c1">// 进入下一阶段</span>
+<span class="w">        </span><span class="n">this</span><span class="p">.</span><span class="n">currentStage</span><span class="o">++</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// 完成发布</span>
+<span class="w">    </span><span class="n">await</span><span class="w"> </span><span class="n">this</span><span class="p">.</span><span class="n">completeRollout</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="n">private</span><span class="w"> </span><span class="n">meetsRolloutCriteria</span><span class="p">(</span><span class="n">metrics</span><span class="p">:</span><span class="w"> </span><span class="n">Metrics</span><span class="p">,</span><span class="w"> </span><span class="n">criteria</span><span class="p">:</span><span class="w"> </span><span class="n">Criteria</span><span class="p">):</span><span class="w"> </span><span class="n">boolean</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">criteria</span><span class="p">.</span><span class="n">all</span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="p">=</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">let</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">metrics</span><span class="p">.</span><span class="k">get</span><span class="p">(</span><span class="n">c</span><span class="p">.</span><span class="n">metric</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+<span class="w">    </span><span class="p">})</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>}</p>
+<div class="codehilite"><pre><span></span><code>## 9.5 高级话题：面向对象的Prompt设计
+
+### 9.5.1 类与继承体系
+</code></pre></div>
+
+<p>abstract class BasePrompt {
+    protected version: string
+    protected metadata: Metadata</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">abstract</span><span class="w"> </span><span class="nv">render</span><span class="ss">(</span><span class="nv">context</span>:<span class="w"> </span><span class="nv">Context</span><span class="ss">)</span>:<span class="w"> </span><span class="nv">string</span>
+<span class="nv">abstract</span><span class="w"> </span><span class="nv">validate</span><span class="ss">()</span>:<span class="w"> </span><span class="nv">ValidationResult</span>
+
+<span class="o">//</span><span class="w"> </span>模板方法模式
+<span class="nv">execute</span><span class="ss">(</span><span class="nv">input</span>:<span class="w"> </span><span class="nv">Input</span><span class="ss">)</span>:<span class="w"> </span><span class="nv">Output</span><span class="w"> </span>{
+<span class="w">    </span><span class="nv">this</span>.<span class="nv">preProcess</span><span class="ss">(</span><span class="nv">input</span><span class="ss">)</span>
+<span class="w">    </span><span class="nv">let</span><span class="w"> </span><span class="nv">prompt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">this</span>.<span class="nv">render</span><span class="ss">(</span><span class="nv">input</span>.<span class="nv">context</span><span class="ss">)</span>
+<span class="w">    </span><span class="nv">let</span><span class="w"> </span><span class="nb">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">this</span>.<span class="nv">callModel</span><span class="ss">(</span><span class="nv">prompt</span><span class="ss">)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nv">this</span>.<span class="nv">postProcess</span><span class="ss">(</span><span class="nb">result</span><span class="ss">)</span>
+}
+
+<span class="nv">protected</span><span class="w"> </span><span class="nv">preProcess</span><span class="ss">(</span><span class="nv">input</span>:<span class="w"> </span><span class="nv">Input</span><span class="ss">)</span>:<span class="w"> </span><span class="nv">void</span><span class="w"> </span>{
+<span class="w">    </span><span class="o">//</span><span class="w"> </span>子类可重写
+}
+
+<span class="nv">protected</span><span class="w"> </span><span class="nv">postProcess</span><span class="ss">(</span><span class="nb">result</span>:<span class="w"> </span><span class="nv">ModelOutput</span><span class="ss">)</span>:<span class="w"> </span><span class="nv">Output</span><span class="w"> </span>{
+<span class="w">    </span><span class="o">//</span><span class="w"> </span>子类可重写
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">result</span>
+}
+</code></pre></div>
+
+<p>}</p>
+<p>class AnalysisPrompt extends BasePrompt {
+    protected analysisType: string
+    protected depth: AnalysisDepth</p>
+<div class="codehilite"><pre><span></span><code>render(context:<span class="w"> </span>Context):<span class="w"> </span>string<span class="w"> </span>{
+<span class="w">    </span>return<span class="w"> </span>`
+<span class="w">        </span><span class="cp">${</span><span class="n">this</span><span class="o">.</span><span class="n">renderRole</span><span class="p">()</span><span class="cp">}</span>
+<span class="w">        </span><span class="cp">${</span><span class="n">this</span><span class="o">.</span><span class="n">renderTask</span><span class="p">()</span><span class="cp">}</span>
+<span class="w">        </span><span class="cp">${</span><span class="n">this</span><span class="o">.</span><span class="n">renderAnalysisRequirements</span><span class="p">()</span><span class="cp">}</span>
+<span class="w">        </span><span class="cp">${</span><span class="n">this</span><span class="o">.</span><span class="n">renderOutputFormat</span><span class="p">()</span><span class="cp">}</span>
+<span class="w">    </span>`
+}
+
+protected<span class="w"> </span>renderAnalysisRequirements():<span class="w"> </span>string<span class="w"> </span>{
+<span class="w">    </span>//<span class="w"> </span>分析特定的要求
+<span class="w">    </span>return<span class="w"> </span>`分析深度：<span class="cp">${</span><span class="n">this</span><span class="o">.</span><span class="n">depth</span><span class="cp">}</span>，分析类型：<span class="cp">${</span><span class="n">this</span><span class="o">.</span><span class="n">analysisType</span><span class="cp">}</span>`
+}
+</code></pre></div>
+
+<p>}</p>
+<p>class DataAnalysisPrompt extends AnalysisPrompt {
+    private statisticalMethods: List<string>
+    private visualizationRequirements: VisualizationSpec</p>
+<div class="codehilite"><pre><span></span><code>protected<span class="w"> </span>renderAnalysisRequirements():<span class="w"> </span>string<span class="w"> </span>{
+<span class="w">    </span>let<span class="w"> </span>base<span class="w"> </span>=<span class="w"> </span>super.renderAnalysisRequirements()
+<span class="w">    </span>return<span class="w"> </span>`
+<span class="w">        </span><span class="cp">${</span><span class="n">base</span><span class="cp">}</span>
+<span class="w">        </span>统计方法：<span class="cp">${</span><span class="n">this</span><span class="o">.</span><span class="n">statisticalMethods</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">&#39;, &#39;</span><span class="p">)</span><span class="cp">}</span>
+<span class="w">        </span>可视化要求：<span class="cp">${</span><span class="n">this</span><span class="o">.</span><span class="n">visualizationRequirements</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="cp">}</span>
+<span class="w">    </span>`
+}
+</code></pre></div>
+
+<p>}</p>
+<div class="codehilite"><pre><span></span><code>### 9.5.2 多态与接口
+</code></pre></div>
+
+<p>interface IFormattable {
+    format(style: FormatStyle): string
+}</p>
+<p>interface ICacheable {
+    getCacheKey(): string
+    getCacheTTL(): number
+}</p>
+<p>interface IVersionable {
+    getVersion(): string
+    isCompatibleWith(version: string): boolean
+}</p>
+<p>class FlexiblePrompt implements IFormattable, ICacheable, IVersionable {
+    // 实现多个接口
+    format(style: FormatStyle): string {
+        switch(style) {
+            case FormatStyle.JSON:
+                return this.toJSON()
+            case FormatStyle.YAML:
+                return this.toYAML()
+            case FormatStyle.MARKDOWN:
+                return this.toMarkdown()
+        }
+    }</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">getCacheKey</span><span class="ss">()</span>:<span class="w"> </span><span class="nv">string</span><span class="w"> </span>{
+<span class="w">    </span><span class="o">//</span><span class="w"> </span>基于内容生成缓存键
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nv">SHA256</span><span class="ss">(</span><span class="nv">this</span>.<span class="nv">template</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nv">this</span>.<span class="nv">parameters</span>.<span class="nv">toString</span><span class="ss">())</span>
+}
+
+<span class="nv">getCacheTTL</span><span class="ss">()</span>:<span class="w"> </span><span class="nv">number</span><span class="w"> </span>{
+<span class="w">    </span><span class="o">//</span><span class="w"> </span>根据<span class="nv">prompt</span>类型决定缓存时间
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nv">this</span>.<span class="nv">isStatic</span><span class="ss">()</span><span class="w"> </span>?<span class="w"> </span><span class="mi">3600</span><span class="w"> </span>:<span class="w"> </span><span class="mi">60</span>
+}
+</code></pre></div>
+
+<p>}</p>
+<div class="codehilite"><pre><span></span><code>### 9.5.3 设计模式应用
+
+#### 工厂模式
+</code></pre></div>
+
+<p>class PromptFactory {
+    private builders: Map<string, PromptBuilder> = new Map()</p>
+<div class="codehilite"><pre><span></span><code><span class="nx">register</span><span class="p">(</span><span class="k">type</span><span class="p">:</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nx">builder</span><span class="p">:</span><span class="w"> </span><span class="nx">PromptBuilder</span><span class="p">):</span><span class="w"> </span><span class="nx">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">this</span><span class="p">.</span><span class="nx">builders</span><span class="p">.</span><span class="nx">set</span><span class="p">(</span><span class="k">type</span><span class="p">,</span><span class="w"> </span><span class="nx">builder</span><span class="p">)</span>
+<span class="p">}</span>
+
+<span class="nx">create</span><span class="p">(</span><span class="k">type</span><span class="p">:</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nx">config</span><span class="p">:</span><span class="w"> </span><span class="nx">Configuration</span><span class="p">):</span><span class="w"> </span><span class="nx">Prompt</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="nx">builder</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">this</span><span class="p">.</span><span class="nx">builders</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="k">type</span><span class="p">)</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(!</span><span class="nx">builder</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">throw</span><span class="w"> </span><span class="nx">new</span><span class="w"> </span><span class="nx">Error</span><span class="p">(</span><span class="err">`</span><span class="nx">Unknown</span><span class="w"> </span><span class="nx">prompt</span><span class="w"> </span><span class="k">type</span><span class="p">:</span><span class="w"> </span><span class="err">$</span><span class="p">{</span><span class="k">type</span><span class="p">}</span><span class="err">`</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">builder</span>
+<span class="w">        </span><span class="p">.</span><span class="nx">reset</span><span class="p">()</span>
+<span class="w">        </span><span class="p">.</span><span class="nx">setBase</span><span class="p">(</span><span class="nx">config</span><span class="p">.</span><span class="kd">base</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="nx">setParameters</span><span class="p">(</span><span class="nx">config</span><span class="p">.</span><span class="nx">parameters</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="nx">setConstraints</span><span class="p">(</span><span class="nx">config</span><span class="p">.</span><span class="nx">constraints</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="nx">build</span><span class="p">()</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>}</p>
+<div class="codehilite"><pre><span></span><code>#### 观察者模式
+</code></pre></div>
+
+<p>class ObservablePrompt extends BasePrompt {
+    private observers: List<IPromptObserver> = []</p>
+<div class="codehilite"><pre><span></span><code><span class="nx">attach</span><span class="p">(</span><span class="nx">observer</span><span class="p">:</span><span class="w"> </span><span class="nx">IPromptObserver</span><span class="p">):</span><span class="w"> </span><span class="nx">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">this</span><span class="p">.</span><span class="nx">observers</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="nx">observer</span><span class="p">)</span>
+<span class="p">}</span>
+
+<span class="nx">detach</span><span class="p">(</span><span class="nx">observer</span><span class="p">:</span><span class="w"> </span><span class="nx">IPromptObserver</span><span class="p">):</span><span class="w"> </span><span class="nx">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">this</span><span class="p">.</span><span class="nx">observers</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">this</span><span class="p">.</span><span class="nx">observers</span><span class="p">.</span><span class="nx">filter</span><span class="p">(</span><span class="nx">o</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nx">o</span><span class="w"> </span><span class="o">!=</span><span class="p">=</span><span class="w"> </span><span class="nx">observer</span><span class="p">)</span>
+<span class="p">}</span>
+
+<span class="nx">notify</span><span class="p">(</span><span class="nx">event</span><span class="p">:</span><span class="w"> </span><span class="nx">PromptEvent</span><span class="p">):</span><span class="w"> </span><span class="nx">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="nx">observer</span><span class="w"> </span><span class="nx">of</span><span class="w"> </span><span class="nx">this</span><span class="p">.</span><span class="nx">observers</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">observer</span><span class="p">.</span><span class="nx">update</span><span class="p">(</span><span class="nx">this</span><span class="p">,</span><span class="w"> </span><span class="nx">event</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="nx">execute</span><span class="p">(</span><span class="nx">input</span><span class="p">:</span><span class="w"> </span><span class="nx">Input</span><span class="p">):</span><span class="w"> </span><span class="nx">Output</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">this</span><span class="p">.</span><span class="nx">notify</span><span class="p">(</span><span class="nx">new</span><span class="w"> </span><span class="nx">PromptEvent</span><span class="p">(</span><span class="err">&#39;</span><span class="nx">execution_started</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">input</span><span class="p">))</span>
+
+<span class="w">    </span><span class="nx">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="nx">result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">super</span><span class="p">.</span><span class="nx">execute</span><span class="p">(</span><span class="nx">input</span><span class="p">)</span>
+<span class="w">        </span><span class="nx">this</span><span class="p">.</span><span class="nx">notify</span><span class="p">(</span><span class="nx">new</span><span class="w"> </span><span class="nx">PromptEvent</span><span class="p">(</span><span class="err">&#39;</span><span class="nx">execution_completed</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">result</span><span class="p">))</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">result</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="nx">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">this</span><span class="p">.</span><span class="nx">notify</span><span class="p">(</span><span class="nx">new</span><span class="w"> </span><span class="nx">PromptEvent</span><span class="p">(</span><span class="err">&#39;</span><span class="nx">execution_failed</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">error</span><span class="p">))</span>
+<span class="w">        </span><span class="nx">throw</span><span class="w"> </span><span class="nx">error</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>}</p>
+<div class="codehilite"><pre><span></span><code>#### 装饰器模式
+</code></pre></div>
+
+<p>abstract class PromptDecorator extends BasePrompt {
+    protected wrapped: BasePrompt</p>
+<div class="codehilite"><pre><span></span><code><span class="n">constructor</span><span class="p">(</span><span class="n">prompt</span><span class="p">:</span><span class="w"> </span><span class="n">BasePrompt</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">super</span><span class="p">()</span>
+<span class="w">    </span><span class="n">this</span><span class="o">.</span><span class="n">wrapped</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">prompt</span>
+<span class="p">}</span>
+
+<span class="n">render</span><span class="p">(</span><span class="n">context</span><span class="p">:</span><span class="w"> </span><span class="n">Context</span><span class="p">):</span><span class="w"> </span><span class="n">string</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">this</span><span class="o">.</span><span class="n">wrapped</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>}</p>
+<p>class LoggingDecorator extends PromptDecorator {
+    render(context: Context): string {
+        console.log(<code>Rendering prompt at ${new Date()}</code>)
+        let result = super.render(context)
+        console.log(<code>Rendered prompt: ${result.substring(0, 100)}...</code>)
+        return result
+    }
+}</p>
+<p>class CachingDecorator extends PromptDecorator {
+    private cache: Map<string, string> = new Map()</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">render</span><span class="ss">(</span><span class="nv">context</span>:<span class="w"> </span><span class="nv">Context</span><span class="ss">)</span>:<span class="w"> </span><span class="nv">string</span><span class="w"> </span>{
+<span class="w">    </span><span class="nv">let</span><span class="w"> </span><span class="nv">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">this</span>.<span class="nv">computeKey</span><span class="ss">(</span><span class="nv">context</span><span class="ss">)</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="ss">(</span><span class="nv">this</span>.<span class="nv">cache</span>.<span class="nv">has</span><span class="ss">(</span><span class="nv">key</span><span class="ss">))</span><span class="w"> </span>{
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nv">this</span>.<span class="nv">cache</span>.<span class="nv">get</span><span class="ss">(</span><span class="nv">key</span><span class="ss">)</span>
+<span class="w">    </span>}
+
+<span class="w">    </span><span class="nv">let</span><span class="w"> </span><span class="nb">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">super</span>.<span class="nv">render</span><span class="ss">(</span><span class="nv">context</span><span class="ss">)</span>
+<span class="w">    </span><span class="nv">this</span>.<span class="nv">cache</span>.<span class="nv">set</span><span class="ss">(</span><span class="nv">key</span>,<span class="w"> </span><span class="nb">result</span><span class="ss">)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">result</span>
+}
+</code></pre></div>
+
+<p>}</p>
+<p>// 使用装饰器
+let prompt = new DataAnalysisPrompt()
+prompt = new CachingDecorator(prompt)
+prompt = new LoggingDecorator(prompt)</p>
+<div class="codehilite"><pre><span></span><code>### 9.5.4 SOLID原则在Prompt设计中的应用
+</code></pre></div>
+
+<p>// 依赖倒置原则示例
+interface IModelProvider {
+    call(prompt: string): Promise<string>
+}</p>
+<p>class OpenAIProvider implements IModelProvider {
+    async call(prompt: string): Promise<string> {
+        // OpenAI API调用
+    }
+}</p>
+<p>class AnthropicProvider implements IModelProvider {
+    async call(prompt: string): Promise<string> {
+        // Anthropic API调用
+    }
+}</p>
+<p>class PromptExecutor {
+    // 依赖抽象而非具体实现
+    constructor(private provider: IModelProvider) {}</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">async</span><span class="w"> </span><span class="nv">execute</span><span class="ss">(</span><span class="nv">prompt</span>:<span class="w"> </span><span class="nv">Prompt</span><span class="ss">)</span>:<span class="w"> </span><span class="nv">Promise</span><span class="o">&lt;</span><span class="nb">Result</span><span class="o">&gt;</span><span class="w"> </span>{
+<span class="w">    </span><span class="nv">let</span><span class="w"> </span><span class="nv">rendered</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">prompt</span>.<span class="nv">render</span><span class="ss">()</span>
+<span class="w">    </span><span class="nv">let</span><span class="w"> </span><span class="nv">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">await</span><span class="w"> </span><span class="nv">this</span>.<span class="nv">provider</span>.<span class="nv">call</span><span class="ss">(</span><span class="nv">rendered</span><span class="ss">)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nv">this</span>.<span class="nv">parseResponse</span><span class="ss">(</span><span class="nv">response</span><span class="ss">)</span>
+}
+</code></pre></div>
+
+<p>}</p>
+<p>// 里氏替换原则示例
+class SafePrompt extends BasePrompt {
+    render(context: Context): string {
+        let result = super.render(context)
+        // 子类增强功能但不改变基本行为
+        return this.sanitize(result)
+    }</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">private</span><span class="w"> </span><span class="nv">sanitize</span><span class="ss">(</span><span class="nv">prompt</span>:<span class="w"> </span><span class="nv">string</span><span class="ss">)</span>:<span class="w"> </span><span class="nv">string</span><span class="w"> </span>{
+<span class="w">    </span><span class="o">//</span><span class="w"> </span>过滤敏感信息
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nv">prompt</span>.<span class="nv">replace</span><span class="ss">(</span><span class="o">/</span>\<span class="nv">b</span>\<span class="nv">d</span>{<span class="mi">4</span>}<span class="o">-</span>\<span class="nv">d</span>{<span class="mi">4</span>}<span class="o">-</span>\<span class="nv">d</span>{<span class="mi">4</span>}<span class="o">-</span>\<span class="nv">d</span>{<span class="mi">4</span>}\<span class="nv">b</span><span class="o">/</span><span class="nv">g</span>,<span class="w"> </span><span class="s1">&#39;XXXX-XXXX-XXXX-XXXX&#39;</span><span class="ss">)</span>
+}
+</code></pre></div>
+
+<p>}</p>
+<div class="codehilite"><pre><span></span><code>##<span class="w"> </span>本章小结
+
+本章深入探讨了Prompt模板与复用架构的设计与实现。我们学习了：
+
+1.<span class="w"> </span>**模板设计模式**：从简单替换到复杂的组合、继承和策略模式，掌握了构建灵活模板系统的方法。模板的核心价值在于分离变与不变，通过$H(prompt)<span class="w"> </span>=<span class="w"> </span>H(template)<span class="w"> </span>+<span class="w"> </span>H(parameters|template)$量化了模板的信息压缩效果。
+
+2.<span class="w"> </span>**参数化设计**：建立了完整的参数类型系统，包括基础类型、复合类型、验证机制和动态生成策略。参数的原子性、正交性和完备性是设计高质量参数系统的关键。
+
+3.<span class="w"> </span>**组件化架构**：通过SOLID原则指导，实现了角色、上下文、任务等核心组件，并通过组装器pattern实现灵活组合。组件化让prompt构建像搭积木一样简单且可维护。
+
+4.<span class="w"> </span>**版本控制与A/B测试**：建立了语义化版本管理、统计显著性测试、Thompson采样等完整的实验框架。通过$n<span class="w"> </span>=<span class="w"> </span>2(z\_\alpha<span class="w"> </span>+<span class="w"> </span>z\_\beta)^2<span class="w"> </span>\bar{p}(1-\bar{p})/(p\_2-p\_1)^2$计算最小样本量，确保实验的统计功效。
+
+5.<span class="w"> </span>**面向对象设计**：将OOP的精髓应用到prompt工程，通过继承、多态、设计模式等技术，构建了企业级的prompt管理系统。
+
+关键公式回顾：
+
+-<span class="w"> </span>模板信息熵：$H(prompt)<span class="w"> </span>=<span class="w"> </span>H(template)<span class="w"> </span>+<span class="w"> </span>H(parameters|template)$
+-<span class="w"> </span>Z检验统计量：$z<span class="w"> </span>=<span class="w"> </span>(p\_2<span class="w"> </span>-<span class="w"> </span>p\_1)<span class="w"> </span>/<span class="w"> </span>\sqrt{p(1-p)(1/n\_1<span class="w"> </span>+<span class="w"> </span>1/n\_2)}$
+-<span class="w"> </span>最小样本量：$n<span class="w"> </span>=<span class="w"> </span>2(z\_\alpha<span class="w"> </span>+<span class="w"> </span>z\_\beta)^2<span class="w"> </span>\bar{p}(1-\bar{p})/(p\_2-p\_1)^2$
+
+##<span class="w"> </span>练习题
+
+###<span class="w"> </span>基础题
+
+**练习<span class="w"> </span>9.1：模板设计**
+设计一个多语言客服回复模板系统，要求支持中、英、日三种语言，包含问候、解答、道别三个环节。
+
+💡<span class="w"> </span>提示：考虑使用组合模板模式，将每个环节设计为独立组件。
+
+<span class="nt">&lt;details</span><span class="w"> </span><span class="na">markdown=</span><span class="s">&quot;1&quot;</span><span class="nt">&gt;</span>
+<span class="nt">&lt;summary&gt;</span>📝<span class="w"> </span>参考答案<span class="nt">&lt;/summary&gt;</span>
+
+创建三个独立的组件模板：
+
+-<span class="w"> </span>GreetingTemplate:<span class="w"> </span>根据语言和时间段生成问候语
+-<span class="w"> </span>AnswerTemplate:<span class="w"> </span>根据问题类型生成回答框架
+-<span class="w"> </span>FarewellTemplate:<span class="w"> </span>根据满意度生成道别语
+
+使用组装器将三个组件组合，通过语言参数控制整体输出。关键是保持各组件的独立性和可替换性。
+<span class="nt">&lt;/details&gt;</span>
+
+**练习<span class="w"> </span>9.2：参数验证**
+实现一个参数验证系统，确保：年龄在0-150之间，邮箱格式正确，手机号为11位数字，至少选择一个兴趣爱好。
+
+💡<span class="w"> </span>提示：使用正则表达式和自定义验证函数。
+
+<span class="nt">&lt;details</span><span class="w"> </span><span class="na">markdown=</span><span class="s">&quot;1&quot;</span><span class="nt">&gt;</span>
+<span class="nt">&lt;summary&gt;</span>📝<span class="w"> </span>参考答案<span class="nt">&lt;/summary&gt;</span>
+
+创建ParameterSchema类，为每个参数定义验证规则：
+
+-<span class="w"> </span>age:<span class="w"> </span>NumericParameter(min=0,<span class="w"> </span>max=150)
+-<span class="w"> </span>email:<span class="w"> </span>StringParameter(pattern=email_regex)
+-<span class="w"> </span>phone:<span class="w"> </span>StringParameter(pattern=^\d{11}$)
+-<span class="w"> </span>hobbies:<span class="w"> </span>ListParameter(min_items=1)
+
+在validate方法中依次检查每个参数，收集所有错误信息后统一返回。
+<span class="nt">&lt;/details&gt;</span>
+
+**练习<span class="w"> </span>9.3：版本迁移**
+设计一个版本迁移方案，将v1.0的简单问答prompt升级到v2.0的CoT推理prompt。
+
+💡<span class="w"> </span>提示：考虑向后兼容性和渐进式迁移。
+
+<span class="nt">&lt;details</span><span class="w"> </span><span class="na">markdown=</span><span class="s">&quot;1&quot;</span><span class="nt">&gt;</span>
+<span class="nt">&lt;summary&gt;</span>📝<span class="w"> </span>参考答案<span class="nt">&lt;/summary&gt;</span>
+
+创建MigrationStrategy：
+
+1.<span class="w"> </span>分析v1.0的输入输出格式
+2.<span class="w"> </span>在v2.0中保留v1.0的核心功能
+3.<span class="w"> </span>添加可选的reasoning_steps参数
+4.<span class="w"> </span>当检测到简单问题时，自动退化到v1.0模式
+5.<span class="w"> </span>提供rollback机制，可随时回退
+<span class="nt">&lt;/details&gt;</span>
+
+**练习<span class="w"> </span>9.4：A/B测试设计**
+为一个推荐系统的prompt设计A/B测试，比较&quot;协同过滤&quot;和&quot;内容相似&quot;两种推荐策略。
+
+💡<span class="w"> </span>提示：定义清晰的成功指标和样本量计算。
+
+<span class="nt">&lt;details</span><span class="w"> </span><span class="na">markdown=</span><span class="s">&quot;1&quot;</span><span class="nt">&gt;</span>
+<span class="nt">&lt;summary&gt;</span>📝<span class="w"> </span>参考答案<span class="nt">&lt;/summary&gt;</span>
+
+设置实验参数：
+
+-<span class="w"> </span>主要指标：点击率(CTR)
+-<span class="w"> </span>次要指标：转化率、用户满意度
+-<span class="w"> </span>基线CTR:<span class="w"> </span>5%,<span class="w"> </span>MDE:<span class="w"> </span>0.5%
+-<span class="w"> </span>计算得最小样本量：约31,000用户
+-<span class="w"> </span>使用hash分流保证用户体验一致性
+-<span class="w"> </span>设置早停规则防止重大损失
+<span class="nt">&lt;/details&gt;</span>
+
+###<span class="w"> </span>挑战题
+
+**练习<span class="w"> </span>9.5：自适应模板系统**
+设计一个能根据模型响应质量自动调整的模板系统。如果模型输出质量低，自动增加更详细的指导；如果输出良好，逐步简化模板。
+
+💡<span class="w"> </span>提示：使用强化学习思想，将模板调整视为action，输出质量视为reward。
+
+<span class="nt">&lt;details</span><span class="w"> </span><span class="na">markdown=</span><span class="s">&quot;1&quot;</span><span class="nt">&gt;</span>
+<span class="nt">&lt;summary&gt;</span>📝<span class="w"> </span>参考答案<span class="nt">&lt;/summary&gt;</span>
+
+实现AdaptiveTemplate类：
+
+1.<span class="w"> </span>维护质量评分历史(移动平均)
+2.<span class="w"> </span>定义模板复杂度级别(1-5级)
+3.<span class="w"> </span>使用ε-greedy策略探索最优复杂度
+4.<span class="w"> </span>质量评分函数考虑：格式正确性、内容相关性、完整性
+5.<span class="w"> </span>使用UCB算法平衡探索与利用
+6.<span class="w"> </span>每100次调用后更新策略
+
+关键是定义好quality_score函数和复杂度调整的步长。
+<span class="nt">&lt;/details&gt;</span>
+
+**练习<span class="w"> </span>9.6：分布式prompt管理**
+设计一个支持跨地域部署的prompt管理系统，要求：低延迟访问、版本一致性、灰度发布、故障容错。
+
+💡<span class="w"> </span>提示：借鉴分布式系统的CAP理论和最终一致性。
+
+<span class="nt">&lt;details</span><span class="w"> </span><span class="na">markdown=</span><span class="s">&quot;1&quot;</span><span class="nt">&gt;</span>
+<span class="nt">&lt;summary&gt;</span>📝<span class="w"> </span>参考答案<span class="nt">&lt;/summary&gt;</span>
+
+架构设计：
+
+1.<span class="w"> </span>使用Redis做L1缓存，本地LRU做L2缓存
+2.<span class="w"> </span>基于Raft协议的分布式版本存储
+3.<span class="w"> </span>使用向量时钟解决版本冲突
+4.<span class="w"> </span>灰度发布使用一致性哈希
+5.<span class="w"> </span>主从复制+故障转移保证高可用
+6.<span class="w"> </span>使用CRDT数据结构处理并发更新
+
+关键是在一致性和可用性之间找到平衡点。
+<span class="nt">&lt;/details&gt;</span>
+
+**练习<span class="w"> </span>9.7：prompt编译器**
+实现一个mini<span class="w"> </span>prompt编译器，支持变量、条件、循环、函数等编程结构，编译成标准prompt。
+
+💡<span class="w"> </span>提示：使用词法分析、语法分析、AST生成、代码生成的编译器pipeline。
+
+<span class="nt">&lt;details</span><span class="w"> </span><span class="na">markdown=</span><span class="s">&quot;1&quot;</span><span class="nt">&gt;</span>
+<span class="nt">&lt;summary&gt;</span>📝<span class="w"> </span>参考答案<span class="nt">&lt;/summary&gt;</span>
+
+实现步骤：
+
+1.<span class="w"> </span>Lexer:<span class="w"> </span>识别关键字(IF/FOR/FUNC)、变量($var)、字面量
+2.<span class="w"> </span>Parser:<span class="w"> </span>递归下降解析，生成AST
+3.<span class="w"> </span>Semantic<span class="w"> </span>Analyzer:<span class="w"> </span>类型检查、变量作用域
+4.<span class="w"> </span>Code<span class="w"> </span>Generator:<span class="w"> </span>遍历AST生成prompt文本
+5.<span class="w"> </span>Optimizer:<span class="w"> </span>常量折叠、死代码消除
+
+示例语法：
+</code></pre></div>
+
+<p>FUNC greet($name) {
+  IF $name != "" {
+    RETURN "Hello, $name"
+  } ELSE {
+    RETURN "Hello, stranger"
+  }
+}</p>
+<div class="codehilite"><pre><span></span><code><span class="nt">&lt;/details&gt;</span>
+
+**练习<span class="w"> </span>9.8：性能基准测试系统**
+构建一个全面的prompt性能基准测试系统，评估延迟、吞吐量、准确率、成本等多维指标。
+
+💡<span class="w"> </span>提示：参考SysBench、YCSB等基准测试工具的设计。
+
+<span class="nt">&lt;details</span><span class="w"> </span><span class="na">markdown=</span><span class="s">&quot;1&quot;</span><span class="nt">&gt;</span>
+<span class="nt">&lt;summary&gt;</span>📝<span class="w"> </span>参考答案<span class="nt">&lt;/summary&gt;</span>
+
+系统组件：
+
+1.<span class="w"> </span>Workload<span class="w"> </span>Generator:<span class="w"> </span>生成不同负载模式(均匀/突发/渐增)
+2.<span class="w"> </span>Metric<span class="w"> </span>Collector:<span class="w"> </span>
+<span class="w">   </span>-<span class="w"> </span>延迟分位数(p50/p95/p99)
+<span class="w">   </span>-<span class="w"> </span>QPS和并发度
+<span class="w">   </span>-<span class="w"> </span>准确率(需要ground<span class="w"> </span>truth)
+<span class="w">   </span>-<span class="w"> </span>Token消耗和成本
+3.<span class="w"> </span>Result<span class="w"> </span>Analyzer:
+<span class="w">   </span>-<span class="w"> </span>统计分析和可视化
+<span class="w">   </span>-<span class="w"> </span>异常检测(3-sigma规则)
+<span class="w">   </span>-<span class="w"> </span>性能回归检测
+4.<span class="w"> </span>Report<span class="w"> </span>Generator:<span class="w"> </span>生成对比报告和趋势图
+
+关键是设计representative<span class="w"> </span>workload和建立performance<span class="w"> </span>baseline。
+<span class="nt">&lt;/details&gt;</span>
+
+##<span class="w"> </span>常见陷阱与错误<span class="w"> </span>(Gotchas)
+
+###<span class="w"> </span>1.<span class="w"> </span>过度模板化
+**问题**：将所有prompt都模板化，失去灵活性
+**解决**：保持20/80原则，只模板化高频使用的prompt
+
+###<span class="w"> </span>2.<span class="w"> </span>参数爆炸
+**问题**：参数过多导致组合爆炸，难以测试
+**解决**：使用参数分组和默认值，控制必选参数数量在5个以内
+
+###<span class="w"> </span>3.<span class="w"> </span>版本地狱
+**问题**：版本分支过多，难以维护
+**解决**：采用主干开发，特性开关替代长期分支
+
+###<span class="w"> </span>4.<span class="w"> </span>A/B测试数据污染
+**问题**：用户跨组、重复实验导致数据不可靠
+**解决**：使用用户ID哈希固定分组，设置冷却期
+
+###<span class="w"> </span>5.<span class="w"> </span>组件耦合
+**问题**：组件间存在隐式依赖，修改困难
+**解决**：明确定义接口，使用依赖注入
+
+###<span class="w"> </span>6.<span class="w"> </span>缓存失效
+**问题**：模板更新后缓存未及时失效
+**解决**：使用版本号作为缓存key的一部分
+
+###<span class="w"> </span>7.<span class="w"> </span>并发冲突
+**问题**：多人同时编辑同一模板导致覆盖
+**解决**：实现乐观锁或使用CAS操作
+
+###<span class="w"> </span>8.<span class="w"> </span>性能退化
+**问题**：模板系统overhead导致性能下降
+**解决**：预编译热点模板，使用模板缓存池
+
+##<span class="w"> </span>最佳实践检查清单
+
+###<span class="w"> </span>设计阶段
+
+-<span class="w"> </span>[<span class="w"> </span>]<span class="w"> </span>模板是否遵循单一责任原则？
+-<span class="w"> </span>[<span class="w"> </span>]<span class="w"> </span>参数是否具有良好的正交性？
+-<span class="w"> </span>[<span class="w"> </span>]<span class="w"> </span>是否有清晰的版本策略？
+-<span class="w"> </span>[<span class="w"> </span>]<span class="w"> </span>组件接口是否稳定且文档完整？
+
+###<span class="w"> </span>实现阶段
+
+-<span class="w"> </span>[<span class="w"> </span>]<span class="w"> </span>是否实现了参数验证？
+-<span class="w"> </span>[<span class="w"> </span>]<span class="w"> </span>是否有模板编译优化？
+-<span class="w"> </span>[<span class="w"> </span>]<span class="w"> </span>缓存策略是否合理？
+-<span class="w"> </span>[<span class="w"> </span>]<span class="w"> </span>是否支持模板热更新？
+
+###<span class="w"> </span>测试阶段
+
+-<span class="w"> </span>[<span class="w"> </span>]<span class="w"> </span>是否有完整的单元测试覆盖？
+-<span class="w"> </span>[<span class="w"> </span>]<span class="w"> </span>A/B测试的统计功效是否足够？
+-<span class="w"> </span>[<span class="w"> </span>]<span class="w"> </span>是否进行了性能基准测试？
+-<span class="w"> </span>[<span class="w"> </span>]<span class="w"> </span>是否测试了版本迁移流程？
+
+###<span class="w"> </span>部署阶段
+
+-<span class="w"> </span>[<span class="w"> </span>]<span class="w"> </span>是否有灰度发布计划？
+-<span class="w"> </span>[<span class="w"> </span>]<span class="w"> </span>是否有回滚机制？
+-<span class="w"> </span>[<span class="w"> </span>]<span class="w"> </span>监控指标是否完备？
+-<span class="w"> </span>[<span class="w"> </span>]<span class="w"> </span>是否有应急预案？
+
+###<span class="w"> </span>维护阶段
+
+-<span class="w"> </span>[<span class="w"> </span>]<span class="w"> </span>是否定期清理废弃版本？
+-<span class="w"> </span>[<span class="w"> </span>]<span class="w"> </span>是否有模板使用分析报告？
+-<span class="w"> </span>[<span class="w"> </span>]<span class="w"> </span>是否收集用户反馈？
+-<span class="w"> </span>[<span class="w"> </span>]<span class="w"> </span>是否有性能优化计划？
+</code></pre></div>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter8.html" class="nav-link prev">← 第8章 - 多轮对话与上下文管理</a><a href="chapter10.html" class="nav-link next">第10章 - 错误处理与调试技巧 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

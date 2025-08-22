@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>第13章 - 自动化Prompt优化</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Prompt Engineering 完全指南</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第1章 - 基础概念与原理</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第2章 - Few-Shot Learning与示例工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第3章 - Chain-of-Thought推理链设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第4章 - 伪代码风格的Prompt设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第5章 - 心理学视角的Prompt工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第6章 - 角色扮演与人格设定</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第7章 - 结构化输出与格式控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第8章 - 多轮对话与上下文管理</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第9章 - Prompt模板与复用架构</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第10章 - 错误处理与调试技巧</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第11章 - 安全性与对抗性Prompt</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第12章 - 多模态Prompt工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第13章 - 自动化Prompt优化</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第14章 - 评估与基准测试</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第15章 - 领域特定Prompt设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第16章 - 前沿研究与未来趋势</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="13-prompt">第13章 - 自动化Prompt优化</h1>
+<blockquote>
+<p>从手工调优到智能进化：让算法为你设计最优prompt</p>
+</blockquote>
+<h2 id="_1">本章导读</h2>
+<p>在前面的章节中，我们学习了各种手工设计prompt的技巧和模式。然而，随着应用场景的复杂化和性能要求的提升，手工调优prompt变得越来越耗时且难以达到最优。本章将介绍如何运用机器学习技术自动化地优化prompt，包括基于梯度的方法、强化学习、进化算法等前沿技术。我们将深入探讨如何将prompt优化问题形式化为可计算的优化问题，并实现能够自动发现超越人类专家水平的prompt系统。</p>
+<h3 id="_2">学习目标</h3>
+<p>完成本章学习后，您将能够：</p>
+<ul>
+<li>将prompt优化问题形式化为数学优化问题</li>
+<li>实现基于梯度下降的soft prompt tuning</li>
+<li>运用强化学习方法进行prompt策略优化  </li>
+<li>构建自动prompt搜索系统</li>
+<li>应用元学习技术实现快速prompt适应</li>
+<li>设计进化算法优化prompt种群</li>
+<li>评估和比较不同自动优化方法的效果</li>
+</ul>
+<h2 id="131">13.1 自动化优化的理论基础</h2>
+<h3 id="1311">13.1.1 优化问题的数学表述</h3>
+<p>将prompt优化形式化为优化问题是自动化的第一步。我们可以将其表述为：</p>
+<p>$$\mathcal{P}^* = \arg\max_{\mathcal{P} \in \Omega} \mathbb{E}_{(x,y) \sim \mathcal{D}} [f(M(\mathcal{P} \oplus x), y)]$$
+其中：</p>
+<ul>
+<li>$\mathcal{P}$ 是prompt</li>
+<li>$\Omega$ 是prompt空间</li>
+<li>$M$ 是语言模型</li>
+<li>$\mathcal{D}$ 是任务数据分布</li>
+<li>$f$ 是评估函数（如准确率、BLEU分数等）</li>
+<li>$\oplus$ 表示prompt与输入的组合操作</li>
+</ul>
+<p>这个优化问题的挑战在于：</p>
+<ol>
+<li><strong>离散性</strong>：自然语言prompt是离散的token序列</li>
+<li><strong>高维性</strong>：prompt空间极其庞大</li>
+<li><strong>非凸性</strong>：目标函数通常是非凸的</li>
+<li><strong>黑盒性</strong>：我们通常无法访问模型内部梯度</li>
+</ol>
+<h3 id="1312">13.1.2 损失函数设计</h3>
+<p>设计合适的损失函数是优化的关键。常见的损失函数包括：</p>
+<p><strong>任务特定损失</strong>：</p>
+<div class="codehilite"><pre><span></span><code>L_task = -log P(y|prompt, x)  # 分类任务
+L_task = ||y - M(prompt, x)||²  # 回归任务
+</code></pre></div>
+
+<p><strong>正则化项</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">L_reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="err">λ₁</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="err">λ₂</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">perplexity</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>组合损失</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">L_total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">L_task</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">L_reg</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">L_diversity</span>
+</code></pre></div>
+
+<h3 id="1313">13.1.3 搜索空间定义</h3>
+<p>定义合理的搜索空间可以大幅提升优化效率：</p>
+<div class="codehilite"><pre><span></span><code>搜索空间类型：
+
+1. Token级别：Ω = V^n (词表的n次幂)
+2. 短语级别：Ω = Phrases^k (预定义短语集合)
+3. 模板级别：Ω = Templates × Fillers
+4. 连续空间：Ω = ℝ^d (嵌入空间)
+</code></pre></div>
+
+<h2 id="132-prompt">13.2 基于梯度的Prompt优化</h2>
+<h3 id="1321-prompt">13.2.1 连续Prompt嵌入</h3>
+<p>将离散的prompt转换为连续的嵌入向量是使用梯度优化的关键：</p>
+<div class="codehilite"><pre><span></span><code>传统离散prompt: &quot;Please classify the following text:&quot;
+                  ↓
+连续prompt嵌入: [e₁, e₂, e₃, e₄, e₅] ∈ ℝ^(5×d)
+</code></pre></div>
+
+<p><strong>Soft Prompt的前向传播</strong>：
+$$h_i = \text{Transformer}([e_1, ..., e_k, x_1, ..., x_n])$$
+其中 $e_1, ..., e_k$ 是可学习的连续向量，而非离散的token嵌入。</p>
+<h3 id="1322">13.2.2 梯度下降优化</h3>
+<p>对于连续prompt嵌入，我们可以直接使用梯度下降：</p>
+<div class="codehilite"><pre><span></span><code><span class="nt">算法</span><span class="err">：</span><span class="nt">Soft</span><span class="w"> </span><span class="nt">Prompt</span><span class="w"> </span><span class="nt">Tuning</span>
+<span class="err">────────────────────────</span>
+
+<span class="nt">1</span><span class="o">.</span><span class="w"> </span><span class="nt">初始化</span><span class="o">:</span><span class="w"> </span><span class="nt">e</span><span class="w"> </span><span class="err">←</span><span class="w"> </span><span class="nt">random_init</span><span class="o">(</span><span class="nt">k</span><span class="o">,</span><span class="w"> </span><span class="nt">d</span><span class="o">)</span>
+<span class="nt">2</span><span class="o">.</span><span class="w"> </span><span class="nt">for</span><span class="w"> </span><span class="nt">epoch</span><span class="w"> </span><span class="nt">in</span><span class="w"> </span><span class="nt">1</span><span class="o">.</span><span class="p">.</span><span class="nc">N</span><span class="o">:</span>
+<span class="nt">3</span><span class="o">.</span><span class="w">     </span><span class="nt">for</span><span class="w"> </span><span class="nt">batch</span><span class="w"> </span><span class="nt">in</span><span class="w"> </span><span class="nt">dataset</span><span class="o">:</span>
+<span class="nt">4</span><span class="o">.</span><span class="w">         </span><span class="nt">logits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nt">LM</span><span class="o">(</span><span class="cp">[</span><span class="nx">e</span><span class="p">;</span><span class="w"> </span><span class="nx">embed</span><span class="p">(</span><span class="nx">batch.x</span><span class="p">)</span><span class="cp">]</span><span class="o">)</span>
+<span class="nt">5</span><span class="o">.</span><span class="w">         </span><span class="nt">loss</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nt">CrossEntropy</span><span class="o">(</span><span class="nt">logits</span><span class="o">,</span><span class="w"> </span><span class="nt">batch</span><span class="p">.</span><span class="nc">y</span><span class="o">)</span>
+<span class="nt">6</span><span class="o">.</span><span class="w">         </span><span class="nt">grad</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="err">∇</span><span class="nt">_e</span><span class="w"> </span><span class="nt">loss</span>
+<span class="nt">7</span><span class="o">.</span><span class="w">         </span><span class="nt">e</span><span class="w"> </span><span class="err">←</span><span class="w"> </span><span class="nt">e</span><span class="w"> </span><span class="nt">-</span><span class="w"> </span><span class="nt">η</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nt">grad</span>
+<span class="nt">8</span><span class="o">.</span><span class="w"> </span><span class="nt">return</span><span class="w"> </span><span class="nt">e</span>
+</code></pre></div>
+
+<p><strong>优化技巧</strong>：</p>
+<ol>
+<li><strong>初始化策略</strong>：使用任务相关词汇的嵌入初始化</li>
+<li><strong>学习率调度</strong>：采用warmup + cosine annealing</li>
+<li><strong>正则化</strong>：添加L2正则防止过拟合</li>
+<li><strong>投影约束</strong>：将嵌入投影回合理范围</li>
+</ol>
+<h3 id="1323">13.2.3 离散化与映射</h3>
+<p>将优化后的连续嵌入映射回离散token：</p>
+<p><strong>最近邻映射</strong>：
+$$\text{token}_i = \arg\min_{w \in V} ||e_i - \text{embed}(w)||_2$$
+<strong>Gumbel-Softmax采样</strong>：
+$$p_i = \text{softmax}((e_i \cdot E^T + g_i)/\tau)$$
+其中 $g_i$ 是Gumbel噪声，$\tau$ 是温度参数。</p>
+<h3 id="1324-p-tuning-v2">13.2.4 实践案例：P-Tuning v2</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">P</span><span class="o">-</span><span class="n">Tuning</span><span class="w"> </span><span class="n">v2架构</span><span class="err">：</span>
+<span class="err">┌─────────────────────────────┐</span>
+<span class="err">│</span><span class="w">   </span><span class="n">Frozen</span><span class="w"> </span><span class="k">Language</span><span class="w"> </span><span class="n">Model</span><span class="w">      </span><span class="err">│</span>
+<span class="err">├─────────────────────────────┤</span>
+<span class="err">│</span><span class="w"> </span><span class="o">[</span><span class="n">P₁</span><span class="o">][</span><span class="n">P₂</span><span class="o">]</span><span class="p">...</span><span class="o">[</span><span class="n">Pₖ</span><span class="o">][</span><span class="n">Input</span><span class="o">][</span><span class="n">Task</span><span class="o">]</span><span class="err">│</span><span class="w"> </span><span class="err">←</span><span class="w"> </span><span class="n">只有P可训练</span>
+<span class="err">└─────────────────────────────┘</span>
+
+<span class="n">优势</span><span class="err">：</span>
+
+<span class="o">-</span><span class="w"> </span><span class="n">参数效率</span><span class="err">：</span><span class="n">只需优化k</span><span class="err">×</span><span class="n">d个参数</span>
+<span class="o">-</span><span class="w"> </span><span class="n">性能优越</span><span class="err">：</span><span class="n">接近全模型微调</span>
+<span class="o">-</span><span class="w"> </span><span class="n">通用性强</span><span class="err">：</span><span class="n">适用于各种NLU任务</span>
+</code></pre></div>
+
+<h2 id="133-prompt">13.3 强化学习在Prompt优化中的应用</h2>
+<h3 id="1331-prompt">13.3.1 Prompt作为策略</h3>
+<p>在强化学习框架下，我们可以将prompt生成视为一个决策过程：</p>
+<div class="codehilite"><pre><span></span><code>状态(State): s = (任务描述, 已生成的prompt部分)
+动作(Action): a = 选择下一个token或短语
+奖励(Reward): r = 任务性能指标(准确率、F1分数等)
+策略(Policy): π(a|s) = P(下一个token | 当前状态)
+</code></pre></div>
+
+<p><strong>马尔可夫决策过程(MDP)表述</strong>：
+$$\mathcal{M} = \langle \mathcal{S}, \mathcal{A}, \mathcal{P}, \mathcal{R}, \gamma \rangle$$
+其中：</p>
+<ul>
+<li>$\mathcal{S}$：状态空间（部分生成的prompt）</li>
+<li>$\mathcal{A}$：动作空间（词表或短语集）  </li>
+<li>$\mathcal{P}$：转移概率</li>
+<li>$\mathcal{R}$：奖励函数</li>
+<li>$\gamma$：折扣因子</li>
+</ul>
+<h3 id="1332">13.3.2 奖励函数设计</h3>
+<p>设计合理的奖励函数是RL成功的关键：</p>
+<p><strong>稀疏奖励</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">sparse_reward</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">task_data</span><span class="p">):</span>
+    <span class="c1"># 只在prompt生成完成后给予奖励</span>
+    <span class="k">if</span> <span class="n">is_complete</span><span class="p">(</span><span class="n">prompt</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">evaluate_on_task</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">task_data</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mi">0</span>
+</code></pre></div>
+
+<p><strong>密集奖励</strong>（推荐）：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">dense_reward</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">task_data</span><span class="p">,</span> <span class="n">step</span><span class="p">):</span>
+    <span class="c1"># 结合即时反馈和最终性能</span>
+    <span class="n">immediate</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.01</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>  <span class="c1"># 长度惩罚</span>
+    <span class="n">partial_perf</span> <span class="o">=</span> <span class="n">evaluate_partial</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">task_data</span><span class="p">)</span>
+    <span class="n">fluency</span> <span class="o">=</span> <span class="o">-</span><span class="n">perplexity</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span> <span class="o">/</span> <span class="mi">100</span>
+    <span class="k">return</span> <span class="n">immediate</span> <span class="o">+</span> <span class="n">partial_perf</span> <span class="o">+</span> <span class="n">fluency</span>
+</code></pre></div>
+
+<p><strong>塑形奖励</strong>：
+$$R_{shaped}(s, a, s') = R_{original}(s, a, s') + \gamma \Phi(s') - \Phi(s)$$
+其中 $\Phi$ 是势能函数，用于引导探索。</p>
+<h3 id="1333-policy-gradient">13.3.3 Policy Gradient方法</h3>
+<p>使用REINFORCE算法优化prompt生成策略：</p>
+<div class="codehilite"><pre><span></span><code>算法：REINFORCE for Prompt
+──────────────────────────
+
+1. 初始化策略网络 π_θ
+2. for episode in 1..M:
+3.     s₀ = initial_state()
+4.     prompt = []
+5.     for t in 1..T:
+6.         aₜ ~ π_θ(·|sₜ)
+7.         prompt.append(aₜ)
+8.         sₜ₊₁ = transition(sₜ, aₜ)
+9.         if is_terminal(sₜ₊₁):
+10.            break
+11.    R = evaluate(prompt, task)
+12.    ∇θ = Σₜ ∇log π_θ(aₜ|sₜ) · (R - baseline)
+13.    θ ← θ + α · ∇θ
+</code></pre></div>
+
+<p><strong>改进技巧</strong>：</p>
+<ol>
+<li><strong>基线函数</strong>：使用价值网络作为基线减少方差</li>
+<li><strong>PPO裁剪</strong>：限制策略更新幅度提高稳定性</li>
+<li><strong>经验回放</strong>：存储历史经验提高样本效率</li>
+</ol>
+<h3 id="1334-rlprompt">13.3.4 实践案例：RLPrompt</h3>
+<div class="codehilite"><pre><span></span><code>RLPrompt系统架构：
+┌────────────────┐
+│  Task Dataset  │
+└───────┬────────┘
+        ↓
+┌────────────────┐     ┌─────────────┐
+│ Policy Network │────→│ LLM Frozen  │
+│   (Trainable)  │     └─────┬───────┘
+└────────────────┘           ↓
+        ↑              ┌─────────────┐
+        └──────────────│   Reward    │
+                       └─────────────┘
+
+关键创新：
+
+- 双层优化：外层RL优化prompt，内层LLM执行任务
+- 模块化设计：策略网络与LLM解耦
+- 高效采样：使用importance sampling提升效率
+</code></pre></div>
+
+<h2 id="134-prompt">13.4 自动Prompt搜索</h2>
+<h3 id="1341">13.4.1 离散搜索空间</h3>
+<p>在离散空间中搜索最优prompt是一个组合优化问题：</p>
+<div class="codehilite"><pre><span></span><code>搜索空间定义：
+├── Token级别: |Ω| = |V|^n ≈ 50000^20
+├── 短语级别: |Ω| = |P|^k ≈ 1000^5  
+└── 模板级别: |Ω| = |T| × |F|^m ≈ 100 × 500^3
+
+搜索策略：
+
+1. 穷举搜索 (仅适用于极小空间)
+2. 贪婪搜索 (局部最优)
+3. 束搜索 (平衡探索与利用)
+4. 蒙特卡洛树搜索 (全局探索)
+</code></pre></div>
+
+<h3 id="1342-autoprompt">13.4.2 AutoPrompt算法</h3>
+<p>AutoPrompt使用梯度引导的离散搜索：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">算法</span><span class="err">：</span><span class="n">AutoPrompt</span>
+<span class="err">───────────────</span>
+
+<span class="mf">1.</span><span class="w"> </span><span class="nl">初始化prompt</span><span class="p">:</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span><span class="n">MASK</span><span class="o">]</span><span class="err">×</span><span class="n">k</span>
+<span class="mf">2.</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">iteration</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="mf">1.</span><span class="p">.</span><span class="nl">T</span><span class="p">:</span>
+<span class="mf">3.</span><span class="w">     </span><span class="k">for</span><span class="w"> </span><span class="k">position</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="mf">1.</span><span class="p">.</span><span class="nl">k</span><span class="p">:</span>
+<span class="mf">4.</span><span class="w">         </span><span class="err">#</span><span class="w"> </span><span class="n">计算每个候选token的梯度</span>
+<span class="mf">5.</span><span class="w">         </span><span class="n">grads</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="err">[]</span>
+<span class="mf">6.</span><span class="w">         </span><span class="k">for</span><span class="w"> </span><span class="n">token</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nl">Vocabulary</span><span class="p">:</span>
+<span class="mf">7.</span><span class="w">             </span><span class="n">P</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">token</span>
+<span class="mf">8.</span><span class="w">             </span><span class="n">loss</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">compute_loss</span><span class="p">(</span><span class="n">P</span><span class="p">,</span><span class="w"> </span><span class="k">data</span><span class="p">)</span>
+<span class="mf">9.</span><span class="w">             </span><span class="n">grad</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="err">∇</span><span class="n">_embed</span><span class="p">(</span><span class="n">token</span><span class="p">)</span><span class="w"> </span><span class="n">loss</span>
+<span class="mf">10.</span><span class="w">            </span><span class="n">grads</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">grad</span><span class="p">)</span>
+<span class="mf">11.</span><span class="w">        </span><span class="err">#</span><span class="w"> </span><span class="n">选择梯度最大的token</span>
+<span class="mf">12.</span><span class="w">        </span><span class="n">P</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">argmax</span><span class="p">(</span><span class="n">grads</span><span class="p">)</span>
+<span class="mf">13.</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">P</span>
+</code></pre></div>
+
+<p><strong>关键技巧</strong>：</p>
+<ol>
+<li><strong>热启动</strong>：使用预训练prompt初始化</li>
+<li><strong>候选筛选</strong>：只考虑top-k相关词汇</li>
+<li><strong>批量评估</strong>：并行计算多个候选</li>
+<li><strong>早停策略</strong>：验证集性能不再提升时停止</li>
+</ol>
+<h3 id="1343">13.4.3 组合优化策略</h3>
+<p><strong>模拟退火(Simulated Annealing)</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">simulated_annealing</span><span class="p">(</span><span class="n">initial_prompt</span><span class="p">,</span> <span class="n">T</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">cooling</span><span class="o">=</span><span class="mf">0.95</span><span class="p">):</span>
+    <span class="n">current</span> <span class="o">=</span> <span class="n">initial_prompt</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="n">current</span>
+
+    <span class="k">while</span> <span class="n">T</span> <span class="o">&gt;</span> <span class="mf">0.01</span><span class="p">:</span>
+        <span class="c1"># 生成邻域解</span>
+        <span class="n">neighbor</span> <span class="o">=</span> <span class="n">mutate</span><span class="p">(</span><span class="n">current</span><span class="p">)</span>
+
+        <span class="c1"># 计算能量差</span>
+        <span class="n">delta</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">neighbor</span><span class="p">)</span> <span class="o">-</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">current</span><span class="p">)</span>
+
+        <span class="c1"># 接受或拒绝</span>
+        <span class="k">if</span> <span class="n">delta</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">exp</span><span class="p">(</span><span class="n">delta</span><span class="o">/</span><span class="n">T</span><span class="p">):</span>
+            <span class="n">current</span> <span class="o">=</span> <span class="n">neighbor</span>
+            <span class="k">if</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">current</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">best</span><span class="p">):</span>
+                <span class="n">best</span> <span class="o">=</span> <span class="n">current</span>
+
+        <span class="n">T</span> <span class="o">*=</span> <span class="n">cooling</span>
+
+    <span class="k">return</span> <span class="n">best</span>
+</code></pre></div>
+
+<p><strong>禁忌搜索(Tabu Search)</strong>：</p>
+<div class="codehilite"><pre><span></span><code>维护禁忌表防止循环：
+TabuList = deque(maxlen=20)
+避免最近访问过的prompt配置
+</code></pre></div>
+
+<h3 id="1344">13.4.4 神经架构搜索启发的方法</h3>
+<p>借鉴NAS的思想搜索prompt：</p>
+<div class="codehilite"><pre><span></span><code>超网络方法：
+┌─────────────────────────┐
+│   Prompt SuperNet       │
+│  ┌───┬───┬───┬───┐     │
+│  │T₁ │T₂ │...│Tₙ │     │ ← 候选token
+│  └─┬─┴─┬─┴───┴─┬─┘     │
+│    ↓   ↓       ↓       │
+│  权重共享 &amp; 路径采样    │
+└─────────────────────────┘
+
+优势：
+
+- 一次训练，多次采样
+- 权重共享减少计算
+- 可微分架构搜索
+</code></pre></div>
+
+<h2 id="135">13.5 元学习与迁移学习策略</h2>
+<h3 id="1351-few-shot-prompt-adaptation">13.5.1 Few-shot Prompt Adaptation</h3>
+<p>使用元学习快速适应新任务：</p>
+<div class="codehilite"><pre><span></span><code>MAML for Prompts：
+─────────────────
+
+1. 元训练阶段：
+   for task τ in meta_train_tasks:
+       θ&#39;ᵢ = θ - α∇θL_τ(fθ)  # 内循环更新
+   θ = θ - β∇θΣᵢL_τᵢ(fθ&#39;ᵢ)  # 外循环更新
+
+2. 元测试阶段：
+   给定新任务τ_new和少量样本
+   θ_new = θ - α∇θL_τnew(fθ)  # 一步适应
+</code></pre></div>
+
+<p><strong>关键思想</strong>：学习一个好的初始化，使得prompt能够通过少量梯度步骤快速适应新任务。</p>
+<h3 id="1352">13.5.2 跨任务知识迁移</h3>
+<div class="codehilite"><pre><span></span><code>任务嵌入空间：
+         ┌──────────┐
+         │ Task Emb │
+         └────┬─────┘
+              ↓
+    ┌─────────────────┐
+    │ Prompt Generator│
+    └─────────────────┘
+              ↓
+    任务特定的Prompt
+
+实现步骤：
+
+1. 编码任务特征: z_task = encode(task_description)
+2. 生成prompt: prompt = generate(z_task)  
+3. 微调适应: prompt_final = finetune(prompt, few_shots)
+</code></pre></div>
+
+<h3 id="1353-prompt-bank">13.5.3 Prompt Bank与检索</h3>
+<p>构建可复用的prompt库：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">PromptBank</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">prompts</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># task -&gt; [prompts]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">embeddings</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># prompt -&gt; embedding</span>
+
+    <span class="k">def</span> <span class="nf">retrieve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">task_desc</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">5</span><span class="p">):</span>
+        <span class="c1"># 计算任务相似度</span>
+        <span class="n">task_emb</span> <span class="o">=</span> <span class="n">encode</span><span class="p">(</span><span class="n">task_desc</span><span class="p">)</span>
+        <span class="n">similarities</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">for</span> <span class="n">stored_task</span><span class="p">,</span> <span class="n">prompts</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">prompts</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">sim</span> <span class="o">=</span> <span class="n">cosine_similarity</span><span class="p">(</span><span class="n">task_emb</span><span class="p">,</span> <span class="n">encode</span><span class="p">(</span><span class="n">stored_task</span><span class="p">))</span>
+            <span class="n">similarities</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">sim</span><span class="p">,</span> <span class="n">prompts</span><span class="p">))</span>
+
+        <span class="c1"># 返回top-k相似任务的prompts</span>
+        <span class="k">return</span> <span class="n">top_k</span><span class="p">(</span><span class="n">similarities</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">adapt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">retrieved_prompts</span><span class="p">,</span> <span class="n">new_task</span><span class="p">):</span>
+        <span class="c1"># 组合和适应检索到的prompts</span>
+        <span class="n">combined</span> <span class="o">=</span> <span class="n">ensemble</span><span class="p">(</span><span class="n">retrieved_prompts</span><span class="p">)</span>
+        <span class="n">adapted</span> <span class="o">=</span> <span class="n">gradient_steps</span><span class="p">(</span><span class="n">combined</span><span class="p">,</span> <span class="n">new_task</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">adapted</span>
+</code></pre></div>
+
+<h3 id="1354">13.5.4 持续学习与灾难性遗忘</h3>
+<p>防止在新任务上优化时遗忘旧任务：</p>
+<p><strong>弹性权重巩固(EWC)</strong>：
+$$L_{EWC} = L_{task} + \frac{\lambda}{2} \sum_i F_i(\theta_i - \theta^*_i)^2$$</p>
+<p>其中 $F_i$ 是Fisher信息矩阵的对角元素，衡量参数重要性。</p>
+<p><strong>记忆回放</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">MemoryBuffer</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">1000</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">buffer</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">size</span> <span class="o">=</span> <span class="n">size</span>
+
+    <span class="k">def</span> <span class="nf">store</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">task</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">performance</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">buffer</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">buffer</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">buffer</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">task</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">performance</span><span class="p">))</span>
+
+    <span class="k">def</span> <span class="nf">replay</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">current_optimizer</span><span class="p">):</span>
+        <span class="c1"># 定期回放旧任务防止遗忘</span>
+        <span class="k">for</span> <span class="n">task</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">sample</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">buffer</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+            <span class="n">loss</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">task</span><span class="p">)</span>
+            <span class="n">current_optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">loss</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="136-prompt">13.6 高级话题：基于进化算法的Prompt种群优化</h2>
+<h3 id="1361">13.6.1 遗传算法框架</h3>
+<p>将prompt视为个体，通过进化获得最优解：</p>
+<div class="codehilite"><pre><span></span><code>染色体编码：
+Prompt = [Gene₁, Gene₂, ..., Geneₙ]
+其中每个Gene可以是token、短语或句子
+
+进化操作：
+
+1. 选择(Selection): 轮盘赌/锦标赛选择
+2. 交叉(Crossover): 单点/多点/均匀交叉
+3. 变异(Mutation): 随机替换/插入/删除
+</code></pre></div>
+
+<h3 id="1362">13.6.2 适应度函数设计</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">fitness</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">task_data</span><span class="p">):</span>
+    <span class="c1"># 多目标优化</span>
+    <span class="n">accuracy</span> <span class="o">=</span> <span class="n">evaluate_accuracy</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">task_data</span><span class="p">)</span>
+    <span class="n">length_penalty</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.01</span><span class="p">)</span>
+    <span class="n">diversity</span> <span class="o">=</span> <span class="n">calculate_diversity</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">population</span><span class="p">)</span>
+    <span class="n">robustness</span> <span class="o">=</span> <span class="n">evaluate_robustness</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">perturbations</span><span class="p">)</span>
+
+    <span class="c1"># 加权组合</span>
+    <span class="k">return</span> <span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">accuracy</span> <span class="o">+</span> 
+            <span class="mf">0.2</span> <span class="o">*</span> <span class="n">length_penalty</span> <span class="o">+</span> 
+            <span class="mf">0.2</span> <span class="o">*</span> <span class="n">diversity</span> <span class="o">+</span> 
+            <span class="mf">0.1</span> <span class="o">*</span> <span class="n">robustness</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="1363">13.6.3 进化算法实现</h3>
+<div class="codehilite"><pre><span></span><code>算法：进化Prompt优化
+──────────────────
+
+1. 初始化种群: P₀ = random_prompts(N)
+2. for generation in 1..G:
+3.     # 评估适应度
+4.     fitness = [evaluate(p) for p in Pₜ]
+5.     
+6.     # 选择
+7.     parents = tournament_selection(Pₜ, fitness)
+8.     
+9.     # 交叉
+10.    offspring = []
+11.    for p1, p2 in pairs(parents):
+12.        child = crossover(p1, p2)
+13.        offspring.append(child)
+14.    
+15.    # 变异
+16.    for child in offspring:
+17.        if random() &lt; mutation_rate:
+18.            mutate(child)
+19.    
+20.    # 环境选择
+21.    Pₜ₊₁ = select_best(Pₜ ∪ offspring, N)
+22.
+
+23. return best(P_G)
+</code></pre></div>
+
+<h3 id="1364">13.6.4 种群多样性维护</h3>
+<p>保持种群多样性避免早熟收敛：</p>
+<p><strong>拥挤度距离</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">crowding_distance</span><span class="p">(</span><span class="n">population</span><span class="p">,</span> <span class="n">objectives</span><span class="p">):</span>
+    <span class="c1"># NSGA-II的拥挤度计算</span>
+    <span class="n">distances</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">population</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">obj_idx</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">objectives</span><span class="p">)):</span>
+        <span class="c1"># 按目标函数排序</span>
+        <span class="n">sorted_pop</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">population</span><span class="p">,</span> 
+                          <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">objectives</span><span class="p">[</span><span class="n">obj_idx</span><span class="p">](</span><span class="n">x</span><span class="p">))</span>
+
+        <span class="c1"># 边界个体距离无穷大</span>
+        <span class="n">distances</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">distances</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s1">&#39;inf&#39;</span><span class="p">)</span>
+
+        <span class="c1"># 计算中间个体的拥挤度</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">population</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+            <span class="n">distances</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">objectives</span><span class="p">[</span><span class="n">obj_idx</span><span class="p">](</span><span class="n">sorted_pop</span><span class="p">[</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">])</span> <span class="o">-</span> 
+                           <span class="n">objectives</span><span class="p">[</span><span class="n">obj_idx</span><span class="p">](</span><span class="n">sorted_pop</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+
+    <span class="k">return</span> <span class="n">distances</span>
+</code></pre></div>
+
+<p><strong>岛屿模型</strong>：</p>
+<div class="codehilite"><pre><span></span><code>并行进化多个子种群：
+Island₁ ←→ Island₂ ←→ Island₃
+   ↓          ↓          ↓
+局部进化  局部进化  局部进化
+   ↓          ↓          ↓
+定期迁移最优个体
+</code></pre></div>
+
+<h2 id="137-autoprompt">13.7 精彩示例：实现AutoPrompt系统</h2>
+<p>让我们实现一个完整的AutoPrompt系统，24小时内自动优化出超越人类专家的prompt：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">AutoPromptSystem</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">task_data</span><span class="p">,</span> <span class="n">model</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">task_data</span> <span class="o">=</span> <span class="n">task_data</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">model</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">prompt_history</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">best_prompt</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">best_score</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">def</span> <span class="nf">optimize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hours</span><span class="o">=</span><span class="mi">24</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;主优化循环&quot;&quot;&quot;</span>
+        <span class="n">strategies</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">gradient_search</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">evolutionary_search</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">rl_search</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">meta_learning_search</span>
+        <span class="p">]</span>
+
+        <span class="n">time_budget</span> <span class="o">=</span> <span class="n">hours</span> <span class="o">*</span> <span class="mi">3600</span>  <span class="c1"># 转换为秒</span>
+        <span class="n">time_per_strategy</span> <span class="o">=</span> <span class="n">time_budget</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">strategies</span><span class="p">)</span>
+
+        <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">strategy</span> <span class="ow">in</span> <span class="n">strategies</span><span class="p">:</span>
+            <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+            <span class="n">prompt</span> <span class="o">=</span> <span class="n">strategy</span><span class="p">(</span><span class="n">time_limit</span><span class="o">=</span><span class="n">time_per_strategy</span><span class="p">)</span>
+            <span class="n">score</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">prompt</span><span class="p">,</span> <span class="n">score</span><span class="p">,</span> <span class="n">strategy</span><span class="o">.</span><span class="vm">__name__</span><span class="p">))</span>
+
+            <span class="k">if</span> <span class="n">score</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">best_score</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">best_score</span> <span class="o">=</span> <span class="n">score</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">best_prompt</span> <span class="o">=</span> <span class="n">prompt</span>
+
+        <span class="c1"># 集成学习：组合多个策略的结果</span>
+        <span class="n">ensemble_prompt</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ensemble</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+        <span class="n">ensemble_score</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">ensemble_prompt</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">ensemble_score</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">best_score</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">best_prompt</span> <span class="o">=</span> <span class="n">ensemble_prompt</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">best_score</span> <span class="o">=</span> <span class="n">ensemble_score</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">best_prompt</span>
+
+    <span class="k">def</span> <span class="nf">gradient_search</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time_limit</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;基于梯度的搜索&quot;&quot;&quot;</span>
+        <span class="c1"># Soft prompt initialization</span>
+        <span class="n">prompt_embeddings</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">768</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">optimizer</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">Adam</span><span class="p">([</span><span class="n">prompt_embeddings</span><span class="p">],</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.001</span><span class="p">)</span>
+
+        <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+        <span class="k">while</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_time</span> <span class="o">&lt;</span> <span class="n">time_limit</span><span class="p">:</span>
+            <span class="c1"># Forward pass</span>
+            <span class="n">loss</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compute_loss</span><span class="p">(</span><span class="n">prompt_embeddings</span><span class="p">)</span>
+
+            <span class="c1"># Backward pass</span>
+            <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+            <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+            <span class="n">optimizer</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
+
+            <span class="c1"># Discretize every 100 steps</span>
+            <span class="k">if</span> <span class="n">step</span> <span class="o">%</span> <span class="mi">100</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">discrete_prompt</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">discretize</span><span class="p">(</span><span class="n">prompt_embeddings</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">prompt_history</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">discrete_prompt</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">discretize</span><span class="p">(</span><span class="n">prompt_embeddings</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">evolutionary_search</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time_limit</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;进化算法搜索&quot;&quot;&quot;</span>
+        <span class="n">population_size</span> <span class="o">=</span> <span class="mi">50</span>
+        <span class="n">population</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">initialize_population</span><span class="p">(</span><span class="n">population_size</span><span class="p">)</span>
+
+        <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+        <span class="n">generation</span> <span class="o">=</span> <span class="mi">0</span>
+
+        <span class="k">while</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_time</span> <span class="o">&lt;</span> <span class="n">time_limit</span><span class="p">:</span>
+            <span class="c1"># Evaluate fitness</span>
+            <span class="n">fitness_scores</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">population</span><span class="p">]</span>
+
+            <span class="c1"># Selection</span>
+            <span class="n">parents</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tournament_selection</span><span class="p">(</span><span class="n">population</span><span class="p">,</span> <span class="n">fitness_scores</span><span class="p">)</span>
+
+            <span class="c1"># Crossover and mutation</span>
+            <span class="n">offspring</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">parents</span><span class="p">),</span> <span class="mi">2</span><span class="p">):</span>
+                <span class="n">child1</span><span class="p">,</span> <span class="n">child2</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">crossover</span><span class="p">(</span><span class="n">parents</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">parents</span><span class="p">[</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">])</span>
+                <span class="n">child1</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mutate</span><span class="p">(</span><span class="n">child1</span><span class="p">,</span> <span class="n">rate</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+                <span class="n">child2</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mutate</span><span class="p">(</span><span class="n">child2</span><span class="p">,</span> <span class="n">rate</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+                <span class="n">offspring</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="n">child1</span><span class="p">,</span> <span class="n">child2</span><span class="p">])</span>
+
+            <span class="c1"># Environmental selection</span>
+            <span class="n">combined</span> <span class="o">=</span> <span class="n">population</span> <span class="o">+</span> <span class="n">offspring</span>
+            <span class="n">combined_fitness</span> <span class="o">=</span> <span class="n">fitness_scores</span> <span class="o">+</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">offspring</span><span class="p">]</span>
+            <span class="n">population</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">select_best</span><span class="p">(</span><span class="n">combined</span><span class="p">,</span> <span class="n">combined_fitness</span><span class="p">,</span> <span class="n">population_size</span><span class="p">)</span>
+
+            <span class="n">generation</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">population</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">evaluate</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>系统架构优势</strong>：</p>
+<ol>
+<li><strong>多策略并行</strong>：同时运行多种优化算法</li>
+<li><strong>自适应调度</strong>：根据性能动态分配计算资源</li>
+<li><strong>持续学习</strong>：从历史优化中学习经验</li>
+<li><strong>鲁棒性设计</strong>：单一策略失败不影响整体</li>
+</ol>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter12.html" class="nav-link prev">← 第12章 - 多模态Prompt工程</a><a href="chapter14.html" class="nav-link next">第14章 - 评估与基准测试 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>第5章 - 心理学视角的Prompt工程</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Prompt Engineering 完全指南</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第1章 - 基础概念与原理</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第2章 - Few-Shot Learning与示例工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第3章 - Chain-of-Thought推理链设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第4章 - 伪代码风格的Prompt设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第5章 - 心理学视角的Prompt工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第6章 - 角色扮演与人格设定</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第7章 - 结构化输出与格式控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第8章 - 多轮对话与上下文管理</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第9章 - Prompt模板与复用架构</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第10章 - 错误处理与调试技巧</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第11章 - 安全性与对抗性Prompt</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第12章 - 多模态Prompt工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第13章 - 自动化Prompt优化</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第14章 - 评估与基准测试</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第15章 - 领域特定Prompt设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第16章 - 前沿研究与未来趋势</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="5-prompt">第5章 - 心理学视角的Prompt工程</h1>
+<blockquote>
+<p>"理解人类认知的局限性，是设计高效prompt的关键。" —— 认知科学视角下的工程实践</p>
+</blockquote>
+<h2 id="51">5.1 开篇引言</h2>
+<p>当我们设计prompt时，本质上是在与一个经过人类语言训练的模型进行交互。这个模型不仅学习了语言的表层结构，更重要的是，它内化了人类表达和理解信息的认知模式。因此，人类认知心理学的原理——从注意力机制到记忆模型，从决策偏差到思维系统——都能为prompt工程提供深刻的洞察。</p>
+<p>本章将探讨如何将认知心理学的核心理论应用于prompt设计，包括：如何利用认知负荷理论优化信息呈现，如何运用注意力机制突出关键指令，如何基于记忆模型构建有效的上下文，以及如何识别并利用（或规避）人类的认知偏差。我们还将深入探讨卡尼曼的双系统理论，设计能够激发"慢思考"的prompt策略。</p>
+<h3 id="prompt">为什么心理学原理对Prompt工程至关重要</h3>
+<ol>
+<li><strong>模型的训练基础</strong>：LLM是在人类生成的文本上训练的，因此继承了人类认知的模式和偏差</li>
+<li><strong>交互的认知本质</strong>：prompt设计本质上是信息传递和认知引导的过程</li>
+<li><strong>效果的可预测性</strong>：心理学原理提供了预测和解释prompt效果的理论框架</li>
+<li><strong>优化的科学依据</strong>：基于认知科学的prompt优化比纯经验主义更系统、更可靠</li>
+</ol>
+<h2 id="52-prompt">5.2 认知负荷理论在Prompt设计中的应用</h2>
+<p>认知负荷理论(Cognitive Load Theory, CLT)由John Sweller提出，描述了人类工作记忆的容量限制如何影响学习和问题解决。在prompt设计中，理解并管理认知负荷是提高模型理解和执行复杂指令的关键。</p>
+<h3 id="521">5.2.1 工作记忆容量限制</h3>
+<p>Miller的"7±2法则"指出，人类工作记忆通常只能同时处理5-9个信息单元。虽然LLM没有严格的工作记忆限制，但其注意力机制在处理长序列时会出现类似的性能衰减。</p>
+<p><strong>在Prompt设计中的应用：</strong></p>
+<div class="codehilite"><pre><span></span><code># 低效的prompt（认知负荷过高）
+&quot;分析这篇文章的主题、论点、论据、修辞手法、逻辑结构、
+目标受众、写作风格、潜在偏见、历史背景和社会影响。&quot;
+
+# 优化后的prompt（分步降低认知负荷）
+&quot;请按以下步骤分析文章：
+
+1. 首先，识别主题和核心论点
+2. 然后，列出支持论点的主要论据
+3. 接着，分析写作风格和修辞手法
+4. 最后，评估潜在偏见和社会影响&quot;
+</code></pre></div>
+
+<h3 id="522-chunking">5.2.2 信息分块(Chunking)策略</h3>
+<p>分块是将相关信息组织成有意义单元的认知策略。通过合理分块，可以有效扩展处理容量。</p>
+<p><strong>数学表示：</strong>
+设信息总量为 $I$，单个chunk容量为 $c$，则最优chunk数量：
+$$n_{optimal} = \lceil \frac{I}{c} \rceil$$
+其中 $c$ 的理想值通常在3-5个相关元素之间。</p>
+<p><strong>Prompt分块示例：</strong></p>
+<div class="codehilite"><pre><span></span><code># 未分块的指令
+&quot;将用户ID、订单号、产品名称、数量、单价、总价、下单时间、
+支付状态、配送地址、联系电话整理成表格&quot;
+
+# 分块优化后
+&quot;请创建订单表格，包含三类信息：
+【客户信息】用户ID、联系电话、配送地址
+【订单详情】订单号、产品名称、数量、单价、总价  
+【状态跟踪】下单时间、支付状态&quot;
+</code></pre></div>
+
+<h3 id="523">5.2.3 认知负荷的三种类型</h3>
+<ol>
+<li><strong>内在认知负荷(Intrinsic Load)</strong>：任务本身的复杂性</li>
+<li><strong>外在认知负荷(Extraneous Load)</strong>：不当的信息呈现方式造成的额外负担</li>
+<li><strong>相关认知负荷(Germane Load)</strong>：用于构建理解模式的有益负荷</li>
+</ol>
+<p><strong>优化策略：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 伪代码表示的认知负荷优化</span>
+<span class="k">def</span> <span class="nf">optimize_prompt</span><span class="p">(</span><span class="n">task</span><span class="p">):</span>
+    <span class="c1"># 降低外在负荷</span>
+    <span class="n">task</span> <span class="o">=</span> <span class="n">remove_redundancy</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+    <span class="n">task</span> <span class="o">=</span> <span class="n">clarify_ambiguity</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+
+    <span class="c1"># 管理内在负荷</span>
+    <span class="k">if</span> <span class="n">complexity</span><span class="p">(</span><span class="n">task</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">threshold</span><span class="p">:</span>
+        <span class="n">subtasks</span> <span class="o">=</span> <span class="n">decompose</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">sequential_prompts</span><span class="p">(</span><span class="n">subtasks</span><span class="p">)</span>
+
+    <span class="c1"># 增加相关负荷</span>
+    <span class="n">task</span> <span class="o">=</span> <span class="n">add_structure</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+    <span class="n">task</span> <span class="o">=</span> <span class="n">provide_schema</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">task</span>
+</code></pre></div>
+
+<h3 id="524">5.2.4 认知负荷的量化评估</h3>
+<p>可以通过以下指标评估prompt的认知负荷：
+$$CL_{total} = \alpha \cdot N_{concepts} + \beta \cdot D_{dependencies} + \gamma \cdot A_{ambiguity}$$
+其中：</p>
+<ul>
+<li>$N_{concepts}$：独立概念数量</li>
+<li>$D_{dependencies}$：概念间依赖关系复杂度</li>
+<li>$A_{ambiguity}$：歧义程度</li>
+<li>$\alpha, \beta, \gamma$：权重系数</li>
+</ul>
+<h2 id="53">5.3 注意力机制与焦点管理</h2>
+<p>注意力是认知资源的选择性分配机制。在prompt工程中，有效管理模型的"注意力"对于确保关键信息被正确处理至关重要。</p>
+<h3 id="531-prompt">5.3.1 选择性注意与Prompt突出设计</h3>
+<p>选择性注意使我们能够在信息过载的环境中聚焦于相关刺激。在prompt设计中，我们需要引导模型的注意力到最重要的信息上。</p>
+<p><strong>突出机制的层次结构：</strong></p>
+<div class="codehilite"><pre><span></span><code>优先级1：【关键指令】使用特殊标记
+优先级2：结构化列表和编号
+优先级3：空白分隔和段落组织
+优先级4：常规文本流
+</code></pre></div>
+
+<p><strong>注意力引导技术：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="gu">### 使用视觉和语义标记</span>
+❗重要：这是核心要求
+⚠️ 注意：避免以下常见错误
+✅ 必须满足：所有输出必须是JSON格式
+
+<span class="gu">### 位置效应(Serial Position Effect)</span>
+&quot;最重要的指令放在开头（首因效应）
+...中间内容...
+关键提醒放在结尾（近因效应）&quot;
+</code></pre></div>
+
+<h3 id="532">5.3.2 注意力资源分配</h3>
+<p>基于Kahneman的注意力资源理论，注意力是有限资源，需要在多个任务间分配。</p>
+<p><strong>注意力分配模型：</strong>
+$$A_{task_i} = \frac{P_i \cdot R_i}{\sum_{j=1}^{n} P_j \cdot R_j} \cdot A_{total}$$
+其中：</p>
+<ul>
+<li>$A_{task_i}$：分配给任务i的注意力</li>
+<li>$P_i$：任务i的优先级</li>
+<li>$R_i$：任务i的相关性</li>
+<li>$A_{total}$：总注意力资源</li>
+</ul>
+<p><strong>实践应用：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 注意力权重分配伪代码</span>
+<span class="k">def</span> <span class="nf">allocate_attention</span><span class="p">(</span><span class="n">prompt_components</span><span class="p">):</span>
+    <span class="n">weights</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s1">&#39;core_task&#39;</span><span class="p">:</span> <span class="mf">0.4</span><span class="p">,</span>      <span class="c1"># 主要任务</span>
+        <span class="s1">&#39;constraints&#39;</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span>     <span class="c1"># 约束条件</span>
+        <span class="s1">&#39;examples&#39;</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">,</span>        <span class="c1"># 示例</span>
+        <span class="s1">&#39;context&#39;</span><span class="p">:</span> <span class="mf">0.1</span>          <span class="c1"># 背景信息</span>
+    <span class="p">}</span>
+
+    <span class="n">structured_prompt</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">component</span><span class="p">,</span> <span class="n">weight</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">weights</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> 
+                                   <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> 
+                                   <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="n">emphasis_level</span> <span class="o">=</span> <span class="n">get_emphasis</span><span class="p">(</span><span class="n">weight</span><span class="p">)</span>
+        <span class="n">structured_prompt</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="n">format_with_emphasis</span><span class="p">(</span><span class="n">component</span><span class="p">,</span> <span class="n">emphasis_level</span><span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="k">return</span> <span class="s1">&#39;</span><span class="se">\n</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">structured_prompt</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="533">5.3.3 分心抑制策略</h3>
+<p>认知心理学中的抑制控制(Inhibitory Control)帮助我们忽略无关刺激。在prompt中，我们需要明确排除可能的干扰。</p>
+<p><strong>负向指令技术：</strong></p>
+<div class="codehilite"><pre><span></span><code># 明确的排除指令
+&quot;分析文本情感，但要：
+
+- 不要考虑作者的身份背景
+- 忽略文本的格式和排版
+- 不受示例中的特定词汇影响
+只关注：情感词汇、句子结构、语气转换&quot;
+</code></pre></div>
+
+<p><strong>注意力聚焦漏斗：</strong></p>
+<div class="codehilite"><pre><span></span><code>      宽泛背景
+    ／          ＼
+   ／   筛选条件  ＼
+  ／                ＼
+ ／   核心任务定义   ＼
+｜                    ｜
+｜    具体要求细节    ｜
+ ＼                  ／
+  ＼   输出规范    ／
+   ＼            ／
+    ＼  检查点  ／
+      精确输出
+</code></pre></div>
+
+<h3 id="534">5.3.4 注意力恢复与刷新</h3>
+<p>长prompt可能导致注意力衰减。需要策略性地"刷新"注意力。</p>
+<div class="codehilite"><pre><span></span><code># 注意力刷新技术
+&quot;[长篇背景信息...]
+
+---注意力刷新分隔线---
+
+📌 核心任务提醒：
+记住，你的主要目标是[重申核心任务]
+
+现在，基于上述信息，请执行以下步骤：&quot;
+</code></pre></div>
+
+<h2 id="54">5.4 记忆模型与上下文构建</h2>
+<p>理解人类记忆系统的工作原理，有助于我们设计更有效的上下文和提示结构，提高模型的信息保持和提取能力。</p>
+<h3 id="541-vs">5.4.1 短期记忆vs长期记忆</h3>
+<p>Atkinson-Shiffrin记忆模型区分了感觉记忆、短期记忆和长期记忆。在prompt设计中，这种区分帮助我们理解信息的处理层次。</p>
+<p><strong>记忆层次在Prompt中的映射：</strong></p>
+<div class="codehilite"><pre><span></span><code>感觉记忆 → 即时输入（当前句子）
+短期记忆 → 活跃上下文（最近几轮对话）
+长期记忆 → 系统指令和持久规则
+</code></pre></div>
+
+<p><strong>优化策略：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 模拟记忆系统的prompt结构</span>
+<span class="k">class</span> <span class="nc">PromptMemorySystem</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">long_term</span> <span class="o">=</span> <span class="p">[]</span>    <span class="c1"># 核心指令、角色定义</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">short_term</span> <span class="o">=</span> <span class="p">[]</span>   <span class="c1"># 当前任务上下文</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sensory</span> <span class="o">=</span> <span class="p">[]</span>      <span class="c1"># 即时输入</span>
+
+    <span class="k">def</span> <span class="nf">construct_prompt</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># 长期记忆提供稳定框架</span>
+        <span class="n">base</span> <span class="o">=</span> <span class="s2">&quot;系统角色：&quot;</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">long_term</span>
+
+        <span class="c1"># 短期记忆提供任务上下文</span>
+        <span class="n">context</span> <span class="o">=</span> <span class="s2">&quot;当前任务：&quot;</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">short_term</span><span class="p">[</span><span class="o">-</span><span class="mi">5</span><span class="p">:]</span>  <span class="c1"># 保留最近5项</span>
+
+        <span class="c1"># 感觉记忆处理即时输入</span>
+        <span class="n">immediate</span> <span class="o">=</span> <span class="s2">&quot;请处理：&quot;</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">sensory</span>
+
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="se">\n\n</span><span class="si">{</span><span class="n">context</span><span class="si">}</span><span class="se">\n\n</span><span class="si">{</span><span class="n">immediate</span><span class="si">}</span><span class="s2">&quot;</span>
+</code></pre></div>
+
+<h3 id="542">5.4.2 编码特异性原理</h3>
+<p>Tulving的编码特异性原理指出：信息检索的成功依赖于提取线索与编码时的线索匹配程度。</p>
+<p><strong>数学表示：</strong>
+$$P(recall) = f(S_{encoding} \cap S_{retrieval})$$
+其中$S_{encoding}$是编码时的线索集，$S_{retrieval}$是提取时的线索集。</p>
+<p><strong>应用示例：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="gh">#</span> 低效：编码与提取线索不匹配
+训练：&quot;定义函数calculate_area计算矩形面积&quot;
+查询：&quot;如何求长方形的大小？&quot;
+
+<span class="gh">#</span> 高效：线索匹配
+训练：&quot;定义函数calculate_area计算矩形（也称长方形）面积&quot;
+查询：&quot;计算矩形面积&quot; 或 &quot;求长方形面积&quot;
+</code></pre></div>
+
+<h3 id="543">5.4.3 记忆提取线索设计</h3>
+<p>有效的提取线索能显著提高信息检索的准确性。</p>
+<p><strong>线索类型层次：</strong></p>
+<ol>
+<li><strong>语义线索</strong>：概念关联</li>
+<li><strong>结构线索</strong>：组织模式</li>
+<li><strong>情境线索</strong>：使用场景</li>
+<li><strong>程序线索</strong>：操作步骤</li>
+</ol>
+<p><strong>多重线索编码技术：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="gu">### 任务定义（多线索编码）</span>
+主要目标：文本摘要生成
+别名：summary, abstract, 概要提取
+类别：NLP任务 &gt; 文本生成 &gt; 压缩型生成
+使用场景：新闻摘要、论文摘要、会议纪要
+关键步骤：
+
+<span class="k">1.</span> 识别主要信息
+<span class="k">2.</span> 去除冗余
+<span class="k">3.</span> 保持连贯性
+</code></pre></div>
+
+<h3 id="544">5.4.4 遗忘曲线与重复强化</h3>
+<p>Ebbinghaus遗忘曲线表明，信息会随时间快速遗忘。在长prompt中，需要策略性重复关键信息。</p>
+<p><strong>间隔重复公式：</strong>
+$$R(t) = e^{-t/S}$$</p>
+<p>其中$R(t)$是时间$t$后的记忆保持率，$S$是记忆强度。</p>
+<p><strong>实践应用：</strong></p>
+<div class="codehilite"><pre><span></span><code># 关键信息的策略性重复
+&quot;任务：生成产品描述
+要求1：突出独特卖点
+[其他要求...]
+
+中间提醒：记住突出独特卖点
+
+[更多细节...]
+
+最终检查：确保描述突出了独特卖点&quot;
+</code></pre></div>
+
+<h3 id="545">5.4.5 工作记忆的中央执行系统</h3>
+<p>Baddeley的工作记忆模型包含中央执行系统，负责协调和控制信息。</p>
+<div class="codehilite"><pre><span></span><code>     中央执行系统
+    ／    ｜    ＼
+语音环  视空间  情景缓冲
+   ｜      ｜      ｜
+语言指令 图表数据 综合理解
+</code></pre></div>
+
+<p><strong>在Prompt中实现中央执行功能：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 模拟中央执行系统的协调功能</span>
+<span class="k">def</span> <span class="nf">executive_control_prompt</span><span class="p">(</span><span class="n">task</span><span class="p">):</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">    【执行控制中心】</span>
+<span class="s2">    主任务：</span><span class="si">{</span><span class="n">task</span><span class="o">.</span><span class="n">main_goal</span><span class="si">}</span>
+
+<span class="s2">    子系统分工：</span>
+
+<span class="s2">    - 语言处理：</span><span class="si">{</span><span class="n">task</span><span class="o">.</span><span class="n">text_requirements</span><span class="si">}</span>
+<span class="s2">    - 数据处理：</span><span class="si">{</span><span class="n">task</span><span class="o">.</span><span class="n">data_requirements</span><span class="si">}</span><span class="s2">  </span>
+<span class="s2">    - 整合输出：</span><span class="si">{</span><span class="n">task</span><span class="o">.</span><span class="n">output_format</span><span class="si">}</span>
+
+<span class="s2">    协调规则：</span>
+
+<span class="s2">    1. 优先级：</span><span class="si">{</span><span class="n">task</span><span class="o">.</span><span class="n">priorities</span><span class="si">}</span>
+<span class="s2">    2. 冲突解决：</span><span class="si">{</span><span class="n">task</span><span class="o">.</span><span class="n">conflict_resolution</span><span class="si">}</span>
+<span class="s2">    3. 质量检查：</span><span class="si">{</span><span class="n">task</span><span class="o">.</span><span class="n">quality_checks</span><span class="si">}</span>
+<span class="s2">    &quot;&quot;&quot;</span>
+</code></pre></div>
+
+<h2 id="55">5.5 框架效应与问题表述</h2>
+<ul>
+<li>正负框架的影响</li>
+<li>锚定效应在prompt中的应用</li>
+<li>语言框架与决策偏差</li>
+</ul>
+<h3 id="56">5.6 启发式与偏差</h3>
+<ul>
+<li>可得性启发式</li>
+<li>代表性启发式</li>
+<li>确认偏差与对抗策略</li>
+</ul>
+<h3 id="57">5.7 高级话题：双系统理论的应用</h3>
+<ul>
+<li>System 1 vs System 2思维</li>
+<li>快思考与慢思考的prompt设计</li>
+<li>认知反射测试(CRT)启发的prompt优化</li>
+</ul>
+<h3 id="58">5.8 本章小结</h3>
+<h3 id="59">5.9 练习题</h3>
+<h3 id="510">5.10 常见陷阱与错误</h3>
+<h3 id="511">5.11 最佳实践检查清单</h3>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter4.html" class="nav-link prev">← 第4章 - 伪代码风格的Prompt设计</a><a href="chapter6.html" class="nav-link next">第6章 - 角色扮演与人格设定 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

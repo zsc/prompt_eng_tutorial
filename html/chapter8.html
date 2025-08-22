@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>第8章 - 多轮对话与上下文管理</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Prompt Engineering 完全指南</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第1章 - 基础概念与原理</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第2章 - Few-Shot Learning与示例工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第3章 - Chain-of-Thought推理链设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第4章 - 伪代码风格的Prompt设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第5章 - 心理学视角的Prompt工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第6章 - 角色扮演与人格设定</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第7章 - 结构化输出与格式控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第8章 - 多轮对话与上下文管理</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第9章 - Prompt模板与复用架构</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第10章 - 错误处理与调试技巧</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第11章 - 安全性与对抗性Prompt</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第12章 - 多模态Prompt工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第13章 - 自动化Prompt优化</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第14章 - 评估与基准测试</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第15章 - 领域特定Prompt设计</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第16章 - 前沿研究与未来趋势</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="8-">第8章 - 多轮对话与上下文管理</h1>
+<h2 id="_1">学习目标</h2>
+<p>完成本章学习后，您将能够：</p>
+<ul>
+<li>理解多轮对话中状态管理的核心挑战与解决方案</li>
+<li>掌握上下文窗口的高效利用与优化技术</li>
+<li>实现历史信息的智能压缩与摘要算法</li>
+<li>设计保持长对话连贯性的架构模式</li>
+<li>应用基于注意力机制的选择性记忆策略</li>
+<li>构建可扩展的对话管理系统</li>
+</ul>
+<h2 id="_2">开篇：从无状态到有状态的演进</h2>
+<p>语言模型本质上是无状态的——每次调用都是独立的推理过程。然而，真实世界的应用场景往往需要维护复杂的对话状态：客服系统需要记住用户的问题历史，编程助手需要理解代码的演化过程，教学系统需要追踪学生的学习进度。</p>
+<p>本章将深入探讨如何在无状态的模型基础上构建有状态的对话系统，从理论模型到工程实践，从简单的历史拼接到复杂的记忆网络，我们将系统性地解决多轮对话中的各种挑战。</p>
+<h2 id="81">8.1 对话状态的本质与挑战</h2>
+<h3 id="811">8.1.1 状态表示的数学模型</h3>
+<p>在形式化描述中，多轮对话可以表示为一个状态转移系统：</p>
+<p>$$S_{t+1} = f(S_t, U_t, R_t)$$
+其中：</p>
+<ul>
+<li>$S_t$ 表示时刻 $t$ 的对话状态</li>
+<li>$U_t$ 表示用户在时刻 $t$ 的输入</li>
+<li>$R_t$ 表示系统在时刻 $t$ 的响应</li>
+<li>$f$ 是状态转移函数</li>
+</ul>
+<h3 id="812">8.1.2 核心挑战</h3>
+<ol>
+<li><strong>上下文窗口限制</strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>挑战图示：
+┌─────────────────────────────────────┐
+│         可用上下文窗口 (8K tokens)      │
+├─────────────────────────────────────┤
+│ 系统prompt │ 历史对话 │ 当前输入 │ 响应空间 │
+│   (1K)    │   (?)   │  (0.5K)  │  (1K)   │
+└─────────────────────────────────────┘
+              ↑ 需要动态管理
+</code></pre></div>
+
+<ol start="2">
+<li><strong>信息密度不均</strong></li>
+</ol>
+<p>不同轮次的对话信息价值密度差异巨大：</p>
+<ul>
+<li>关键决策点：信息密度高，需完整保留</li>
+<li>闲聊内容：信息密度低，可压缩或丢弃</li>
+<li>实体提及：需要特殊标记和追踪</li>
+</ul>
+<ol start="3">
+<li><strong>长程依赖问题</strong></li>
+</ol>
+<p>对话中的指代消解和话题连贯性要求系统能够：</p>
+<ul>
+<li>追踪跨越多轮的实体引用</li>
+<li>维护话题的逻辑链条</li>
+<li>识别并处理话题转换</li>
+</ul>
+<h3 id="813">8.1.3 状态管理策略对比</h3>
+<p>| 策略 | 优点 | 缺点 | 适用场景 |</p>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>优点</th>
+<th>缺点</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>完整历史</td>
+<td>信息无损</td>
+<td>快速达到上限</td>
+<td>短对话</td>
+</tr>
+<tr>
+<td>固定窗口</td>
+<td>简单高效</td>
+<td>丢失早期信息</td>
+<td>无长程依赖</td>
+</tr>
+<tr>
+<td>滑动窗口</td>
+<td>保持最新上下文</td>
+<td>突然遗忘</td>
+<td>局部连贯性</td>
+</tr>
+<tr>
+<td>层次压缩</td>
+<td>平衡完整性与效率</td>
+<td>实现复杂</td>
+<td>长对话</td>
+</tr>
+<tr>
+<td>动态选择</td>
+<td>智能保留关键信息</td>
+<td>计算开销大</td>
+<td>高价值应用</td>
+</tr>
+</tbody>
+</table>
+<h2 id="82">8.2 上下文窗口管理策略</h2>
+<h3 id="821">8.2.1 窗口利用率优化</h3>
+<p><strong>Token预算分配算法</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 伪代码风格的prompt设计</span>
+<span class="n">FUNCTION</span> <span class="n">allocate_context_budget</span><span class="p">(</span><span class="n">total_tokens</span><span class="o">=</span><span class="mi">8192</span><span class="p">):</span>
+    <span class="c1"># 静态分配</span>
+    <span class="n">system_prompt</span> <span class="o">=</span> <span class="mi">1024</span>
+    <span class="n">response_reserve</span> <span class="o">=</span> <span class="mi">1024</span>
+    <span class="n">safety_margin</span> <span class="o">=</span> <span class="mi">256</span>
+
+    <span class="c1"># 动态分配</span>
+    <span class="n">available</span> <span class="o">=</span> <span class="n">total_tokens</span> <span class="o">-</span> <span class="n">system_prompt</span> <span class="o">-</span> <span class="n">response_reserve</span> <span class="o">-</span> <span class="n">safety_margin</span>
+
+    <span class="n">IF</span> <span class="n">conversation_length</span> <span class="o">&lt;</span> <span class="mi">10</span><span class="p">:</span>
+        <span class="c1"># 早期对话：完整保留</span>
+        <span class="n">history_budget</span> <span class="o">=</span> <span class="n">available</span> <span class="o">*</span> <span class="mf">0.8</span>
+        <span class="n">current_input_budget</span> <span class="o">=</span> <span class="n">available</span> <span class="o">*</span> <span class="mf">0.2</span>
+    <span class="n">ELIF</span> <span class="n">conversation_length</span> <span class="o">&lt;</span> <span class="mi">50</span><span class="p">:</span>
+        <span class="c1"># 中期对话：选择性压缩</span>
+        <span class="n">history_budget</span> <span class="o">=</span> <span class="n">available</span> <span class="o">*</span> <span class="mf">0.6</span>
+        <span class="n">summary_budget</span> <span class="o">=</span> <span class="n">available</span> <span class="o">*</span> <span class="mf">0.2</span>
+        <span class="n">current_input_budget</span> <span class="o">=</span> <span class="n">available</span> <span class="o">*</span> <span class="mf">0.2</span>
+    <span class="n">ELSE</span><span class="p">:</span>
+        <span class="c1"># 长对话：层次化管理</span>
+        <span class="n">deep_summary</span> <span class="o">=</span> <span class="n">available</span> <span class="o">*</span> <span class="mf">0.2</span>
+        <span class="n">recent_summary</span> <span class="o">=</span> <span class="n">available</span> <span class="o">*</span> <span class="mf">0.3</span>
+        <span class="n">recent_full</span> <span class="o">=</span> <span class="n">available</span> <span class="o">*</span> <span class="mf">0.3</span>
+        <span class="n">current_input</span> <span class="o">=</span> <span class="n">available</span> <span class="o">*</span> <span class="mf">0.2</span>
+
+    <span class="n">RETURN</span> <span class="n">allocation</span>
+</code></pre></div>
+
+<h3 id="822">8.2.2 边界检测与处理</h3>
+<p><strong>智能截断策略</strong></p>
+<p>当接近token限制时，系统需要智能地决定保留哪些信息：</p>
+<ol>
+<li>
+<p><strong>语义完整性保护</strong>
+   - 不在句子中间截断
+   - 保持段落的逻辑完整性
+   - 优先保留最近的完整交互回合</p>
+</li>
+<li>
+<p><strong>重要性评分机制</strong>
+$$Score(m_i) = \alpha \cdot Recency(i) + \beta \cdot Relevance(m_i, current) + \gamma \cdot Informativeness(m_i)$$
+其中：</p>
+</li>
+</ol>
+<ul>
+<li>$Recency(i)$ = $e^{-\lambda(n-i)}$ （指数衰减）</li>
+<li>$Relevance$ 通过embedding相似度计算</li>
+<li>$Informativeness$ 基于信息熵估计</li>
+</ul>
+<h3 id="823">8.2.3 上下文缓存机制</h3>
+<p><strong>多级缓存架构</strong></p>
+<div class="codehilite"><pre><span></span><code>┌─────────────────┐
+│<span class="w">   </span><span class="n">L1</span><span class="o">:</span><span class="w"> </span>活跃窗口<span class="w">    </span>│<span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span>当前对话上下文<span class="w"> </span><span class="p">(</span><span class="n">in</span><span class="w"> </span><span class="n">GPU</span><span class="w"> </span><span class="n">memory</span><span class="p">)</span>
+├─────────────────┤
+│<span class="w">   </span><span class="n">L2</span><span class="o">:</span><span class="w"> </span>近期缓存<span class="w">    </span>│<span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span>最近<span class="nf">N轮压缩版 </span><span class="p">(</span><span class="n">in</span><span class="w"> </span><span class="n">RAM</span><span class="p">)</span>
+├─────────────────┤
+│<span class="w">   </span><span class="n">L3</span><span class="o">:</span><span class="w"> </span>长期存储<span class="w">    </span>│<span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span>向量索引<span class="w"> </span><span class="p">(</span><span class="n">in</span><span class="w"> </span><span class="n">Vector</span><span class="w"> </span><span class="n">DB</span><span class="p">)</span>
+└─────────────────┘
+</code></pre></div>
+
+<p><strong>缓存更新策略</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 类LRU的prompt缓存管理</span>
+<span class="n">WHEN</span> <span class="n">new_message</span> <span class="n">arrives</span><span class="p">:</span>
+    <span class="n">IF</span> <span class="n">L1_cache</span><span class="o">.</span><span class="n">is_full</span><span class="p">():</span>
+        <span class="n">compressed</span> <span class="o">=</span> <span class="n">compress</span><span class="p">(</span><span class="n">L1_cache</span><span class="o">.</span><span class="n">oldest_segment</span><span class="p">)</span>
+        <span class="n">L2_cache</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">compressed</span><span class="p">)</span>
+        <span class="n">L1_cache</span><span class="o">.</span><span class="n">evict_oldest</span><span class="p">()</span>
+
+    <span class="n">L1_cache</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">new_message</span><span class="p">)</span>
+
+    <span class="n">IF</span> <span class="n">topic_change_detected</span><span class="p">():</span>
+        <span class="n">checkpoint</span> <span class="o">=</span> <span class="n">create_checkpoint</span><span class="p">(</span><span class="n">L1_cache</span><span class="p">)</span>
+        <span class="n">L3_storage</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">checkpoint</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="83">8.3 历史信息压缩技术</h2>
+<h3 id="831">8.3.1 抽取式摘要</h3>
+<p><strong>基于重要性的句子选择</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">FUNCTION</span> <span class="n">extractive_summarization</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">target_length</span><span class="p">):</span>
+    <span class="n">sentences</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">FOR</span> <span class="n">message</span> <span class="n">IN</span> <span class="n">messages</span><span class="p">:</span>
+        <span class="n">sentences</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">split_sentences</span><span class="p">(</span><span class="n">message</span><span class="p">))</span>
+
+    <span class="c1"># 计算句子重要性得分</span>
+    <span class="n">FOR</span> <span class="n">sentence</span> <span class="n">IN</span> <span class="n">sentences</span><span class="p">:</span>
+        <span class="n">sentence</span><span class="o">.</span><span class="n">score</span> <span class="o">=</span> <span class="n">calculate_importance</span><span class="p">(</span><span class="n">sentence</span><span class="p">,</span> <span class="p">{</span>
+            <span class="s1">&#39;entity_count&#39;</span><span class="p">:</span> <span class="n">count_entities</span><span class="p">(</span><span class="n">sentence</span><span class="p">),</span>
+            <span class="s1">&#39;sentiment_shift&#39;</span><span class="p">:</span> <span class="n">detect_sentiment_change</span><span class="p">(</span><span class="n">sentence</span><span class="p">),</span>
+            <span class="s1">&#39;topic_relevance&#39;</span><span class="p">:</span> <span class="n">compute_topic_score</span><span class="p">(</span><span class="n">sentence</span><span class="p">),</span>
+            <span class="s1">&#39;user_emphasis&#39;</span><span class="p">:</span> <span class="n">detect_emphasis_markers</span><span class="p">(</span><span class="n">sentence</span><span class="p">)</span>
+        <span class="p">})</span>
+
+    <span class="c1"># 贪心选择直到达到目标长度</span>
+    <span class="n">selected</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">current_length</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">FOR</span> <span class="n">sentence</span> <span class="n">IN</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">sentences</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">score</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="n">IF</span> <span class="n">current_length</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">sentence</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">target_length</span><span class="p">:</span>
+            <span class="n">selected</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sentence</span><span class="p">)</span>
+            <span class="n">current_length</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">sentence</span><span class="p">)</span>
+
+    <span class="n">RETURN</span> <span class="n">chronological_order</span><span class="p">(</span><span class="n">selected</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="832">8.3.2 生成式摘要</h3>
+<p><strong>递归摘要模板</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">您是一个对话摘要专家</span><span class="err">。</span><span class="n">请将以下对话压缩为原长度的20</span><span class="o">%</span><span class="err">，</span><span class="n">同时保留</span><span class="err">：</span>
+
+<span class="mf">1.</span><span class="w"> </span><span class="n">所有关键决策和结论</span>
+<span class="mf">2.</span><span class="w"> </span><span class="n">重要的实体和数值</span>
+<span class="mf">3.</span><span class="w"> </span><span class="n">话题转换点</span>
+<span class="mf">4.</span><span class="w"> </span><span class="n">用户的主要意图</span>
+
+<span class="n">原始对话</span><span class="err">：</span>
+<span class="p">{</span><span class="n">dialogue_segment</span><span class="p">}</span>
+
+<span class="n">摘要格式</span><span class="err">：</span>
+
+<span class="o">-</span><span class="w"> </span><span class="n">核心话题</span><span class="err">：</span><span class="p">[</span><span class="n">一句话描述</span><span class="p">]</span>
+<span class="o">-</span><span class="w"> </span><span class="n">关键信息</span><span class="err">：</span><span class="p">[</span><span class="n">bullet</span><span class="w"> </span><span class="n">points</span><span class="p">]</span>
+<span class="o">-</span><span class="w"> </span><span class="n">待解决问题</span><span class="err">：</span><span class="p">[</span><span class="n">如有</span><span class="p">]</span>
+<span class="o">-</span><span class="w"> </span><span class="n">上下文依赖</span><span class="err">：</span><span class="p">[</span><span class="n">需要保留的引用</span><span class="p">]</span>
+</code></pre></div>
+
+<h3 id="833">8.3.3 混合压缩策略</h3>
+<p><strong>自适应压缩算法</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">FUNCTION</span> <span class="n">adaptive_compression</span><span class="p">(</span><span class="n">dialogue_history</span><span class="p">,</span> <span class="n">compression_ratio</span><span class="p">):</span>
+    <span class="n">segments</span> <span class="o">=</span> <span class="n">segment_dialogue</span><span class="p">(</span><span class="n">dialogue_history</span><span class="p">)</span>
+    <span class="n">compressed_segments</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="n">FOR</span> <span class="n">segment</span> <span class="n">IN</span> <span class="n">segments</span><span class="p">:</span>
+        <span class="n">segment_type</span> <span class="o">=</span> <span class="n">classify_segment</span><span class="p">(</span><span class="n">segment</span><span class="p">)</span>
+
+        <span class="n">IF</span> <span class="n">segment_type</span> <span class="o">==</span> <span class="s2">&quot;CRITICAL&quot;</span><span class="p">:</span>
+            <span class="c1"># 关键信息：轻度压缩</span>
+            <span class="n">compressed</span> <span class="o">=</span> <span class="n">extractive_summarize</span><span class="p">(</span><span class="n">segment</span><span class="p">,</span> <span class="n">ratio</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+        <span class="n">ELIF</span> <span class="n">segment_type</span> <span class="o">==</span> <span class="s2">&quot;INFORMATIVE&quot;</span><span class="p">:</span>
+            <span class="c1"># 信息性内容：中度压缩</span>
+            <span class="n">compressed</span> <span class="o">=</span> <span class="n">hybrid_summarize</span><span class="p">(</span><span class="n">segment</span><span class="p">,</span> <span class="n">ratio</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+        <span class="n">ELIF</span> <span class="n">segment_type</span> <span class="o">==</span> <span class="s2">&quot;CHITCHAT&quot;</span><span class="p">:</span>
+            <span class="c1"># 闲聊：重度压缩或完全省略</span>
+            <span class="n">compressed</span> <span class="o">=</span> <span class="n">generative_summarize</span><span class="p">(</span><span class="n">segment</span><span class="p">,</span> <span class="n">ratio</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+        <span class="n">ELSE</span><span class="p">:</span>
+            <span class="c1"># 程序性内容：保留结构</span>
+            <span class="n">compressed</span> <span class="o">=</span> <span class="n">structural_compress</span><span class="p">(</span><span class="n">segment</span><span class="p">)</span>
+
+        <span class="n">compressed_segments</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">compressed</span><span class="p">)</span>
+
+    <span class="n">RETURN</span> <span class="n">merge_segments</span><span class="p">(</span><span class="n">compressed_segments</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="834">8.3.4 信息损失评估</h3>
+<p><strong>压缩质量度量</strong>
+$$Quality = \frac{1}{n}\sum_{i=1}^{n} \left( \alpha \cdot Fidelity_i + \beta \cdot Coherence_i + \gamma \cdot Coverage_i \right)$$
+其中：</p>
+<ul>
+<li><strong>Fidelity（保真度）</strong>：压缩后信息与原始信息的语义相似度</li>
+<li><strong>Coherence（连贯性）</strong>：压缩后文本的逻辑连贯程度</li>
+<li><strong>Coverage（覆盖度）</strong>：关键信息点的保留率</li>
+</ul>
+<h2 id="84">8.4 长对话连贯性维护</h2>
+<h3 id="841">8.4.1 话题追踪机制</h3>
+<p><strong>动态话题图构建</strong></p>
+<div class="codehilite"><pre><span></span><code>话题演化图示例：
+         ┌──────────┐
+         │ 初始话题  │
+         └────┬─────┘
+              │
+     ┌────────┴────────┐
+     ▼                 ▼
+┌──────────┐      ┌──────────┐
+│ 子话题A  │      │ 子话题B  │
+└────┬─────┘      └────┬─────┘
+     │                 │
+     └────────┬────────┘
+              ▼
+         ┌──────────┐
+         │ 融合话题  │
+         └──────────┘
+</code></pre></div>
+
+<p><strong>话题转换检测</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">FUNCTION</span> <span class="n">detect_topic_shift</span><span class="p">(</span><span class="n">current_message</span><span class="p">,</span> <span class="n">conversation_history</span><span class="p">):</span>
+    <span class="c1"># 计算与最近k轮的语义距离</span>
+    <span class="n">recent_context</span> <span class="o">=</span> <span class="n">get_recent_messages</span><span class="p">(</span><span class="n">conversation_history</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+
+    <span class="n">distances</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">FOR</span> <span class="n">context_msg</span> <span class="n">IN</span> <span class="n">recent_context</span><span class="p">:</span>
+        <span class="n">distance</span> <span class="o">=</span> <span class="n">semantic_distance</span><span class="p">(</span><span class="n">current_message</span><span class="p">,</span> <span class="n">context_msg</span><span class="p">)</span>
+        <span class="n">distances</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">distance</span><span class="p">)</span>
+
+    <span class="c1"># 检测突变</span>
+    <span class="n">mean_distance</span> <span class="o">=</span> <span class="n">mean</span><span class="p">(</span><span class="n">distances</span><span class="p">)</span>
+    <span class="n">std_distance</span> <span class="o">=</span> <span class="n">std</span><span class="p">(</span><span class="n">distances</span><span class="p">)</span>
+
+    <span class="n">IF</span> <span class="n">mean_distance</span> <span class="o">&gt;</span> <span class="n">TOPIC_SHIFT_THRESHOLD</span><span class="p">:</span>
+        <span class="n">IF</span> <span class="n">contains_transition_markers</span><span class="p">(</span><span class="n">current_message</span><span class="p">):</span>
+            <span class="n">RETURN</span> <span class="s2">&quot;EXPLICIT_SHIFT&quot;</span>
+        <span class="n">ELSE</span><span class="p">:</span>
+            <span class="n">RETURN</span> <span class="s2">&quot;IMPLICIT_SHIFT&quot;</span>
+    <span class="n">ELIF</span> <span class="n">std_distance</span> <span class="o">&gt;</span> <span class="n">GRADUAL_SHIFT_THRESHOLD</span><span class="p">:</span>
+        <span class="n">RETURN</span> <span class="s2">&quot;GRADUAL_DRIFT&quot;</span>
+    <span class="n">ELSE</span><span class="p">:</span>
+        <span class="n">RETURN</span> <span class="s2">&quot;CONTINUATION&quot;</span>
+</code></pre></div>
+
+<h3 id="842">8.4.2 实体追踪与指代消解</h3>
+<p><strong>实体状态管理</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">CLASS</span> <span class="n">EntityTracker</span><span class="p">:</span>
+    <span class="n">PROPERTIES</span><span class="p">:</span>
+        <span class="n">entities</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">EntityInfo</span><span class="p">]</span>
+        <span class="n">mention_history</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Mention</span><span class="p">]</span>
+        <span class="n">coreference_chains</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Chain</span><span class="p">]</span>
+
+    <span class="n">METHOD</span> <span class="n">update_entity</span><span class="p">(</span><span class="n">mention</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+        <span class="n">entity</span> <span class="o">=</span> <span class="n">resolve_entity</span><span class="p">(</span><span class="n">mention</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">entities</span><span class="p">)</span>
+
+        <span class="n">IF</span> <span class="n">entity</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># 新实体</span>
+            <span class="n">entity</span> <span class="o">=</span> <span class="n">create_new_entity</span><span class="p">(</span><span class="n">mention</span><span class="p">,</span> <span class="n">context</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">entities</span><span class="p">[</span><span class="n">entity</span><span class="o">.</span><span class="n">id</span><span class="p">]</span> <span class="o">=</span> <span class="n">entity</span>
+        <span class="n">ELSE</span><span class="p">:</span>
+            <span class="c1"># 更新已知实体</span>
+            <span class="n">entity</span><span class="o">.</span><span class="n">add_mention</span><span class="p">(</span><span class="n">mention</span><span class="p">)</span>
+            <span class="n">entity</span><span class="o">.</span><span class="n">update_properties</span><span class="p">(</span><span class="n">extract_properties</span><span class="p">(</span><span class="n">context</span><span class="p">))</span>
+
+        <span class="c1"># 更新共指链</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">update_coreference_chain</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">mention</span><span class="p">)</span>
+
+    <span class="n">METHOD</span> <span class="n">resolve_pronoun</span><span class="p">(</span><span class="n">pronoun</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+        <span class="n">candidates</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_recent_entities</span><span class="p">(</span>
+            <span class="nb">type</span><span class="o">=</span><span class="n">get_pronoun_type</span><span class="p">(</span><span class="n">pronoun</span><span class="p">),</span>
+            <span class="n">window</span><span class="o">=</span><span class="n">PRONOUN_RESOLUTION_WINDOW</span>
+        <span class="p">)</span>
+
+        <span class="n">scores</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">FOR</span> <span class="n">candidate</span> <span class="n">IN</span> <span class="n">candidates</span><span class="p">:</span>
+            <span class="n">score</span> <span class="o">=</span> <span class="n">calculate_resolution_score</span><span class="p">(</span>
+                <span class="n">pronoun</span><span class="p">,</span> <span class="n">candidate</span><span class="p">,</span> <span class="n">context</span><span class="p">,</span>
+                <span class="n">features</span><span class="o">=</span><span class="p">{</span>
+                    <span class="s1">&#39;recency&#39;</span><span class="p">:</span> <span class="n">recency_score</span><span class="p">(</span><span class="n">candidate</span><span class="p">),</span>
+                    <span class="s1">&#39;syntactic&#39;</span><span class="p">:</span> <span class="n">syntactic_agreement</span><span class="p">(</span><span class="n">pronoun</span><span class="p">,</span> <span class="n">candidate</span><span class="p">),</span>
+                    <span class="s1">&#39;semantic&#39;</span><span class="p">:</span> <span class="n">semantic_compatibility</span><span class="p">(</span><span class="n">pronoun</span><span class="p">,</span> <span class="n">candidate</span><span class="p">),</span>
+                    <span class="s1">&#39;salience&#39;</span><span class="p">:</span> <span class="n">entity_salience</span><span class="p">(</span><span class="n">candidate</span><span class="p">)</span>
+                <span class="p">}</span>
+            <span class="p">)</span>
+            <span class="n">scores</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">candidate</span><span class="p">,</span> <span class="n">score</span><span class="p">))</span>
+
+        <span class="n">RETURN</span> <span class="nb">max</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+</code></pre></div>
+
+<h3 id="843">8.4.3 对话行为识别</h3>
+<p><strong>对话行为分类体系</strong></p>
+<div class="codehilite"><pre><span></span><code>对话行为层次结构：
+├── 信息交换
+│   ├── 提问 (Question)
+│   ├── 回答 (Answer)
+│   ├── 澄清 (Clarification)
+│   └── 确认 (Confirmation)
+├── 任务管理
+│   ├── 请求 (Request)
+│   ├── 承诺 (Promise)
+│   ├── 拒绝 (Rejection)
+│   └── 建议 (Suggestion)
+└── 对话控制
+    ├── 开启 (Opening)
+    ├── 转换 (Transition)
+    ├── 总结 (Summary)
+    └── 结束 (Closing)
+</code></pre></div>
+
+<h3 id="844">8.4.4 连贯性评分与优化</h3>
+<p><strong>连贯性度量框架</strong>
+$$Coherence = \prod_{i=1}^{4} Score_i^{w_i}$$</p>
+<p>其中：</p>
+<ol>
+<li><strong>局部连贯性</strong> $Score_1$：相邻话轮的语义相似度</li>
+<li><strong>全局连贯性</strong> $Score_2$：与整体话题的相关度  </li>
+<li><strong>逻辑连贯性</strong> $Score_3$：因果关系的合理性</li>
+<li><strong>语用连贯性</strong> $Score_4$：对话行为的适切性</li>
+</ol>
+<h2 id="85">8.5 高级话题：基于注意力掩码的选择性记忆</h2>
+<h3 id="851">8.5.1 注意力机制在对话管理中的应用</h3>
+<p><strong>动态注意力权重计算</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">FUNCTION</span> <span class="n">compute_attention_weights</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">conversation_history</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    基于当前查询动态计算历史消息的注意力权重</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">weights</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="n">FOR</span> <span class="n">message</span> <span class="n">IN</span> <span class="n">conversation_history</span><span class="p">:</span>
+        <span class="c1"># 多头注意力分数</span>
+        <span class="n">relevance</span> <span class="o">=</span> <span class="n">dot_product</span><span class="p">(</span><span class="n">query</span><span class="o">.</span><span class="n">embedding</span><span class="p">,</span> <span class="n">message</span><span class="o">.</span><span class="n">embedding</span><span class="p">)</span>
+        <span class="n">recency</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">DECAY_RATE</span> <span class="o">*</span> <span class="n">message</span><span class="o">.</span><span class="n">age</span><span class="p">)</span>
+        <span class="n">importance</span> <span class="o">=</span> <span class="n">message</span><span class="o">.</span><span class="n">importance_score</span>
+
+        <span class="c1"># 组合权重</span>
+        <span class="n">weight</span> <span class="o">=</span> <span class="p">(</span><span class="n">ALPHA</span> <span class="o">*</span> <span class="n">relevance</span> <span class="o">+</span> 
+                 <span class="n">BETA</span> <span class="o">*</span> <span class="n">recency</span> <span class="o">+</span> 
+                 <span class="n">GAMMA</span> <span class="o">*</span> <span class="n">importance</span><span class="p">)</span>
+
+        <span class="n">weights</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">weight</span><span class="p">)</span>
+
+    <span class="c1"># Softmax归一化</span>
+    <span class="n">weights</span> <span class="o">=</span> <span class="n">softmax</span><span class="p">(</span><span class="n">weights</span> <span class="o">/</span> <span class="n">TEMPERATURE</span><span class="p">)</span>
+
+    <span class="n">RETURN</span> <span class="n">weights</span>
+</code></pre></div>
+
+<h3 id="852">8.5.2 选择性记忆网络架构</h3>
+<p><strong>层次化记忆网络设计</strong></p>
+<div class="codehilite"><pre><span></span><code>┌─────────────────────────────────────────┐
+│           工作记忆 (Working Memory)       │
+│         当前焦点，完整保留 (2-3轮)          │
+└────────────────┬───────────────────────┘
+                 │
+┌────────────────▼───────────────────────┐
+│          短期记忆 (Short-term Memory)     │
+│      选择性保留，部分压缩 (10-20轮)         │
+└────────────────┬───────────────────────┘
+                 │
+┌────────────────▼───────────────────────┐
+│          长期记忆 (Long-term Memory)      │
+│       高度压缩，索引化存储 (无限制)           │
+└─────────────────────────────────────────┘
+</code></pre></div>
+
+<p><strong>记忆巩固算法</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">CLASS</span> <span class="n">SelectiveMemoryNetwork</span><span class="p">:</span>
+    <span class="n">METHOD</span> <span class="n">consolidate_memory</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        模拟人类记忆的巩固过程</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># 1. 识别重要模式</span>
+        <span class="n">patterns</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">extract_patterns</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">working_memory</span><span class="p">)</span>
+
+        <span class="c1"># 2. 强化重要记忆</span>
+        <span class="n">FOR</span> <span class="n">memory</span> <span class="n">IN</span> <span class="bp">self</span><span class="o">.</span><span class="n">short_term_memory</span><span class="p">:</span>
+            <span class="n">IF</span> <span class="n">memory</span><span class="o">.</span><span class="n">access_count</span> <span class="o">&gt;</span> <span class="n">IMPORTANCE_THRESHOLD</span><span class="p">:</span>
+                <span class="n">memory</span><span class="o">.</span><span class="n">strength</span> <span class="o">*=</span> <span class="n">REINFORCEMENT_FACTOR</span>
+            <span class="n">ELSE</span><span class="p">:</span>
+                <span class="n">memory</span><span class="o">.</span><span class="n">strength</span> <span class="o">*=</span> <span class="n">DECAY_FACTOR</span>
+
+        <span class="c1"># 3. 转移到长期记忆</span>
+        <span class="n">FOR</span> <span class="n">memory</span> <span class="n">IN</span> <span class="bp">self</span><span class="o">.</span><span class="n">short_term_memory</span><span class="p">:</span>
+            <span class="n">IF</span> <span class="n">memory</span><span class="o">.</span><span class="n">strength</span> <span class="o">&lt;</span> <span class="n">FORGET_THRESHOLD</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">forget</span><span class="p">(</span><span class="n">memory</span><span class="p">)</span>
+            <span class="n">ELIF</span> <span class="n">memory</span><span class="o">.</span><span class="n">age</span> <span class="o">&gt;</span> <span class="n">CONSOLIDATION_AGE</span><span class="p">:</span>
+                <span class="n">compressed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compress_memory</span><span class="p">(</span><span class="n">memory</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">long_term_memory</span><span class="o">.</span><span class="n">store</span><span class="p">(</span><span class="n">compressed</span><span class="p">)</span>
+
+        <span class="c1"># 4. 建立关联</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">build_associations</span><span class="p">(</span><span class="n">patterns</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="853">8.5.3 注意力掩码的动态生成</h3>
+<p><strong>上下文相关的掩码策略</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">FUNCTION</span> <span class="n">generate_attention_mask</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">history</span><span class="p">,</span> <span class="n">mask_type</span><span class="o">=</span><span class="s2">&quot;adaptive&quot;</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    根据查询类型动态生成注意力掩码</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">)</span>
+    <span class="n">mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+
+    <span class="n">IF</span> <span class="n">mask_type</span> <span class="o">==</span> <span class="s2">&quot;causal&quot;</span><span class="p">:</span>
+        <span class="c1"># 因果掩码：只能看到之前的信息</span>
+        <span class="n">mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tril</span><span class="p">(</span><span class="n">mask</span><span class="p">)</span>
+
+    <span class="n">ELIF</span> <span class="n">mask_type</span> <span class="o">==</span> <span class="s2">&quot;sparse&quot;</span><span class="p">:</span>
+        <span class="c1"># 稀疏掩码：只关注关键节点</span>
+        <span class="n">key_indices</span> <span class="o">=</span> <span class="n">identify_key_messages</span><span class="p">(</span><span class="n">history</span><span class="p">)</span>
+        <span class="n">mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+        <span class="n">FOR</span> <span class="n">i</span> <span class="n">IN</span> <span class="n">key_indices</span><span class="p">:</span>
+            <span class="n">FOR</span> <span class="n">j</span> <span class="n">IN</span> <span class="n">key_indices</span><span class="p">:</span>
+                <span class="n">IF</span> <span class="n">j</span> <span class="o">&lt;=</span> <span class="n">i</span><span class="p">:</span>
+                    <span class="n">mask</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+
+    <span class="n">ELIF</span> <span class="n">mask_type</span> <span class="o">==</span> <span class="s2">&quot;adaptive&quot;</span><span class="p">:</span>
+        <span class="c1"># 自适应掩码：基于相关性</span>
+        <span class="n">FOR</span> <span class="n">i</span> <span class="n">IN</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+            <span class="n">FOR</span> <span class="n">j</span> <span class="n">IN</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+                <span class="n">IF</span> <span class="n">j</span> <span class="o">&lt;=</span> <span class="n">i</span><span class="p">:</span>
+                    <span class="n">relevance</span> <span class="o">=</span> <span class="n">compute_relevance</span><span class="p">(</span><span class="n">history</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">history</span><span class="p">[</span><span class="n">j</span><span class="p">])</span>
+                    <span class="n">mask</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">sigmoid</span><span class="p">(</span><span class="n">relevance</span> <span class="o">-</span> <span class="n">RELEVANCE_THRESHOLD</span><span class="p">)</span>
+
+    <span class="n">RETURN</span> <span class="n">mask</span>
+</code></pre></div>
+
+<h3 id="854">8.5.4 记忆检索优化</h3>
+<p><strong>向量化检索与重排序</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">CLASS</span> <span class="n">MemoryRetriever</span><span class="p">:</span>
+    <span class="n">METHOD</span> <span class="n">retrieve_relevant_memories</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">query</span><span class="p">,</span> <span class="n">top_k</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        两阶段检索：召回 + 重排序</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># 第一阶段：向量召回</span>
+        <span class="n">query_embedding</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">encoder</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">query</span><span class="p">)</span>
+        <span class="n">candidates</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">vector_index</span><span class="o">.</span><span class="n">search</span><span class="p">(</span>
+            <span class="n">query_embedding</span><span class="p">,</span> 
+            <span class="n">k</span><span class="o">=</span><span class="n">top_k</span> <span class="o">*</span> <span class="mi">3</span>  <span class="c1"># 过召回</span>
+        <span class="p">)</span>
+
+        <span class="c1"># 第二阶段：精细重排序</span>
+        <span class="n">reranked</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">FOR</span> <span class="n">candidate</span> <span class="n">IN</span> <span class="n">candidates</span><span class="p">:</span>
+            <span class="n">score</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compute_detailed_score</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">candidate</span><span class="p">,</span> <span class="p">{</span>
+                <span class="s1">&#39;semantic_similarity&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">semantic_score</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">candidate</span><span class="p">),</span>
+                <span class="s1">&#39;temporal_relevance&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">temporal_score</span><span class="p">(</span><span class="n">candidate</span><span class="p">),</span>
+                <span class="s1">&#39;contextual_coherence&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">context_score</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">candidate</span><span class="p">),</span>
+                <span class="s1">&#39;information_value&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">information_score</span><span class="p">(</span><span class="n">candidate</span><span class="p">)</span>
+            <span class="p">})</span>
+            <span class="n">reranked</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">candidate</span><span class="p">,</span> <span class="n">score</span><span class="p">))</span>
+
+        <span class="c1"># 多样性优化</span>
+        <span class="n">diverse_results</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">maximize_diversity</span><span class="p">(</span>
+            <span class="nb">sorted</span><span class="p">(</span><span class="n">reranked</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)[:</span><span class="n">top_k</span> <span class="o">*</span> <span class="mi">2</span><span class="p">],</span>
+            <span class="n">top_k</span>
+        <span class="p">)</span>
+
+        <span class="n">RETURN</span> <span class="n">diverse_results</span>
+</code></pre></div>
+
+<h2 id="_3">本章小结</h2>
+<p>本章系统地探讨了多轮对话与上下文管理的核心技术：</p>
+<p><strong>关键概念回顾：</strong></p>
+<ol>
+<li><strong>状态管理模型</strong>：$S_{t+1} = f(S_t, U_t, R_t)$ 描述了对话状态的演化</li>
+<li><strong>上下文窗口优化</strong>：通过预算分配和缓存机制最大化利用有限的token空间</li>
+<li><strong>信息压缩技术</strong>：混合使用抽取式和生成式方法实现高质量压缩</li>
+<li><strong>连贯性维护</strong>：通过话题追踪、实体管理和对话行为识别保持长对话的逻辑性</li>
+<li><strong>选择性记忆</strong>：借鉴人类记忆机制，实现智能的信息保留与遗忘</li>
+</ol>
+<p><strong>核心公式：</strong></p>
+<ul>
+<li>重要性评分：$Score(m_i) = \alpha \cdot Recency(i) + \beta \cdot Relevance(m_i) + \gamma \cdot Informativeness(m_i)$</li>
+<li>压缩质量度量：$Quality = \frac{1}{n}\sum_{i=1}^{n} (Fidelity_i + Coherence_i + Coverage_i)$</li>
+<li>连贯性评估：$Coherence = \prod_{i=1}^{4} Score_i^{w_i}$</li>
+</ul>
+<p><strong>实践要点：</strong></p>
+<ul>
+<li>根据应用场景选择合适的状态管理策略</li>
+<li>平衡信息完整性与效率的trade-off</li>
+<li>建立多级缓存体系应对不同时间尺度的记忆需求</li>
+<li>使用注意力机制实现动态的、上下文相关的记忆管理</li>
+</ul>
+<h2 id="_4">练习题</h2>
+<h3 id="_5">基础题</h3>
+<p><strong>练习8.1：上下文窗口计算</strong>
+给定一个8K token的上下文窗口，系统prompt占用1.2K，预期响应需要1K空间。如果平均每轮对话（用户输入+AI响应）占用500 tokens，在不使用压缩的情况下，最多可以保留多少轮完整的历史对话？</p>
+<p>💡 提示：先计算可用于历史对话的token预算</p>
+<details>
+<summary>📝 参考答案</summary>
+<p>可用token = 8192 - 1200 - 1024 = 5968 tokens
+每轮对话占用 = 500 tokens
+最大轮数 = 5968 / 500 ≈ 11轮</p>
+<p>考虑到需要预留一些安全边界，实际可保留10-11轮完整历史。</p>
+</details>
+<p><strong>练习8.2：压缩率计算</strong>
+一段包含2000 tokens的对话历史，经过抽取式摘要后保留了600 tokens，又经过生成式摘要压缩到了200 tokens。计算：(a) 每个阶段的压缩率 (b) 总体压缩率 (c) 如果要求最终保留原始信息的85%以上，这个压缩方案是否合理？</p>
+<p>💡 提示：压缩率 = 压缩后长度 / 原始长度</p>
+<details>
+<summary>📝 参考答案</summary>
+<p>(a) 阶段压缩率：</p>
+<ul>
+<li>抽取式：600/2000 = 30%</li>
+<li>生成式：200/600 = 33.3%</li>
+</ul>
+<p>(b) 总体压缩率：200/2000 = 10%</p>
+<p>(c) 10%的压缩率意味着90%的信息被压缩或丢失，很难保证85%的信息保留率。建议调整为400-500 tokens的目标长度（20-25%压缩率）。</p>
+</details>
+<p><strong>练习8.3：实体追踪实现</strong>
+设计一个简单的实体追踪系统，处理以下对话片段：
+"用户：我想买一台笔记本电脑。
+AI：您的预算是多少？
+用户：大概一万左右。
+AI：您主要用它做什么？
+用户：主要是编程，偶尔玩游戏。"</p>
+<p>请识别并追踪对话中的所有实体及其属性。</p>
+<p>💡 提示：注意隐含的实体属性和指代关系</p>
+<details>
+<summary>📝 参考答案</summary>
+<p>实体追踪结果：</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;entities&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;laptop&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;product&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;mentions&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;笔记本电脑&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;它&quot;</span><span class="p">],</span>
+<span class="w">      </span><span class="nt">&quot;properties&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;budget&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;~10000&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;use_case&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;编程&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;游戏&quot;</span><span class="p">],</span>
+<span class="w">        </span><span class="nt">&quot;priority&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;编程为主&quot;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">&quot;user&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;person&quot;</span><span class="p">,</span><span class="w"> </span>
+<span class="w">      </span><span class="nt">&quot;mentions&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;我&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;您&quot;</span><span class="p">],</span>
+<span class="w">      </span><span class="nt">&quot;properties&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;intent&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;购买&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;budget_range&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;10000元左右&quot;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;coreference_chains&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">[</span><span class="s2">&quot;笔记本电脑&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;它&quot;</span><span class="p">],</span>
+<span class="w">    </span><span class="p">[</span><span class="s2">&quot;我&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;您&quot;</span><span class="p">]</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+</details>
+<p><strong>练习8.4：话题转换检测</strong>
+判断以下对话中的话题转换类型（继续/渐变/显式转换/隐式转换）：</p>
+<p>对话A："刚才我们讨论的算法复杂度是O(n²)。" → "这个复杂度在大数据场景下会有问题。"
+对话B："Python的装饰器真的很有用。" → "对了，你周末有空吗？"
+对话C："这个bug我修复了。" → "顺便说一下，我也更新了文档。" → "文档里还加了使用示例。"</p>
+<p>💡 提示：考虑语义距离和转换标记</p>
+<details>
+<summary>📝 参考答案</summary>
+<ul>
+<li>对话A：继续（CONTINUATION） - 围绕算法复杂度的深入讨论</li>
+<li>对话B：显式转换（EXPLICIT_SHIFT） - 有明确的转换标记"对了"</li>
+<li>对话C：渐变（GRADUAL_DRIFT） - 从bug修复逐渐转向文档更新</li>
+</ul>
+</details>
+<h3 id="_6">挑战题</h3>
+<p><strong>练习8.5：设计压缩算法</strong>
+设计一个自适应压缩算法，满足以下要求：</p>
+<ol>
+<li>对话历史 &lt; 1K tokens时，不压缩</li>
+<li>1K-5K tokens时，压缩到50%</li>
+<li>
+<blockquote>
+<p>5K tokens时，压缩到20%</p>
+</blockquote>
+</li>
+<li>关键信息（包含数字、决策、错误）的压缩率不超过80%</li>
+</ol>
+<p>请用伪代码实现这个算法。</p>
+<p>💡 提示：需要先识别关键信息，然后分层压缩</p>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="n">FUNCTION</span> <span class="n">adaptive_compress</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">current_tokens</span><span class="p">):</span>
+    <span class="n">IF</span> <span class="n">current_tokens</span> <span class="o">&lt;</span> <span class="mi">1000</span><span class="p">:</span>
+        <span class="n">RETURN</span> <span class="n">history</span>  <span class="c1"># 不压缩</span>
+
+    <span class="c1"># 识别关键信息</span>
+    <span class="n">critical_msgs</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">normal_msgs</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="n">FOR</span> <span class="n">msg</span> <span class="n">IN</span> <span class="n">history</span><span class="p">:</span>
+        <span class="n">IF</span> <span class="n">contains_numbers</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span> <span class="n">OR</span> <span class="n">contains_decision</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span> <span class="n">OR</span> <span class="n">contains_error</span><span class="p">(</span><span class="n">msg</span><span class="p">):</span>
+            <span class="n">critical_msgs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="n">ELSE</span><span class="p">:</span>
+            <span class="n">normal_msgs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+    <span class="c1"># 根据token数决定压缩策略</span>
+    <span class="n">IF</span> <span class="n">current_tokens</span> <span class="o">&lt;=</span> <span class="mi">5000</span><span class="p">:</span>
+        <span class="n">target_ratio</span> <span class="o">=</span> <span class="mf">0.5</span>
+        <span class="n">critical_ratio</span> <span class="o">=</span> <span class="mf">0.8</span>  <span class="c1"># 关键信息轻度压缩</span>
+        <span class="n">normal_ratio</span> <span class="o">=</span> <span class="mf">0.3</span>    <span class="c1"># 普通信息重度压缩</span>
+    <span class="n">ELSE</span><span class="p">:</span>
+        <span class="n">target_ratio</span> <span class="o">=</span> <span class="mf">0.2</span>
+        <span class="n">critical_ratio</span> <span class="o">=</span> <span class="mf">0.5</span>  <span class="c1"># 关键信息中度压缩</span>
+        <span class="n">normal_ratio</span> <span class="o">=</span> <span class="mf">0.1</span>    <span class="c1"># 普通信息极度压缩</span>
+
+    <span class="c1"># 分别压缩</span>
+    <span class="n">compressed_critical</span> <span class="o">=</span> <span class="n">compress</span><span class="p">(</span><span class="n">critical_msgs</span><span class="p">,</span> <span class="n">critical_ratio</span><span class="p">)</span>
+    <span class="n">compressed_normal</span> <span class="o">=</span> <span class="n">compress</span><span class="p">(</span><span class="n">normal_msgs</span><span class="p">,</span> <span class="n">normal_ratio</span><span class="p">)</span>
+
+    <span class="c1"># 合并并按时间排序</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">merge_chronologically</span><span class="p">(</span><span class="n">compressed_critical</span><span class="p">,</span> <span class="n">compressed_normal</span><span class="p">)</span>
+
+    <span class="c1"># 验证压缩率</span>
+    <span class="n">IF</span> <span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">current_tokens</span> <span class="o">*</span> <span class="n">target_ratio</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">further_compress</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">target_ratio</span><span class="p">)</span>
+
+    <span class="n">RETURN</span> <span class="n">result</span>
+</code></pre></div>
+
+</details>
+<p><strong>练习8.6：注意力掩码优化</strong>
+给定一个100轮的对话历史，设计一个注意力掩码策略，使得：</p>
+<ol>
+<li>最近10轮获得100%注意力</li>
+<li>10-30轮根据相关性获得20-80%注意力</li>
+<li>30轮以前只有包含关键实体的消息获得注意力</li>
+<li>计算和内存复杂度不超过O(n log n)</li>
+</ol>
+<p>💡 提示：使用稀疏矩阵和索引结构</p>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="n">FUNCTION</span> <span class="n">create_optimized_attention_mask</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">query</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">100</span><span class="p">):</span>
+    <span class="c1"># 使用稀疏矩阵减少内存</span>
+    <span class="n">mask</span> <span class="o">=</span> <span class="n">sparse</span><span class="o">.</span><span class="n">lil_matrix</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+
+    <span class="c1"># 构建实体索引 O(n)</span>
+    <span class="n">entity_index</span> <span class="o">=</span> <span class="n">build_entity_index</span><span class="p">(</span><span class="n">history</span><span class="p">)</span>
+    <span class="n">query_entities</span> <span class="o">=</span> <span class="n">extract_entities</span><span class="p">(</span><span class="n">query</span><span class="p">)</span>
+
+    <span class="c1"># 分层处理</span>
+    <span class="n">FOR</span> <span class="n">i</span> <span class="n">IN</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="c1"># 最近10轮：完全注意力</span>
+        <span class="n">IF</span> <span class="n">i</span> <span class="o">&gt;=</span> <span class="n">n</span> <span class="o">-</span> <span class="mi">10</span><span class="p">:</span>
+            <span class="n">FOR</span> <span class="n">j</span> <span class="n">IN</span> <span class="nb">range</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">i</span><span class="o">-</span><span class="mi">10</span><span class="p">),</span> <span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">):</span>
+                <span class="n">mask</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+
+        <span class="c1"># 10-30轮：基于相关性</span>
+        <span class="n">ELIF</span> <span class="n">i</span> <span class="o">&gt;=</span> <span class="n">n</span> <span class="o">-</span> <span class="mi">30</span><span class="p">:</span>
+            <span class="c1"># 使用LSH快速计算相似度 O(log n)</span>
+            <span class="n">similar_indices</span> <span class="o">=</span> <span class="n">lsh_search</span><span class="p">(</span><span class="n">history</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">history</span><span class="p">[</span><span class="n">n</span><span class="o">-</span><span class="mi">30</span><span class="p">:</span><span class="n">n</span><span class="o">-</span><span class="mi">10</span><span class="p">],</span> <span class="n">k</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+            <span class="n">FOR</span> <span class="n">j</span> <span class="n">IN</span> <span class="n">similar_indices</span><span class="p">:</span>
+                <span class="n">relevance</span> <span class="o">=</span> <span class="n">compute_relevance_fast</span><span class="p">(</span><span class="n">history</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">history</span><span class="p">[</span><span class="n">j</span><span class="p">])</span>
+                <span class="n">mask</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.2</span> <span class="o">+</span> <span class="mf">0.6</span> <span class="o">*</span> <span class="n">relevance</span>  <span class="c1"># 20%-80%</span>
+
+        <span class="c1"># 30轮以前：只关注关键实体</span>
+        <span class="n">ELSE</span><span class="p">:</span>
+            <span class="n">IF</span> <span class="n">has_key_entity</span><span class="p">(</span><span class="n">history</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">query_entities</span><span class="p">):</span>
+                <span class="c1"># 二分查找相关消息 O(log n)</span>
+                <span class="n">related</span> <span class="o">=</span> <span class="n">binary_search_entities</span><span class="p">(</span><span class="n">entity_index</span><span class="p">,</span> <span class="n">history</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">entities</span><span class="p">)</span>
+                <span class="n">FOR</span> <span class="n">j</span> <span class="n">IN</span> <span class="n">related</span><span class="p">:</span>
+                    <span class="n">IF</span> <span class="n">j</span> <span class="o">&lt;=</span> <span class="n">i</span><span class="p">:</span>
+                        <span class="n">mask</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span>
+
+    <span class="c1"># 转换为CSR格式提高计算效率</span>
+    <span class="n">RETURN</span> <span class="n">mask</span><span class="o">.</span><span class="n">tocsr</span><span class="p">()</span>
+
+<span class="c1"># 复杂度分析：</span>
+<span class="c1"># - 实体索引构建：O(n)</span>
+<span class="c1"># - LSH搜索：O(n log n)</span>
+<span class="c1"># - 稀疏矩阵操作：O(k*n) where k &lt;&lt; n</span>
+<span class="c1"># 总体：O(n log n)</span>
+</code></pre></div>
+
+</details>
+<p><strong>练习8.7：长对话系统设计</strong>
+设计一个能够处理10000轮对话的系统架构，要求：</p>
+<ol>
+<li>响应延迟 &lt; 100ms</li>
+<li>内存占用 &lt; 1GB</li>
+<li>能够准确回答关于任意历史时刻的问题</li>
+<li>支持话题跳转和回溯</li>
+</ol>
+<p>请描述系统架构、数据结构和关键算法。</p>
+<p>💡 提示：需要结合多种技术：分层存储、索引、压缩、缓存</p>
+<details>
+<summary>📝 参考答案</summary>
+<p>系统架构设计：</p>
+<div class="codehilite"><pre><span></span><code><span class="mf">1.</span><span class="w"> </span><span class="n">分层存储架构</span>
+<span class="err">├──</span><span class="w"> </span><span class="nl">L0</span><span class="p">:</span><span class="w"> </span><span class="n">热缓存</span><span class="w"> </span><span class="p">(</span><span class="n">最近20轮</span><span class="err">，</span><span class="n">完整内容</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">10</span><span class="n">MB</span>
+<span class="err">├──</span><span class="w"> </span><span class="nl">L1</span><span class="p">:</span><span class="w"> </span><span class="n">温缓存</span><span class="w"> </span><span class="p">(</span><span class="n">最近200轮</span><span class="err">，</span><span class="n">轻度压缩</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">50</span><span class="n">MB</span><span class="w">  </span>
+<span class="err">├──</span><span class="w"> </span><span class="nl">L2</span><span class="p">:</span><span class="w"> </span><span class="n">冷存储</span><span class="w"> </span><span class="p">(</span><span class="mi">200</span><span class="o">-</span><span class="mi">2000</span><span class="n">轮</span><span class="err">，</span><span class="n">中度压缩</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">200</span><span class="n">MB</span>
+<span class="err">└──</span><span class="w"> </span><span class="nl">L3</span><span class="p">:</span><span class="w"> </span><span class="n">归档</span><span class="w"> </span><span class="p">(</span><span class="o">&gt;</span><span class="mi">2000</span><span class="n">轮</span><span class="err">，</span><span class="n">重度压缩</span><span class="o">+</span><span class="n">索引</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">740</span><span class="n">MB</span>
+
+<span class="mf">2.</span><span class="w"> </span><span class="n">索引结构</span>
+<span class="o">-</span><span class="w"> </span><span class="n">时间索引</span><span class="err">：</span><span class="n">B</span><span class="o">+</span><span class="n">树</span><span class="err">，</span><span class="n">支持快速时间范围查询</span>
+<span class="o">-</span><span class="w"> </span><span class="n">实体索引</span><span class="err">：</span><span class="n">倒排索引</span><span class="err">，</span><span class="n">支持实体检索</span>
+<span class="o">-</span><span class="w"> </span><span class="n">话题索引</span><span class="err">：</span><span class="n">LSH索引</span><span class="err">，</span><span class="n">支持相似话题查找</span>
+<span class="o">-</span><span class="w"> </span><span class="n">检查点</span><span class="err">：</span><span class="n">每100轮创建完整快照</span>
+
+<span class="mf">3.</span><span class="w"> </span><span class="n">关键算法</span>
+<span class="o">-</span><span class="w"> </span><span class="n">增量压缩</span><span class="err">：</span><span class="n">新消息进入时异步压缩老消息</span>
+<span class="o">-</span><span class="w"> </span><span class="n">预测预取</span><span class="err">：</span><span class="n">基于话题预测预加载相关历史</span>
+<span class="o">-</span><span class="w"> </span><span class="n">并行检索</span><span class="err">：</span><span class="n">多线程并行搜索不同层级</span>
+
+<span class="mf">4.</span><span class="w"> </span><span class="n">数据结构</span>
+<span class="k">CLASS</span><span class="w"> </span><span class="nl">ConversationManager</span><span class="p">:</span>
+<span class="w">    </span><span class="nl">hot_cache</span><span class="p">:</span><span class="w"> </span><span class="n">CircularBuffer</span><span class="o">[</span><span class="n">Message</span><span class="o">]</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="n">O</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="n">访问</span>
+<span class="w">    </span><span class="nl">warm_cache</span><span class="p">:</span><span class="w"> </span><span class="n">SkipList</span><span class="o">[</span><span class="n">CompressedMessage</span><span class="o">]</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="n">O</span><span class="p">(</span><span class="nf">log</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="n">访问</span>
+<span class="w">    </span><span class="nl">cold_storage</span><span class="p">:</span><span class="w"> </span><span class="n">BTree</span><span class="o">[</span><span class="n">CompressedBlock</span><span class="o">]</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="n">O</span><span class="p">(</span><span class="nf">log</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="n">访问</span>
+<span class="w">    </span><span class="nl">archive</span><span class="p">:</span><span class="w"> </span><span class="n">VectorDB</span><span class="o">[</span><span class="n">Summary</span><span class="o">]</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="n">O</span><span class="p">(</span><span class="nf">log</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="n">相似度搜索</span>
+
+<span class="w">    </span><span class="nl">checkpoints</span><span class="p">:</span><span class="w"> </span><span class="n">Dict</span><span class="o">[</span><span class="n">int, Snapshot</span><span class="o">]</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="n">快照字典</span>
+<span class="w">    </span><span class="nl">indices</span><span class="p">:</span><span class="w"> </span><span class="err">{</span>
+<span class="w">        </span><span class="s1">&#39;temporal&#39;</span><span class="err">:</span><span class="w"> </span><span class="n">BPlusTree</span><span class="p">,</span>
+<span class="w">        </span><span class="s1">&#39;entity&#39;</span><span class="err">:</span><span class="w"> </span><span class="n">InvertedIndex</span><span class="p">,</span>
+<span class="w">        </span><span class="s1">&#39;topic&#39;</span><span class="err">:</span><span class="w"> </span><span class="n">LSHIndex</span>
+<span class="w">    </span><span class="err">}</span>
+
+<span class="mf">5.</span><span class="w"> </span><span class="n">查询处理流程</span>
+<span class="o">-</span><span class="w"> </span><span class="n">解析查询</span><span class="err">，</span><span class="n">识别时间范围和实体</span>
+<span class="o">-</span><span class="w"> </span><span class="n">并行查询相关索引</span><span class="err">（</span><span class="mi">10</span><span class="n">ms</span><span class="err">）</span>
+<span class="o">-</span><span class="w"> </span><span class="n">从合适层级加载数据</span><span class="err">（</span><span class="mi">20</span><span class="n">ms</span><span class="err">）</span>
+<span class="o">-</span><span class="w"> </span><span class="n">必要时解压缩</span><span class="err">（</span><span class="mi">30</span><span class="n">ms</span><span class="err">）</span>
+<span class="o">-</span><span class="w"> </span><span class="n">组装上下文</span><span class="err">（</span><span class="mi">20</span><span class="n">ms</span><span class="err">）</span>
+<span class="o">-</span><span class="w"> </span><span class="n">生成响应</span><span class="err">（</span><span class="mi">20</span><span class="n">ms</span><span class="err">）</span>
+<span class="n">总计</span><span class="err">：</span><span class="o">&lt;</span><span class="mi">100</span><span class="n">ms</span>
+</code></pre></div>
+
+</details>
+<p><strong>练习8.8：记忆网络实现</strong>
+实现一个选择性记忆网络，模拟人类的"遗忘曲线"。要求：</p>
+<ol>
+<li>重要信息重复出现会强化记忆</li>
+<li>长时间未访问的信息逐渐遗忘</li>
+<li>相关信息的激活会连带激活关联记忆</li>
+<li>支持"顿悟"时刻——突然想起遗忘的相关信息</li>
+</ol>
+<p>💡 提示：参考艾宾浩斯遗忘曲线和扩散激活理论</p>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="n">CLASS</span> <span class="n">SelectiveMemoryNetwork</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">memories</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># id -&gt; Memory</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">associations</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">set</span><span class="p">)</span>  <span class="c1"># 关联图</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">activation_levels</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># 激活水平</span>
+
+    <span class="n">CLASS</span> <span class="n">Memory</span><span class="p">:</span>
+        <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">content</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">content</span> <span class="o">=</span> <span class="n">content</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">strength</span> <span class="o">=</span> <span class="mf">1.0</span>  <span class="c1"># 初始强度</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">last_access</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">access_count</span> <span class="o">=</span> <span class="mi">1</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">associations</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+
+        <span class="k">def</span> <span class="nf">get_retention</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">current_time</span><span class="p">):</span>
+            <span class="c1"># 艾宾浩斯遗忘曲线</span>
+            <span class="n">time_elapsed</span> <span class="o">=</span> <span class="n">current_time</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">last_access</span>
+            <span class="n">base_retention</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">time_elapsed</span> <span class="o">/</span> <span class="n">DECAY_CONSTANT</span><span class="p">)</span>
+
+            <span class="c1"># 强化因子（重复强化）</span>
+            <span class="n">reinforcement</span> <span class="o">=</span> <span class="n">log</span><span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">access_count</span><span class="p">)</span> <span class="o">/</span> <span class="n">log</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+
+            <span class="k">return</span> <span class="nb">min</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">base_retention</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">strength</span> <span class="o">*</span> <span class="n">reinforcement</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">access_memory</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">memory_id</span><span class="p">):</span>
+        <span class="n">memory</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">memories</span><span class="p">[</span><span class="n">memory_id</span><span class="p">]</span>
+        <span class="n">current_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+
+        <span class="c1"># 更新访问记录</span>
+        <span class="n">memory</span><span class="o">.</span><span class="n">last_access</span> <span class="o">=</span> <span class="n">current_time</span>
+        <span class="n">memory</span><span class="o">.</span><span class="n">access_count</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">memory</span><span class="o">.</span><span class="n">strength</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">memory</span><span class="o">.</span><span class="n">strength</span> <span class="o">*</span> <span class="mf">1.1</span><span class="p">)</span>  <span class="c1"># 强化</span>
+
+        <span class="c1"># 扩散激活</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">spreading_activation</span><span class="p">(</span><span class="n">memory_id</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">memory</span><span class="o">.</span><span class="n">content</span>
+
+    <span class="k">def</span> <span class="nf">spreading_activation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source_id</span><span class="p">,</span> <span class="n">activation</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;扩散激活：激活相关记忆&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">depth</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">activation</span> <span class="o">&lt;</span> <span class="mf">0.1</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="k">for</span> <span class="n">associated_id</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">associations</span><span class="p">[</span><span class="n">source_id</span><span class="p">]:</span>
+            <span class="k">if</span> <span class="n">associated_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">activation_levels</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">activation_levels</span><span class="p">[</span><span class="n">associated_id</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+
+            <span class="c1"># 激活衰减</span>
+            <span class="n">propagated_activation</span> <span class="o">=</span> <span class="n">activation</span> <span class="o">*</span> <span class="mf">0.5</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">activation_levels</span><span class="p">[</span><span class="n">associated_id</span><span class="p">]</span> <span class="o">+=</span> <span class="n">propagated_activation</span>
+
+            <span class="c1"># 递归激活</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">spreading_activation</span><span class="p">(</span>
+                <span class="n">associated_id</span><span class="p">,</span> 
+                <span class="n">propagated_activation</span><span class="p">,</span> 
+                <span class="n">depth</span> <span class="o">-</span> <span class="mi">1</span>
+            <span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">search_memory</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">query</span><span class="p">,</span> <span class="n">include_forgotten</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+        <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">current_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+
+        <span class="k">for</span> <span class="n">memory_id</span><span class="p">,</span> <span class="n">memory</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">memories</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">retention</span> <span class="o">=</span> <span class="n">memory</span><span class="o">.</span><span class="n">get_retention</span><span class="p">(</span><span class="n">current_time</span><span class="p">)</span>
+
+            <span class="c1"># 遗忘阈值</span>
+            <span class="k">if</span> <span class="n">retention</span> <span class="o">&lt;</span> <span class="n">FORGET_THRESHOLD</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">include_forgotten</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+            <span class="n">relevance</span> <span class="o">=</span> <span class="n">compute_relevance</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">memory</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
+            <span class="n">activation</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">activation_levels</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">memory_id</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+
+            <span class="c1"># 综合评分</span>
+            <span class="n">score</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.4</span> <span class="o">*</span> <span class="n">relevance</span> <span class="o">+</span> 
+                    <span class="mf">0.3</span> <span class="o">*</span> <span class="n">retention</span> <span class="o">+</span> 
+                    <span class="mf">0.3</span> <span class="o">*</span> <span class="n">activation</span><span class="p">)</span>
+
+            <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">memory_id</span><span class="p">,</span> <span class="n">score</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">trigger_insight</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;顿悟时刻：突然想起遗忘的相关信息&quot;&quot;&quot;</span>
+        <span class="c1"># 临时降低遗忘阈值</span>
+        <span class="n">forgotten_memories</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">search_memory</span><span class="p">(</span>
+            <span class="n">context</span><span class="p">,</span> 
+            <span class="n">include_forgotten</span><span class="o">=</span><span class="kc">True</span>
+        <span class="p">)</span>
+
+        <span class="n">insights</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">memory_id</span><span class="p">,</span> <span class="n">score</span> <span class="ow">in</span> <span class="n">forgotten_memories</span><span class="p">[:</span><span class="mi">10</span><span class="p">]:</span>
+            <span class="n">memory</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">memories</span><span class="p">[</span><span class="n">memory_id</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">memory</span><span class="o">.</span><span class="n">get_retention</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">now</span><span class="p">())</span> <span class="o">&lt;</span> <span class="mf">0.3</span><span class="p">:</span>  <span class="c1"># 确实遗忘的</span>
+                <span class="c1"># 检查是否有强关联</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_strong_association</span><span class="p">(</span><span class="n">memory_id</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+                    <span class="n">insights</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">memory</span><span class="p">)</span>
+                    <span class="c1"># 重新激活</span>
+                    <span class="n">memory</span><span class="o">.</span><span class="n">strength</span> <span class="o">=</span> <span class="mf">0.8</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">spreading_activation</span><span class="p">(</span><span class="n">memory_id</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">insights</span>
+</code></pre></div>
+
+</details>
+<h2 id="gotchas">常见陷阱与错误 (Gotchas)</h2>
+<h3 id="1">1. 上下文窗口管理陷阱</h3>
+<p><strong>陷阱：贪婪保留所有历史</strong></p>
+<div class="codehilite"><pre><span></span><code>错误做法：
+messages = []
+FOR each_turn:
+    messages.append(user_input)
+    messages.append(ai_response)
+    # 最终超出token限制导致截断或报错
+</code></pre></div>
+
+<p><strong>正确做法：</strong>
+实施动态窗口管理，在接近限制前主动压缩或丢弃低价值信息。</p>
+<p><strong>陷阱：硬截断破坏语义完整性</strong></p>
+<div class="codehilite"><pre><span></span><code>错误：history[:MAX_TOKENS]  # 可能在句子中间截断
+正确：truncate_at_sentence_boundary(history, MAX_TOKENS)
+</code></pre></div>
+
+<h3 id="2">2. 信息压缩陷阱</h3>
+<p><strong>陷阱：过度压缩丢失关键信息</strong></p>
+<ul>
+<li>症状：模型忘记用户明确提到的重要细节</li>
+<li>原因：压缩算法未识别关键信息</li>
+<li>解决：实施分级压缩，关键信息保持高保真度</li>
+</ul>
+<p><strong>陷阱：压缩引入误导信息</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 危险的摘要prompt</span>
+<span class="s2">&quot;将对话总结为一句话&quot;</span>  <span class="c1"># 可能过度简化或歪曲原意</span>
+
+<span class="c1"># 更好的方式</span>
+<span class="s2">&quot;保留以下关键要素进行摘要：</span>
+
+<span class="mf">1.</span> <span class="n">用户的明确要求</span>
+<span class="mf">2.</span> <span class="n">已达成的决定</span>
+<span class="mf">3.</span> <span class="n">待解决的问题</span><span class="s2">&quot;</span>
+</code></pre></div>
+
+<h3 id="3">3. 实体追踪陷阱</h3>
+<p><strong>陷阱：指代消解错误</strong></p>
+<div class="codehilite"><pre><span></span><code>用户：&quot;帮我分析这个算法&quot;
+AI：&quot;好的，我来分析&quot;
+用户：&quot;它的复杂度是多少？&quot;  # &quot;它&quot;指代不明
+</code></pre></div>
+
+<p><strong>解决方案：</strong></p>
+<ul>
+<li>维护显式的实体栈</li>
+<li>在不确定时主动澄清</li>
+<li>使用recency和salience综合判断</li>
+</ul>
+<p><strong>陷阱：实体属性覆盖</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 错误：直接覆盖</span>
+<span class="n">entity</span><span class="o">.</span><span class="n">properties</span> <span class="o">=</span> <span class="n">new_properties</span>
+
+<span class="c1"># 正确：增量更新</span>
+<span class="n">entity</span><span class="o">.</span><span class="n">properties</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">new_properties</span><span class="p">)</span>
+<span class="n">entity</span><span class="o">.</span><span class="n">property_history</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">timestamp</span><span class="p">,</span> <span class="n">new_properties</span><span class="p">))</span>
+</code></pre></div>
+
+<h3 id="4">4. 长对话连贯性陷阱</h3>
+<p><strong>陷阱：话题漂移未察觉</strong></p>
+<ul>
+<li>症状：对话逐渐偏离原始目标</li>
+<li>检测：定期计算与初始目标的语义距离</li>
+<li>纠正：设置锚点，定期回顾核心目标</li>
+</ul>
+<p><strong>陷阱：上下文污染</strong></p>
+<div class="codehilite"><pre><span></span><code>早期错误信息 → 压缩保留 → 持续影响后续对话
+</code></pre></div>
+
+<p><strong>解决：</strong></p>
+<ul>
+<li>实施错误标记机制</li>
+<li>在压缩时降低错误信息权重</li>
+<li>支持选择性遗忘</li>
+</ul>
+<h3 id="5">5. 性能陷阱</h3>
+<p><strong>陷阱：同步压缩阻塞响应</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 错误：同步压缩</span>
+<span class="k">def</span> <span class="nf">process_message</span><span class="p">(</span><span class="n">msg</span><span class="p">):</span>
+    <span class="n">compressed</span> <span class="o">=</span> <span class="n">expensive_compression</span><span class="p">(</span><span class="n">history</span><span class="p">)</span>  <span class="c1"># 阻塞</span>
+    <span class="k">return</span> <span class="n">generate_response</span><span class="p">(</span><span class="n">compressed</span> <span class="o">+</span> <span class="n">msg</span><span class="p">)</span>
+
+<span class="c1"># 正确：异步压缩</span>
+<span class="k">async</span> <span class="k">def</span> <span class="nf">process_message</span><span class="p">(</span><span class="n">msg</span><span class="p">):</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">generate_response</span><span class="p">(</span><span class="n">cached_context</span> <span class="o">+</span> <span class="n">msg</span><span class="p">)</span>
+    <span class="n">asyncio</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="n">update_compressed_cache</span><span class="p">(</span><span class="n">history</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">response</span>
+</code></pre></div>
+
+<p><strong>陷阱：重复计算embedding</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 使用缓存避免重复计算</span>
+<span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">get_embedding</span><span class="p">(</span><span class="n">text_hash</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">compute_embedding</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="6">6. 记忆管理陷阱</h3>
+<p><strong>陷阱：记忆泄漏</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 错误：无限增长</span>
+<span class="n">memories</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">new_memory</span><span class="p">)</span>  <span class="c1"># 永不清理</span>
+
+<span class="c1"># 正确：实施垃圾回收</span>
+<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">memories</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">MAX_MEMORIES</span><span class="p">:</span>
+    <span class="n">remove_least_important</span><span class="p">(</span><span class="n">memories</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>陷阱：虚假记忆</strong></p>
+<ul>
+<li>压缩或生成摘要时引入的不准确信息</li>
+<li>解决：保留原始信息的哈希用于验证</li>
+</ul>
+<h2 id="_7">最佳实践检查清单</h2>
+<h3 id="_8">设计阶段</h3>
+<ul>
+<li>[ ] <strong>需求分析</strong></li>
+<li>明确对话长度预期（短/中/长）</li>
+<li>确定关键信息类型</li>
+<li>
+<p>评估实时性要求</p>
+</li>
+<li>
+<p>[ ] <strong>架构选择</strong></p>
+</li>
+<li>选择合适的状态管理策略</li>
+<li>设计分层存储结构</li>
+<li>规划压缩策略</li>
+</ul>
+<h3 id="_9">实现阶段</h3>
+<ul>
+<li>[ ] <strong>上下文管理</strong></li>
+<li>实施token预算分配</li>
+<li>设置安全边界（预留10-15%）</li>
+<li>
+<p>实现优雅降级机制</p>
+</li>
+<li>
+<p>[ ] <strong>压缩优化</strong></p>
+</li>
+<li>识别并保护关键信息</li>
+<li>实施多级压缩策略</li>
+<li>
+<p>保留信息验证机制</p>
+</li>
+<li>
+<p>[ ] <strong>实体管理</strong></p>
+</li>
+<li>建立实体追踪系统</li>
+<li>实现指代消解</li>
+<li>维护实体状态历史</li>
+</ul>
+<h3 id="_10">测试阶段</h3>
+<ul>
+<li>[ ] <strong>功能测试</strong></li>
+<li>测试极长对话（&gt;1000轮）</li>
+<li>测试话题频繁切换</li>
+<li>
+<p>测试实体指代链</p>
+</li>
+<li>
+<p>[ ] <strong>性能测试</strong></p>
+</li>
+<li>响应延迟 &lt; 目标值</li>
+<li>内存占用可控</li>
+<li>
+<p>压缩质量达标</p>
+</li>
+<li>
+<p>[ ] <strong>鲁棒性测试</strong></p>
+</li>
+<li>优雅处理token超限</li>
+<li>正确处理压缩失败</li>
+<li>避免信息丢失</li>
+</ul>
+<h3 id="_11">优化阶段</h3>
+<ul>
+<li>[ ] <strong>监控指标</strong></li>
+<li>压缩率与信息保留率</li>
+<li>响应时间分布</li>
+<li>
+<p>内存使用趋势</p>
+</li>
+<li>
+<p>[ ] <strong>持续改进</strong></p>
+</li>
+<li>收集失败案例</li>
+<li>优化压缩算法</li>
+<li>调整缓存策略</li>
+</ul>
+<h3 id="_12">部署阶段</h3>
+<ul>
+<li>[ ] <strong>生产就绪</strong></li>
+<li>实施监控告警</li>
+<li>准备降级方案</li>
+<li>
+<p>编写运维文档</p>
+</li>
+<li>
+<p>[ ] <strong>用户体验</strong></p>
+</li>
+<li>对话连贯性评分 &gt; 90%</li>
+<li>关键信息零丢失</li>
+<li>响应延迟符合SLA</li>
+</ul>
+<hr />
+<p>通过本章的学习，您已经掌握了构建高效、可靠的多轮对话系统的核心技术。记住，优秀的上下文管理不仅是技术挑战，更是用户体验的关键。在实践中，要根据具体应用场景灵活运用这些技术，在效率与效果之间找到最佳平衡点。</p>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter7.html" class="nav-link prev">← 第7章 - 结构化输出与格式控制</a><a href="chapter9.html" class="nav-link next">第9章 - Prompt模板与复用架构 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>
