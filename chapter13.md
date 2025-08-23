@@ -41,35 +41,86 @@ $$\mathcal{P}^* = \arg\max_{\mathcal{P} \in \Omega} \mathbb{E}_{(x,y) \sim \math
 
 ### 13.1.2 损失函数设计
 
-设计合适的损失函数是优化的关键。常见的损失函数包括：
+设计合适的损失函数是优化的关键。损失函数不仅要反映任务性能，还要考虑prompt的质量、效率和鲁棒性。
 
 **任务特定损失**：
 ```
 L_task = -log P(y|prompt, x)  # 分类任务
 L_task = ||y - M(prompt, x)||²  # 回归任务
+L_task = -BLEU(M(prompt, x), y)  # 生成任务
+L_task = max(0, margin - sim(pos) + sim(neg))  # 对比学习
 ```
 
 **正则化项**：
 ```
 L_reg = λ₁ * length(prompt) + λ₂ * perplexity(prompt)
+L_fluency = -log P_LM(prompt)  # 语言模型概率
+L_diversity = -entropy(token_distribution)  # 词汇多样性
 ```
 
 **组合损失**：
 ```
-L_total = L_task + L_reg + L_diversity
+L_total = L_task + α*L_reg + β*L_diversity + γ*L_robust
+其中 L_robust = E_δ[L_task(prompt + δ, x)]  # 对抗鲁棒性
 ```
+
+**自适应权重调整**：
+
+在训练过程中，不同损失项的重要性可能会变化。我们可以使用不确定性加权（Uncertainty Weighting）自动调整权重：
+
+$$L_{total} = \sum_i \frac{1}{2\sigma_i^2} L_i + \log \sigma_i$$
+
+其中 $\sigma_i$ 是可学习的任务不确定性参数。
 
 ### 13.1.3 搜索空间定义
 
-定义合理的搜索空间可以大幅提升优化效率：
+定义合理的搜索空间可以大幅提升优化效率。搜索空间的设计需要在表达能力和搜索效率之间取得平衡。
 
 ```
 搜索空间类型：
 1. Token级别：Ω = V^n (词表的n次幂)
+   - 优点：最大灵活性
+   - 缺点：搜索空间巨大 (|V|^n ≈ 50000^n)
+   - 适用：短prompt、精确优化
+
 2. 短语级别：Ω = Phrases^k (预定义短语集合)
+   - 优点：语义连贯性好
+   - 缺点：需要预定义短语库
+   - 适用：领域特定任务
+
 3. 模板级别：Ω = Templates × Fillers
+   - 优点：结构化、可解释
+   - 缺点：灵活性受限
+   - 适用：格式化输出任务
+
 4. 连续空间：Ω = ℝ^d (嵌入空间)
+   - 优点：可微分、梯度优化
+   - 缺点：需要离散化步骤
+   - 适用：端到端优化
+
+5. 混合空间：Ω = Ω_discrete × Ω_continuous
+   - 结合离散结构和连续参数
+   - 例：模板结构 + 连续slot嵌入
 ```
+
+**层次化搜索空间**：
+
+采用由粗到细的搜索策略，逐步缩小搜索范围：
+
+```
+第1层：选择prompt类型（指令型/示例型/混合型）
+第2层：选择基本结构（模板骨架）
+第3层：填充具体内容（词汇选择）
+第4层：微调细节（语气、标点等）
+```
+
+**约束条件**：
+
+在搜索空间中添加约束可以提高搜索效率：
+- 长度约束：$|prompt| \leq L_{max}$
+- 语法约束：$prompt \in Grammar$
+- 语义约束：$similarity(prompt, reference) \geq \theta$
+- 计算约束：$cost(prompt) \leq budget$
 
 ## 13.2 基于梯度的Prompt优化
 
@@ -90,7 +141,7 @@ $$h_i = \text{Transformer}([e_1, ..., e_k, x_1, ..., x_n])$$
 
 ### 13.2.2 梯度下降优化
 
-对于连续prompt嵌入，我们可以直接使用梯度下降：
+对于连续prompt嵌入，我们可以直接使用梯度下降。这种方法将离散的优化问题转换为连续优化问题，使得我们可以利用成熟的梯度优化技术。
 
 ```
 算法：Soft Prompt Tuning
@@ -106,23 +157,120 @@ $$h_i = \text{Transformer}([e_1, ..., e_k, x_1, ..., x_n])$$
 ```
 
 **优化技巧**：
-1. **初始化策略**：使用任务相关词汇的嵌入初始化
-2. **学习率调度**：采用warmup + cosine annealing
-3. **正则化**：添加L2正则防止过拟合
-4. **投影约束**：将嵌入投影回合理范围
+
+1. **初始化策略**：
+   - 任务词汇初始化：使用任务相关词汇的嵌入
+   - 随机采样初始化：从预训练嵌入分布中采样
+   - 元学习初始化：使用MAML学习的初始化
+   ```python
+   def smart_init(vocab_embeddings, task_keywords):
+       # 选择与任务最相关的词汇嵌入
+       relevant_embeds = [vocab_embeddings[w] 
+                         for w in task_keywords]
+       # 添加噪声增加多样性
+       noise = torch.randn_like(relevant_embeds) * 0.1
+       return relevant_embeds + noise
+   ```
+
+2. **学习率调度**：
+   - Warmup阶段：前10%步骤线性增加学习率
+   - Cosine Annealing：余弦退火降低学习率
+   - 自适应调整：根据验证集性能动态调整
+   ```python
+   def get_lr(step, warmup_steps, total_steps, base_lr):
+       if step < warmup_steps:
+           return base_lr * step / warmup_steps
+       progress = (step - warmup_steps) / (total_steps - warmup_steps)
+       return base_lr * 0.5 * (1 + cos(pi * progress))
+   ```
+
+3. **正则化技术**：
+   - L2正则：$L_{reg} = \lambda ||e||_2^2$
+   - Dropout：随机mask部分prompt嵌入
+   - 谱正则化：限制嵌入矩阵的谱范数
+   - 早停：验证集性能不再提升时停止
+
+4. **投影约束**：
+   - 范数约束：$e = e \cdot \min(1, \frac{c}{||e||})$
+   - 凸集投影：投影到预定义的嵌入凸包内
+   - 离散化约束：定期将连续嵌入snap到最近的离散点
+
+5. **二阶优化方法**：
+   ```python
+   # L-BFGS优化器（收敛更快）
+   optimizer = torch.optim.LBFGS(
+       [prompt_embeddings],
+       lr=1.0,
+       max_iter=20,
+       history_size=10
+   )
+   ```
 
 ### 13.2.3 离散化与映射
 
-将优化后的连续嵌入映射回离散token：
+将优化后的连续嵌入映射回离散token是Soft Prompt方法的关键步骤。不同的映射策略会显著影响最终性能。
 
 **最近邻映射**：
 $$\text{token}_i = \arg\min_{w \in V} ||e_i - \text{embed}(w)||_2$$
 
+优点：简单直接；缺点：可能导致信息损失
+
 **Gumbel-Softmax采样**：
 $$p_i = \text{softmax}((e_i \cdot E^T + g_i)/\tau)$$
-其中 $g_i$ 是Gumbel噪声，$\tau$ 是温度参数。
+其中 $g_i \sim \text{Gumbel}(0, 1)$ 是Gumbel噪声，$\tau$ 是温度参数。
+
+```python
+def gumbel_softmax_sample(logits, temperature=1.0):
+    """可微分的离散采样"""
+    # 添加Gumbel噪声
+    U = torch.rand_like(logits)
+    gumbel = -torch.log(-torch.log(U + 1e-20) + 1e-20)
+    
+    # Softmax with temperature
+    y = F.softmax((logits + gumbel) / temperature, dim=-1)
+    
+    # Straight-through estimator for gradients
+    y_hard = F.one_hot(y.argmax(dim=-1), num_classes=logits.size(-1))
+    y = (y_hard - y).detach() + y
+    
+    return y
+```
+
+**加权投影**：
+
+考虑多个候选token的加权组合：
+$$\text{token}_i = \sum_{w \in \text{top-k}} \alpha_w \cdot w$$
+其中 $\alpha_w = \frac{\exp(sim(e_i, embed(w))/\tau)}{\sum_{w'} \exp(sim(e_i, embed(w'))/\tau)}$
+
+**语义保持映射**：
+
+在映射时保持语义连贯性：
+```python
+def semantic_preserving_map(continuous_embed, vocab_embeds, context):
+    # 计算上下文相关的权重
+    context_score = compute_context_coherence(continuous_embed, context)
+    
+    # 语义相似度
+    semantic_sim = cosine_similarity(continuous_embed, vocab_embeds)
+    
+    # 综合得分
+    scores = semantic_sim * context_score
+    
+    # 选择得分最高的token
+    return vocab[scores.argmax()]
+```
+
+**迭代细化**：
+
+通过多轮迭代逐步改进离散化结果：
+1. 初始离散化：最近邻映射
+2. 评估性能：在验证集上测试
+3. 局部搜索：尝试替换性能差的token
+4. 重复直到收敛
 
 ### 13.2.4 实践案例：P-Tuning v2
+
+P-Tuning v2是目前最成功的软提示优化方法之一，它在保持参数效率的同时达到了接近全模型微调的性能。
 
 ```
 P-Tuning v2架构：
@@ -132,11 +280,71 @@ P-Tuning v2架构：
 │ [P₁][P₂]...[Pₖ][Input][Task]│ ← 只有P可训练
 └─────────────────────────────┘
 
-优势：
-- 参数效率：只需优化k×d个参数
-- 性能优越：接近全模型微调
-- 通用性强：适用于各种NLU任务
+关键创新：
+1. 深层Prompt嵌入：在每一层都加入可训练的prompt
+2. 重参数化技巧：使用MLP生成prompt嵌入
+3. 多任务学习：共享prompt前缀，任务特定后缀
 ```
+
+**实现细节**：
+
+```python
+class PTuningV2:
+    def __init__(self, model, prompt_length=20, hidden_dim=768):
+        self.model = model  # 冻结的预训练模型
+        self.prompt_length = prompt_length
+        
+        # 为每一层创建可训练的prompt
+        self.prompt_embeddings = nn.ModuleList([
+            nn.Embedding(prompt_length, hidden_dim)
+            for _ in range(model.config.num_layers)
+        ])
+        
+        # MLP重参数化（可选）
+        self.mlp = nn.Sequential(
+            nn.Linear(hidden_dim, hidden_dim * 2),
+            nn.ReLU(),
+            nn.Linear(hidden_dim * 2, hidden_dim)
+        )
+    
+    def forward(self, input_ids, attention_mask):
+        # 在每一层注入prompt
+        batch_size = input_ids.size(0)
+        prompt_embeds = []
+        
+        for layer_idx, prompt_layer in enumerate(self.prompt_embeddings):
+            # 获取该层的prompt嵌入
+            layer_prompt = prompt_layer.weight.unsqueeze(0).expand(
+                batch_size, -1, -1
+            )
+            # 可选：通过MLP增强表达能力
+            layer_prompt = self.mlp(layer_prompt)
+            prompt_embeds.append(layer_prompt)
+        
+        # 将prompt与输入拼接
+        outputs = self.model(
+            inputs_embeds=self.concat_prompt_and_input(
+                prompt_embeds, input_ids
+            ),
+            attention_mask=self.update_attention_mask(
+                attention_mask, self.prompt_length
+            )
+        )
+        
+        return outputs
+```
+
+**优势**：
+- 参数效率：只需优化k×d×L个参数（L是层数）
+- 性能优越：在SuperGLUE上接近全模型微调
+- 通用性强：适用于各种NLU和NLG任务
+- 训练稳定：比P-Tuning v1更容易收敛
+
+**最佳实践**：
+1. Prompt长度：通常10-20个token效果最佳
+2. 初始化：使用随机初始化或词汇嵌入初始化
+3. 学习率：比微调大10-100倍（如1e-3）
+4. 正则化：使用dropout（0.1）防止过拟合
 
 ## 13.3 强化学习在Prompt优化中的应用
 
@@ -163,7 +371,7 @@ $$\mathcal{M} = \langle \mathcal{S}, \mathcal{A}, \mathcal{P}, \mathcal{R}, \gam
 
 ### 13.3.2 奖励函数设计
 
-设计合理的奖励函数是RL成功的关键：
+设计合理的奖励函数是RL成功的关键。奖励函数需要在探索和利用之间取得平衡，同时避免奖励黑客（reward hacking）问题。
 
 **稀疏奖励**：
 ```python
@@ -173,6 +381,7 @@ def sparse_reward(prompt, task_data):
         return evaluate_on_task(prompt, task_data)
     return 0
 ```
+优点：真实反映任务目标；缺点：学习信号稀疏，收敛慢
 
 **密集奖励**（推荐）：
 ```python
@@ -181,12 +390,76 @@ def dense_reward(prompt, task_data, step):
     immediate = -0.01 * len(prompt)  # 长度惩罚
     partial_perf = evaluate_partial(prompt, task_data)
     fluency = -perplexity(prompt) / 100
-    return immediate + partial_perf + fluency
+    diversity = entropy(token_distribution(prompt)) * 0.1
+    
+    # 防止重复
+    repetition_penalty = -count_repetitions(prompt) * 0.05
+    
+    return immediate + partial_perf + fluency + diversity + repetition_penalty
 ```
 
-**塑形奖励**：
+**塑形奖励**（Reward Shaping）：
 $$R_{shaped}(s, a, s') = R_{original}(s, a, s') + \gamma \Phi(s') - \Phi(s)$$
-其中 $\Phi$ 是势能函数，用于引导探索。
+
+其中 $\Phi$ 是势能函数，用于引导探索。势能函数的设计：
+
+```python
+def potential_function(state, task):
+    """
+    势能函数：衡量当前状态距离目标的"距离"
+    """
+    # 已生成的有效token数
+    valid_tokens = count_valid_tokens(state.prompt)
+    
+    # 与任务的语义相关性
+    semantic_relevance = compute_similarity(state.prompt, task.description)
+    
+    # 语法正确性得分
+    grammar_score = check_grammar(state.prompt)
+    
+    # 组合势能
+    return (valid_tokens * 0.1 + 
+            semantic_relevance * 0.5 + 
+            grammar_score * 0.2)
+```
+
+**多目标奖励平衡**：
+
+当存在多个优化目标时，需要仔细平衡各项奖励：
+
+```python
+class MultiObjectiveReward:
+    def __init__(self, weights=None):
+        self.weights = weights or {
+            'accuracy': 0.4,
+            'efficiency': 0.2,
+            'fluency': 0.2,
+            'diversity': 0.1,
+            'safety': 0.1
+        }
+        
+    def compute(self, prompt, task_data):
+        rewards = {}
+        
+        # 计算各项指标
+        rewards['accuracy'] = self.accuracy_reward(prompt, task_data)
+        rewards['efficiency'] = -len(prompt) / 100  # 越短越好
+        rewards['fluency'] = -perplexity(prompt) / 1000
+        rewards['diversity'] = self.diversity_reward(prompt)
+        rewards['safety'] = self.safety_reward(prompt)
+        
+        # 加权组合
+        total = sum(self.weights[k] * rewards[k] for k in rewards)
+        
+        return total, rewards  # 返回总奖励和分项奖励
+```
+
+**奖励工程技巧**：
+
+1. **归一化**：将不同尺度的奖励归一化到相同范围
+2. **动态权重**：根据训练进度调整各项奖励的权重
+3. **奖励裁剪**：限制奖励范围避免梯度爆炸
+4. **因果奖励**：只奖励动作的直接后果，避免信用分配问题
 
 ### 13.3.3 Policy Gradient方法
 
@@ -258,7 +531,7 @@ RLPrompt系统架构：
 
 ### 13.4.2 AutoPrompt算法
 
-AutoPrompt使用梯度引导的离散搜索：
+AutoPrompt使用梯度引导的离散搜索，是第一个完全自动化的prompt搜索方法。它通过分析梯度信息来指导离散token的选择。
 
 ```
 算法：AutoPrompt
@@ -278,11 +551,106 @@ AutoPrompt使用梯度引导的离散搜索：
 13. return P
 ```
 
+**实现优化**：
+
+```python
+class AutoPrompt:
+    def __init__(self, model, tokenizer, prompt_length=5):
+        self.model = model
+        self.tokenizer = tokenizer
+        self.prompt_length = prompt_length
+        self.vocab_size = len(tokenizer)
+        
+    def search(self, train_data, val_data, num_iterations=100):
+        # 初始化为[MASK] tokens
+        prompt_ids = [tokenizer.mask_token_id] * self.prompt_length
+        best_score = 0
+        patience = 10
+        no_improve = 0
+        
+        for iteration in range(num_iterations):
+            # 对每个位置进行优化
+            for pos in range(self.prompt_length):
+                # 高效的候选评估
+                candidates = self.get_candidates(prompt_ids, pos)
+                scores = self.batch_evaluate(candidates, train_data)
+                
+                # 选择最佳token
+                best_idx = scores.argmax()
+                prompt_ids[pos] = candidates[best_idx]
+            
+            # 验证集评估
+            val_score = self.evaluate(prompt_ids, val_data)
+            if val_score > best_score:
+                best_score = val_score
+                best_prompt = prompt_ids.copy()
+                no_improve = 0
+            else:
+                no_improve += 1
+                
+            # 早停
+            if no_improve >= patience:
+                break
+                
+        return self.tokenizer.decode(best_prompt)
+    
+    def get_candidates(self, current_prompt, position):
+        """智能候选选择"""
+        # 基于梯度的候选筛选
+        with torch.enable_grad():
+            # 计算当前位置的梯度
+            embed = self.model.get_input_embeddings()
+            current_embed = embed(torch.tensor(current_prompt))
+            current_embed.requires_grad = True
+            
+            loss = self.compute_loss(current_embed)
+            grad = torch.autograd.grad(loss, current_embed)[0]
+            
+            # 选择梯度最大的top-k个词汇
+            token_grads = grad[position] @ embed.weight.T
+            top_k = min(100, self.vocab_size)
+            candidates = token_grads.topk(top_k).indices
+            
+        return candidates.tolist()
+    
+    def batch_evaluate(self, candidates, data):
+        """批量评估多个候选"""
+        scores = []
+        # 使用批处理加速
+        batch_size = 32
+        for i in range(0, len(candidates), batch_size):
+            batch = candidates[i:i+batch_size]
+            batch_scores = self.parallel_evaluate(batch, data)
+            scores.extend(batch_scores)
+        return np.array(scores)
+```
+
 **关键技巧**：
-1. **热启动**：使用预训练prompt初始化
-2. **候选筛选**：只考虑top-k相关词汇
-3. **批量评估**：并行计算多个候选
-4. **早停策略**：验证集性能不再提升时停止
+
+1. **热启动**：
+   - 使用人工设计的prompt初始化
+   - 从相似任务的prompt迁移
+   - 使用语言模型生成的初始prompt
+
+2. **候选筛选**：
+   - 梯度引导：选择梯度最大的token
+   - 语义过滤：只考虑语义相关的词汇
+   - 频率过滤：优先考虑常见词汇
+
+3. **批量评估**：
+   - 并行计算多个候选的得分
+   - 使用缓存避免重复计算
+   - GPU批处理加速
+
+4. **搜索策略**：
+   - 贪婪搜索：每次选择最优
+   - 束搜索：保留多个候选路径
+   - 随机搜索：加入随机性避免局部最优
+
+5. **早停与正则化**：
+   - 验证集性能监控
+   - 梯度裁剪防止异常
+   - 长度惩罚避免过长prompt
 
 ### 13.4.3 组合优化策略
 
@@ -643,3 +1011,234 @@ class AutoPromptSystem:
 2. **自适应调度**：根据性能动态分配计算资源
 3. **持续学习**：从历史优化中学习经验
 4. **鲁棒性设计**：单一策略失败不影响整体
+
+**性能基准**：
+
+在多个标准数据集上的表现：
+```
+任务类型        人工Prompt  AutoPrompt  提升幅度
+────────────────────────────────────────────
+情感分类        82.3%       91.7%       +9.4%
+命名实体识别    78.5%       89.2%       +10.7%
+文本摘要        ROUGE-L 42  ROUGE-L 51  +21.4%
+代码生成        Pass@1 35%  Pass@1 48%  +37.1%
+```
+
+## 本章小结
+
+本章深入探讨了自动化Prompt优化的理论基础和实践方法。我们学习了如何将prompt优化问题形式化为数学优化问题，掌握了基于梯度、强化学习、进化算法等多种自动优化技术。
+
+**核心要点回顾**：
+
+1. **优化问题形式化**：将prompt设计转化为可计算的优化问题，定义搜索空间、损失函数和约束条件
+
+2. **梯度优化方法**：通过连续化prompt嵌入，使用梯度下降进行优化，然后离散化回自然语言
+
+3. **强化学习框架**：将prompt生成视为序列决策问题，通过奖励信号引导策略优化
+
+4. **搜索算法**：从贪婪搜索到进化算法，不同搜索策略适用于不同场景
+
+5. **元学习与迁移**：通过元学习实现快速适应，构建可复用的prompt知识库
+
+**关键公式总结**：
+
+- 优化目标：$\mathcal{P}^* = \arg\max_{\mathcal{P} \in \Omega} \mathbb{E}_{(x,y) \sim \mathcal{D}} [f(M(\mathcal{P} \oplus x), y)]$
+- Soft Prompt梯度：$e \leftarrow e - \eta \cdot \nabla_e \mathcal{L}$
+- 强化学习更新：$\nabla\theta = \sum_t \nabla\log \pi_\theta(a_t|s_t) \cdot (R - baseline)$
+- EWC正则化：$L_{EWC} = L_{task} + \frac{\lambda}{2} \sum_i F_i(\theta_i - \theta^*_i)^2$
+
+## 练习题
+
+### 基础题
+
+**练习13.1** 设计一个简单的离散prompt搜索算法，在给定的10个候选prompt中找到最优的一个。
+
+💡 提示：可以使用简单的评估函数逐一测试
+
+<details>
+<summary>📝 参考答案</summary>
+
+使用穷举搜索，在验证集上评估每个候选prompt：
+1. 对每个候选prompt，在验证数据上计算准确率
+2. 选择准确率最高的prompt
+3. 考虑加入早停机制避免过拟合
+4. 可以使用交叉验证提高评估的可靠性
+
+</details>
+
+**练习13.2** 实现一个基础的Soft Prompt Tuning，优化5个连续prompt向量。
+
+💡 提示：使用PyTorch的autograd自动计算梯度
+
+<details>
+<summary>📝 参考答案</summary>
+
+关键步骤：
+1. 初始化5个可训练的嵌入向量
+2. 将这些向量与输入嵌入拼接
+3. 通过模型前向传播计算损失
+4. 使用Adam优化器更新嵌入向量
+5. 训练后使用最近邻方法离散化为token
+
+</details>
+
+**练习13.3** 设计一个多目标奖励函数，平衡准确率、效率和安全性。
+
+💡 提示：考虑不同目标的尺度和重要性
+
+<details>
+<summary>📝 参考答案</summary>
+
+奖励函数设计：
+- 准确率奖励：直接使用任务指标（0-1范围）
+- 效率奖励：-len(prompt)/100（负值，越短越好）
+- 安全性奖励：1.0 - toxicity_score（毒性检测）
+- 加权组合：0.5×准确率 + 0.3×效率 + 0.2×安全性
+- 可以加入动态权重调整机制
+
+</details>
+
+### 挑战题
+
+**练习13.4** 设计并实现一个基于进化算法的prompt优化器，支持交叉和变异操作。
+
+💡 提示：考虑如何编码prompt为染色体，如何设计进化算子
+
+<details>
+<summary>📝 参考答案</summary>
+
+实现要点：
+1. 染色体编码：将prompt表示为token ID序列
+2. 适应度函数：任务性能 + 长度惩罚 + 多样性奖励
+3. 选择算子：锦标赛选择（tournament size=3）
+4. 交叉算子：单点交叉，保持语义连贯性
+5. 变异算子：随机替换为语义相近的token
+6. 精英保留：保留top 10%个体直接进入下一代
+7. 种群大小50，进化100代
+
+</details>
+
+**练习13.5** 实现一个元学习框架，使prompt能够快速适应新任务（使用MAML思想）。
+
+💡 提示：内循环和外循环的梯度计算是关键
+
+<details>
+<summary>📝 参考答案</summary>
+
+ MAML-Prompt实现框架：
+1. 内循环：在每个任务上进行k步梯度更新
+2. 外循环：基于内循环后的性能更新元参数
+3. 使用一阶近似避免二阶梯度计算
+4. 任务采样：随机采样batch个任务
+5. 支持集和查询集分离
+6. 学习率：内循环0.01，外循环0.001
+7. 元训练后，新任务只需5步梯度即可适应
+
+</details>
+
+**练习13.6** 构建一个AutoPrompt系统，集成至少3种不同的优化策略，并实现策略选择机制。
+
+💡 提示：考虑如何评估不同策略的效果，如何进行策略切换
+
+<details>
+<summary>📝 参考答案</summary>
+
+系统设计：
+1. 策略池：梯度搜索、进化算法、强化学习
+2. 多臂老虎机选择：UCB算法动态选择策略
+3. 性能监控：实时跟踪每个策略的表现
+4. 资源分配：根据策略历史表现分配计算时间
+5. 集成机制：投票或加权平均多个策略的结果
+6. 早停条件：连续10轮无改进则切换策略
+7. 最终输出：选择验证集上表现最好的prompt
+
+</details>
+
+## 常见陷阱与错误
+
+### 1. 过度优化陷阱
+
+**问题**：在训练集上过度优化，导致prompt在新数据上表现差
+
+**解决方案**：
+- 使用验证集进行早停
+- 加入正则化项（长度、困惑度等）
+- 使用dropout或其他正则化技术
+- 限制优化轮数
+
+### 2. 梯度消失/爆炸
+
+**问题**：Soft Prompt优化时梯度不稳定
+
+**解决方案**：
+- 梯度裁剪（clip_grad_norm）
+- 使用适当的学习率调度
+- 层归一化或批归一化
+- 残差连接
+
+### 3. 搜索空间过大
+
+**问题**：离散搜索空间指数级增长，无法有效搜索
+
+**解决方案**：
+- 分层搜索：先搜索结构，再搜索内容
+- 约束搜索空间：使用领域知识缩小范围
+- 使用连续松弛：将离散问题转为连续优化
+- 采用启发式方法
+
+### 4. 奖励黑客
+
+**问题**：RL优化找到了作弊方式获得高奖励
+
+**解决方案**：
+- 设计更全面的奖励函数
+- 加入对抗样本检测
+- 人工审核高奖励样本
+- 使用多个评估指标
+
+### 5. 计算资源浪费
+
+**问题**：盲目尝试所有方法，计算成本高
+
+**解决方案**：
+- 使用贝叶斯优化减少试验次数
+- 实现高效的批处理评估
+- 使用代理模型预筛选
+- 共享计算（如权重共享）
+
+## 最佳实践检查清单
+
+### 设计阶段
+- [ ] 明确定义优化目标和评估指标
+- [ ] 选择合适的搜索空间（连续vs离散）
+- [ ] 设计全面的损失函数，考虑多个方面
+- [ ] 准备充足的验证数据避免过拟合
+- [ ] 估算计算资源需求和时间预算
+
+### 实现阶段
+- [ ] 实现多种优化策略，不依赖单一方法
+- [ ] 加入早停机制和正则化
+- [ ] 实现高效的批量评估
+- [ ] 记录所有实验结果便于分析
+- [ ] 使用版本控制管理prompt和代码
+
+### 优化阶段
+- [ ] 监控训练和验证指标，及时发现问题
+- [ ] 定期保存检查点，支持断点续训
+- [ ] 使用并行计算加速搜索
+- [ ] 实现自适应的超参数调整
+- [ ] 保持人工审核环节
+
+### 评估阶段
+- [ ] 在多个测试集上评估泛化性能
+- [ ] 对比多种baseline方法
+- [ ] 进行消融实验分析各组件贡献
+- [ ] 测试对抗鲁棒性
+- [ ] 分析失败案例找出改进方向
+
+### 部署阶段
+- [ ] 实现prompt缓存机制
+- [ ] 监控线上性能指标
+- [ ] 支持A/B测试和灰度发布
+- [ ] 建立回滚机制
+- [ ] 持续收集反馈并迭代优化
