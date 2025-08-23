@@ -361,14 +361,351 @@ def executive_control_prompt(task):
 ```
 
 ## 5.5 框架效应与问题表述
-- 正负框架的影响
-- 锚定效应在prompt中的应用
-- 语言框架与决策偏差
 
-### 5.6 启发式与偏差
-- 可得性启发式
-- 代表性启发式
-- 确认偏差与对抗策略
+框架效应(Framing Effect)是认知偏差的一种，指相同信息的不同表述方式会导致不同的决策结果。Kahneman和Tversky的前景理论揭示了这一现象的普遍性。在prompt工程中，理解并运用框架效应能显著影响模型的输出质量和方向。
+
+### 5.5.1 正负框架的影响
+
+同一任务用收益框架或损失框架表述，会激活不同的认知模式。
+
+**数学表示（基于前景理论）：**
+$$V(x) = \begin{cases}
+x^{\alpha} & \text{if } x \geq 0 \\
+-\lambda(-x)^{\beta} & \text{if } x < 0
+\end{cases}$$
+
+其中$\lambda > 1$表示损失厌恶，$\alpha, \beta < 1$表示边际效用递减。
+
+**Prompt框架对比：**
+
+```
+# 损失框架（风险规避）
+"避免以下错误，否则会导致系统失败：
+- 不要遗漏边界条件检查
+- 不要忽视异常处理
+- 不要产生内存泄漏"
+
+# 收益框架（风险寻求）
+"确保以下优化以提升系统性能：
+✓ 实现完整的边界条件检查
+✓ 添加健壮的异常处理
+✓ 优化内存管理"
+```
+
+**框架选择策略：**
+
+```python
+def select_framing(task_type, desired_behavior):
+    if task_type == "debugging" or task_type == "security":
+        # 损失框架更有效于防御性任务
+        return loss_framing(
+            focus="prevent_errors",
+            tone="cautious"
+        )
+    elif task_type == "creative" or task_type == "innovation":
+        # 收益框架鼓励探索
+        return gain_framing(
+            focus="discover_opportunities",
+            tone="exploratory"
+        )
+```
+
+### 5.5.2 锚定效应在Prompt中的应用
+
+锚定效应指人们在做判断时过度依赖第一个接收到的信息（锚点）。
+
+**锚定偏差的数学模型：**
+$$E_{final} = w \cdot A + (1-w) \cdot E_{initial}$$
+
+其中$A$是锚点，$E_{initial}$是初始估计，$w$是锚定权重。
+
+**战略性锚定技术：**
+
+```
+# 高锚定示例
+"这个任务通常需要经验丰富的工程师花费40小时完成。
+请生成一个全面、详尽的解决方案..."
+
+# 低锚定示例  
+"这是一个5分钟的快速任务。
+给出简洁的要点即可..."
+
+# 范围锚定
+"输出长度应在200-500词之间（专业报告通常为300词）"
+```
+
+**动态锚定调整：**
+
+```python
+class AnchorAdjustment:
+    def set_quality_anchor(self, task_complexity):
+        anchors = {
+            'simple': "简单直接的解答",
+            'medium': "详细但聚焦的分析",
+            'complex': "深入全面的专业论述"
+        }
+        
+        # 设置期望锚点
+        anchor = anchors[task_complexity]
+        
+        # 添加参考范例强化锚定
+        reference = self.get_reference_example(task_complexity)
+        
+        return f"""
+        期望质量水平：{anchor}
+        参考示例质量：
+        {reference}
+        """
+```
+
+### 5.5.3 语言框架与决策偏差
+
+语言的微妙差异会触发不同的认知框架，影响推理路径。
+
+**语言框架的维度：**
+
+1. **时态框架**：过去vs现在vs未来
+2. **主体框架**：主动vs被动
+3. **确定性框架**：确定vs可能vs推测
+4. **范围框架**：局部vs全局
+
+**框架转换矩阵：**
+
+```
+原始表述 → 重构框架 → 认知影响
+────────────────────────────────
+"找出bug" → "优化代码质量" → 从纠错到改进
+"必须包含" → "建议考虑" → 从强制到灵活
+"分析问题" → "探索机会" → 从问题到方案
+"避免失败" → "确保成功" → 从防御到进取
+```
+
+**多框架并行技术：**
+
+```python
+def multi_frame_prompt(task):
+    frames = []
+    
+    # 技术框架
+    frames.append(f"从技术角度：{task}")
+    
+    # 用户框架
+    frames.append(f"从用户体验角度：{task}")
+    
+    # 商业框架
+    frames.append(f"从商业价值角度：{task}")
+    
+    return f"""
+    请从以下三个视角分析：
+    {chr(10).join(frames)}
+    
+    综合考虑后给出平衡的方案。
+    """
+```
+
+### 5.5.4 问题表述的认知负荷优化
+
+问题的表述方式直接影响认知处理的效率。
+
+**表述复杂度评分：**
+$$C_{statement} = \alpha \cdot L_{sentence} + \beta \cdot N_{negation} + \gamma \cdot D_{nested}$$
+
+其中：
+- $L_{sentence}$：平均句长
+- $N_{negation}$：否定词数量  
+- $D_{nested}$：嵌套深度
+
+**优化示例：**
+
+```
+# 高认知负荷表述
+"不要在没有检查用户输入不为空且不包含非法字符的情况下，
+不进行数据验证就执行操作"
+
+# 优化后的低认知负荷表述
+"执行操作前：
+1. 检查用户输入非空
+2. 验证无非法字符
+3. 完成数据验证"
+```
+
+## 5.6 启发式与偏差
+
+启发式(Heuristics)是人类在不确定情况下做出快速判断的心理捷径。虽然这些捷径通常有效，但也会导致系统性偏差。理解这些机制有助于设计更稳健的prompt。
+
+### 5.6.1 可得性启发式
+
+可得性启发式指人们倾向于根据信息的易获得性来判断其重要性或概率。
+
+**数学模型：**
+$$P_{perceived}(E) = f(R(E), V(E), F(E))$$
+
+其中：
+- $R(E)$：事件的易回忆程度(Recency)
+- $V(E)$：事件的生动程度(Vividness)  
+- $F(E)$：事件的频率(Frequency)
+
+**在Prompt中的表现与对策：**
+
+```python
+# 问题：模型倾向于使用最近或最常见的模式
+class AvailabilityBiasCorrection:
+    def __init__(self):
+        self.pattern_history = defaultdict(int)
+    
+    def balanced_prompt(self, task):
+        # 检测过度使用的模式
+        overused = self.detect_overused_patterns()
+        
+        return f"""
+        任务：{task}
+        
+        注意避免以下常见但可能不适用的模式：
+        {overused}
+        
+        请考虑以下较少使用但可能更合适的方法：
+        {self.suggest_alternatives()}
+        """
+    
+    def suggest_alternatives(self):
+        # 主动提供多样化选项
+        return """
+        - 边缘案例处理
+        - 非标准解决方案
+        - 领域特定方法
+        """
+```
+
+**平衡可得性偏差：**
+
+```
+# 错误：只依赖常见示例
+"像处理用户登录那样处理这个认证问题"
+
+# 正确：提供多样化参考
+"考虑多种认证方案：
+1. 基础方案：用户名密码（常见）
+2. 增强方案：双因素认证（安全性高）
+3. 创新方案：生物识别（用户友好）
+4. 特殊场景：零知识证明（隐私保护）
+选择最适合当前需求的方案。"
+```
+
+### 5.6.2 代表性启发式
+
+代表性启发式是根据相似性来判断概率，忽视基础概率和样本大小。
+
+**贝叶斯视角的纠正：**
+$$P(H|E) = \frac{P(E|H) \cdot P(H)}{P(E)}$$
+
+提醒模型考虑先验概率$P(H)$，而不仅是似然$P(E|H)$。
+
+**Prompt中的代表性偏差：**
+
+```python
+def counteract_representativeness(description, base_rates):
+    return f"""
+    给定描述：{description}
+    
+    重要：请同时考虑：
+    1. 描述的典型性（代表性）
+    2. 基础概率：
+       {format_base_rates(base_rates)}
+    3. 样本大小的影响
+    
+    基于贝叶斯推理给出判断，而非仅凭相似性。
+    """
+
+# 示例应用
+prompt = counteract_representativeness(
+    description="一个安静、有条理、注重细节的人",
+    base_rates={
+        "程序员": 0.02,
+        "图书管理员": 0.001,
+        "普通职员": 0.30
+    }
+)
+```
+
+### 5.6.3 锚定与调整启发式
+
+人们从初始值（锚）开始，然后进行不充分的调整。
+
+**调整不足模型：**
+$$E_{final} = A + \theta(E_{true} - A)$$
+
+其中$\theta < 1$表示调整不足系数。
+
+**打破锚定的策略：**
+
+```
+# 多锚点技术
+"估算项目完成时间。
+参考点1：类似简单项目用时2周
+参考点2：复杂项目可能需要3个月
+参考点3：平均项目时长为6周
+
+请独立分析本项目特点后估算。"
+```
+
+### 5.6.4 确认偏差与对抗策略
+
+确认偏差使人倾向于寻找支持既有观点的证据，忽视反面信息。
+
+**对抗框架：**
+
+```python
+class ConfirmationBiasDefense:
+    def generate_balanced_analysis(self, hypothesis):
+        return f"""
+        分析假设：{hypothesis}
+        
+        强制平衡要求：
+        1. 列出3个支持证据
+        2. 列出3个反对证据（必须同等重视）
+        3. 主动寻找可能推翻假设的关键测试
+        4. 考虑替代解释
+        
+        评分标准：
+        - 反对论证的强度（40%）
+        - 支持论证的强度（40%）
+        - 关键测试的设计（20%）
+        """
+    
+    def devil_advocate_prompt(self, proposal):
+        return f"""
+        扮演魔鬼代言人角色：
+        原提案：{proposal}
+        
+        你的任务是：
+        1. 找出提案的所有潜在缺陷
+        2. 提出最强有力的反对意见
+        3. 设计可能失败的场景
+        4. 只有在无法找到致命缺陷时才支持
+        """
+```
+
+### 5.6.5 过度自信偏差
+
+过度自信表现为对自己判断准确性的高估。
+
+**校准技术：**
+
+```
+# 强制不确定性量化
+"回答以下问题，并提供：
+1. 你的答案
+2. 置信度（0-100%）
+3. 可能错误的原因
+4. 需要什么额外信息才能更确定
+
+记住：专家在其领域的预测准确率通常只有60-70%"
+```
+
+**不确定性传播模型：**
+$$U_{total} = \sqrt{\sum_{i=1}^{n} (w_i \cdot U_i)^2}$$
+
+其中$U_i$是各组件的不确定性，$w_i$是权重。
 
 ### 5.7 高级话题：双系统理论的应用
 - System 1 vs System 2思维
