@@ -696,6 +696,614 @@ $$R = 1 - \frac{H(X)}{H_{max}(X)}$$</p>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;添加约束条件&quot;&quot;&quot;</span>
         <span class="k">return</span> <span class="n">prompt</span> <span class="o">+</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">注意：严格按照格式输出&quot;</span>
 </code></pre></div>
+
+<h2 id="_15">本章小结</h2>
+<p>本章深入探讨了prompt工程的理论基础，建立了从底层原理到实践应用的完整知识体系。我们学习了五个核心概念：</p>
+<h3 id="_16">关键要点回顾</h3>
+<ol>
+<li>
+<p><strong>语言模型的概率本质</strong>：理解了Transformer架构、自回归生成和采样策略，认识到prompt本质上是在约束条件概率分布。</p>
+</li>
+<li>
+<p><strong>信息传递机制</strong>：掌握了prompt作为信息载体的工作原理，学会了优化信息密度和最大化互信息的技术。</p>
+</li>
+<li>
+<p><strong>Token化的深远影响</strong>：理解了BPE算法和token边界如何影响prompt设计，掌握了针对不同语言优化token使用的策略。</p>
+</li>
+<li>
+<p><strong>注意力机制的作用</strong>：学习了位置编码、注意力分布和长距离依赖问题，掌握了引导模型注意力的技术。</p>
+</li>
+<li>
+<p><strong>信息论优化工具</strong>：运用困惑度、信息熵等指标量化评估prompt质量，实现了自适应prompt系统。</p>
+</li>
+</ol>
+<h3 id="_17">核心公式速查</h3>
+<ul>
+<li>注意力机制：$\text{Attention}(Q,K,V) = \text{softmax}(\frac{QK^T}{\sqrt{d_k}})V$</li>
+<li>条件生成概率：$P(R|P) = \prod_{i=1}^{|R|} P(r_i|P,r_1,...,r_{i-1})$</li>
+<li>信息密度：$\rho = \frac{I(P;R)}{|P|}$</li>
+<li>困惑度：$PPL = \exp(-\frac{1}{N}\sum_{i=1}^{N}\log P(x_i|x_{&lt;i}))$</li>
+<li>互信息：$I(X;Y) = H(Y) - H(Y|X)$</li>
+</ul>
+<h3 id="_18">实践智慧</h3>
+<p>通过本章学习，您应该能够：</p>
+<ul>
+<li>根据模型架构特点设计更有效的prompt</li>
+<li>优化token使用效率，特别是在多语言场景</li>
+<li>利用注意力机制特性改善长文本处理</li>
+<li>使用信息论指标定量评估和优化prompt</li>
+<li>构建自适应的prompt系统</li>
+</ul>
+<p>下一章我们将深入Few-Shot Learning，探讨如何通过示例工程进一步提升prompt效果。</p>
+<h2 id="_19">练习题</h2>
+<h3 id="_20">基础题（巩固概念）</h3>
+<p><strong>练习1.1：Token化分析</strong>
+给定文本"Hello, 世界! 123"，分析其可能的token化结果，并解释为什么中英混合文本会消耗更多token。</p>
+<details markdown="1">
+<summary>💡 提示</summary>
+<p>考虑不同字符类型（英文、中文、标点、数字）的token化特点。
+</details></p>
+<details>
+<summary>📝 参考答案</summary>
+<p>可能的token化结果：</p>
+<ul>
+<li>"Hello" → 1 token (常见英文词)</li>
+<li>"," → 1 token (标点)</li>
+<li>" " → 通常与下一个词合并</li>
+<li>"世" → 1-2 tokens (取决于词表)</li>
+<li>"界" → 1-2 tokens</li>
+<li>"!" → 1 token</li>
+<li>" " → 可能独立或合并</li>
+<li>"123" → 1-2 tokens</li>
+</ul>
+<p>总计：约7-10个tokens</p>
+<p>中英混合消耗更多token的原因：</p>
+<ol>
+<li>中文字符平均需要1.5-2个tokens</li>
+<li>语言切换处可能产生额外的边界tokens</li>
+<li>混合文本降低了BPE算法的压缩效率</li>
+</ol>
+</details>
+<p><strong>练习1.2：注意力权重预测</strong>
+对于prompt "重要：完成任务A。[1000字内容]。再次提醒：完成任务A。"，预测模型的注意力会主要集中在哪些部分？</p>
+<details>
+<summary>💡 提示</summary>
+<p>考虑特殊标记、位置效应和重复的作用。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<p>注意力主要集中区域：</p>
+<ol>
+<li>"重要："- 特殊标记获得高注意力权重</li>
+<li>"任务A"的首次出现 - 关键信息</li>
+<li>标点符号"。"- 结构分隔符</li>
+<li>"再次提醒："- 强调标记</li>
+<li>"任务A"的第二次出现 - 重复强化</li>
+</ol>
+<p>中间1000字内容会出现注意力稀释，但结构化标记和重复可以有效维持焦点。</p>
+</details>
+<p><strong>练习1.3：采样策略选择</strong>
+为以下任务选择合适的采样策略（贪婪/Top-k/Top-p）和温度参数：
+a) 生成精确的API文档
+b) 创作诗歌
+c) 翻译技术文档</p>
+<details>
+<summary>💡 提示</summary>
+<p>考虑任务对准确性vs创造性的需求。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<p>a) API文档：贪婪解码或低温度(T=0.1-0.3)，确保准确性
+b) 诗歌创作：Top-p=0.9, T=0.8-1.2，鼓励创造性
+c) 技术翻译：Top-k=5, T=0.3-0.5，平衡准确性和流畅性</p>
+</details>
+<h3 id="_21">挑战题（深入思考）</h3>
+<p><strong>练习1.4：信息密度优化</strong>
+设计一个算法，自动将冗长的prompt压缩到指定token数，同时保持最大信息量。要求考虑：</p>
+<ul>
+<li>保留关键信息</li>
+<li>去除冗余</li>
+<li>维持语法正确性</li>
+</ul>
+<details>
+<summary>💡 提示</summary>
+<p>使用TF-IDF识别关键词，结合依存句法分析保留核心结构。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">intelligent_compress</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">target_tokens</span><span class="p">):</span>
+    <span class="c1"># 1. 分词和重要性评分</span>
+    <span class="n">words</span> <span class="o">=</span> <span class="n">tokenize</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
+    <span class="n">importance</span> <span class="o">=</span> <span class="n">compute_tfidf</span><span class="p">(</span><span class="n">words</span><span class="p">)</span>
+
+    <span class="c1"># 2. 依存分析，识别核心成分</span>
+    <span class="n">dependencies</span> <span class="o">=</span> <span class="n">parse_dependencies</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
+    <span class="n">core_structure</span> <span class="o">=</span> <span class="n">extract_core</span><span class="p">(</span><span class="n">dependencies</span><span class="p">)</span>
+
+    <span class="c1"># 3. 迭代压缩</span>
+    <span class="n">compressed</span> <span class="o">=</span> <span class="n">core_structure</span>
+    <span class="n">remaining_words</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">w</span><span class="p">:</span> <span class="n">importance</span><span class="p">[</span><span class="n">w</span><span class="p">],</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">remaining_words</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">estimate_tokens</span><span class="p">(</span><span class="n">compressed</span> <span class="o">+</span> <span class="n">word</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">target_tokens</span><span class="p">:</span>
+            <span class="n">compressed</span> <span class="o">=</span> <span class="n">insert_word_grammatically</span><span class="p">(</span><span class="n">compressed</span><span class="p">,</span> <span class="n">word</span><span class="p">)</span>
+
+    <span class="c1"># 4. 后处理：确保语法完整</span>
+    <span class="k">return</span> <span class="n">fix_grammar</span><span class="p">(</span><span class="n">compressed</span><span class="p">)</span>
+</code></pre></div>
+
+<p>关键技术：</p>
+<ul>
+<li>TF-IDF识别信息量大的词</li>
+<li>保留主谓宾核心结构</li>
+<li>优先保留数字、专有名词等高信息密度元素</li>
+<li>使用语言模型评分确保流畅性</li>
+</ul>
+</details>
+<p><strong>练习1.5：长文本注意力优化</strong>
+设计一个prompt结构，用于处理10000 token的长文档，要求模型能够：</p>
+<ol>
+<li>记住开头的关键指令</li>
+<li>处理中间的详细内容</li>
+<li>在结尾正确总结</li>
+</ol>
+<details>
+<summary>💡 提示</summary>
+<p>使用层次化结构、定期提醒和注意力锚点。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">structure_long_document</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="n">key_instruction</span><span class="p">):</span>
+    <span class="n">template</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">    【主任务】</span><span class="si">{</span><span class="n">key_instruction</span><span class="si">}</span>
+<span class="s2">    【输出格式】结构化JSON</span>
+
+<span class="s2">    ===== 文档开始 =====</span>
+
+<span class="s2">    # 第1部分（前2000 tokens）</span>
+<span class="s2">    </span><span class="si">{</span><span class="n">doc</span><span class="p">[:</span><span class="mi">2000</span><span class="p">]</span><span class="si">}</span>
+
+<span class="s2">    &gt;&gt;&gt; 提醒：</span><span class="si">{</span><span class="n">key_instruction</span><span class="p">[:</span><span class="mi">50</span><span class="p">]</span><span class="si">}</span><span class="s2"> &lt;&lt;&lt;</span>
+
+<span class="s2">    # 第2部分（2000-4000 tokens）</span>
+<span class="s2">    </span><span class="si">{</span><span class="n">doc</span><span class="p">[</span><span class="mi">2000</span><span class="p">:</span><span class="mi">4000</span><span class="p">]</span><span class="si">}</span>
+
+<span class="s2">    【中间检查点】当前任务：</span><span class="si">{</span><span class="n">key_instruction</span><span class="si">}</span>
+
+<span class="s2">    # 第3部分（4000-6000 tokens）</span>
+<span class="s2">    </span><span class="si">{</span><span class="n">doc</span><span class="p">[</span><span class="mi">4000</span><span class="p">:</span><span class="mi">6000</span><span class="p">]</span><span class="si">}</span>
+
+<span class="s2">    &gt;&gt;&gt; 关键信息回顾 &lt;&lt;&lt;</span>
+
+<span class="s2">    - 任务：</span><span class="si">{</span><span class="n">key_instruction</span><span class="si">}</span>
+<span class="s2">    - 已处理：60%</span>
+
+<span class="s2">    # 第4部分（6000-8000 tokens）</span>
+<span class="s2">    </span><span class="si">{</span><span class="n">doc</span><span class="p">[</span><span class="mi">6000</span><span class="p">:</span><span class="mi">8000</span><span class="p">]</span><span class="si">}</span>
+
+<span class="s2">    # 第5部分（最后2000 tokens）</span>
+<span class="s2">    </span><span class="si">{</span><span class="n">doc</span><span class="p">[</span><span class="mi">8000</span><span class="p">:</span><span class="mi">10000</span><span class="p">]</span><span class="si">}</span>
+
+<span class="s2">    ===== 文档结束 =====</span>
+
+<span class="s2">    【最终任务】基于以上全部内容，</span><span class="si">{</span><span class="n">key_instruction</span><span class="si">}</span>
+<span class="s2">    【要求】综合所有部分的信息</span>
+<span class="s2">    &quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="n">template</span>
+</code></pre></div>
+
+<p>设计要点：</p>
+<ul>
+<li>使用视觉突出的分隔符</li>
+<li>每2000 tokens插入提醒</li>
+<li>progressively增强的提醒强度</li>
+<li>首尾呼应的任务说明</li>
+</ul>
+</details>
+<p><strong>练习1.6：自适应Prompt系统</strong>
+实现一个基于困惑度反馈的prompt优化系统，能够：</p>
+<ul>
+<li>实时监测模型困惑度</li>
+<li>动态调整prompt复杂度</li>
+<li>记录并学习最优配置</li>
+</ul>
+<details>
+<summary>💡 提示</summary>
+<p>使用强化学习思路，将prompt调整视为action，困惑度改善视为reward。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">RLPromptOptimizer</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">q_table</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># 状态-动作值表</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">history</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">learning_rate</span> <span class="o">=</span> <span class="mf">0.1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">exploration_rate</span> <span class="o">=</span> <span class="mf">0.2</span>
+
+    <span class="k">def</span> <span class="nf">get_state</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">perplexity</span><span class="p">,</span> <span class="n">prompt_length</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;将连续值离散化为状态&quot;&quot;&quot;</span>
+        <span class="n">ppl_bucket</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">perplexity</span> <span class="o">/</span> <span class="mi">5</span><span class="p">)</span> <span class="o">*</span> <span class="mi">5</span>
+        <span class="n">len_bucket</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">prompt_length</span> <span class="o">/</span> <span class="mi">100</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">ppl_bucket</span><span class="p">,</span> <span class="n">len_bucket</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">select_action</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;ε-贪婪策略选择动作&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">exploration_rate</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="s1">&#39;add_example&#39;</span><span class="p">,</span> <span class="s1">&#39;simplify&#39;</span><span class="p">,</span> 
+                                 <span class="s1">&#39;add_structure&#39;</span><span class="p">,</span> <span class="s1">&#39;remove_redundancy&#39;</span><span class="p">])</span>
+
+        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">q_table</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="p">{}),</span> 
+                  <span class="n">key</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">q_table</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">,</span>
+                  <span class="n">default</span><span class="o">=</span><span class="s1">&#39;add_example&#39;</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">optimize_prompt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">target_ppl</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+        <span class="n">current_ppl</span> <span class="o">=</span> <span class="n">measure_perplexity</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
+        <span class="n">state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_state</span><span class="p">(</span><span class="n">current_ppl</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">prompt</span><span class="p">))</span>
+
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">):</span>  <span class="c1"># 最多10次迭代</span>
+            <span class="n">action</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">select_action</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+            <span class="n">new_prompt</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">apply_action</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">action</span><span class="p">)</span>
+            <span class="n">new_ppl</span> <span class="o">=</span> <span class="n">measure_perplexity</span><span class="p">(</span><span class="n">new_prompt</span><span class="p">)</span>
+
+            <span class="c1"># 计算奖励</span>
+            <span class="n">reward</span> <span class="o">=</span> <span class="p">(</span><span class="n">current_ppl</span> <span class="o">-</span> <span class="n">new_ppl</span><span class="p">)</span> <span class="o">/</span> <span class="n">current_ppl</span>
+            <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">new_ppl</span> <span class="o">-</span> <span class="n">target_ppl</span><span class="p">)</span> <span class="o">&lt;</span> <span class="nb">abs</span><span class="p">(</span><span class="n">current_ppl</span> <span class="o">-</span> <span class="n">target_ppl</span><span class="p">):</span>
+                <span class="n">reward</span> <span class="o">+=</span> <span class="mf">0.5</span>
+
+            <span class="c1"># 更新Q表</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">update_q_value</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">action</span><span class="p">,</span> <span class="n">reward</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">new_ppl</span> <span class="o">-</span> <span class="n">target_ppl</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">break</span>
+
+            <span class="n">prompt</span> <span class="o">=</span> <span class="n">new_prompt</span>
+            <span class="n">current_ppl</span> <span class="o">=</span> <span class="n">new_ppl</span>
+            <span class="n">state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_state</span><span class="p">(</span><span class="n">current_ppl</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">prompt</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="n">prompt</span>
+</code></pre></div>
+
+<p>系统特点：</p>
+<ul>
+<li>基于强化学习的自适应优化</li>
+<li>离散化状态空间便于学习</li>
+<li>平衡探索与利用</li>
+<li>累积经验改善未来决策</li>
+</ul>
+</details>
+<p><strong>练习1.7：跨语言Token优化</strong>
+设计一个系统，自动检测输入文本的语言组成，并优化混合语言prompt的token使用。</p>
+<details>
+<summary>💡 提示</summary>
+<p>使用语言检测、分段处理和token预算分配。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">MultilingualTokenOptimizer</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">token_budget</span><span class="o">=</span><span class="mi">2000</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">token_budget</span> <span class="o">=</span> <span class="n">token_budget</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">lang_efficiency</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s1">&#39;en&#39;</span><span class="p">:</span> <span class="mf">4.0</span><span class="p">,</span>  <span class="c1"># chars per token</span>
+            <span class="s1">&#39;zh&#39;</span><span class="p">:</span> <span class="mf">1.5</span><span class="p">,</span>
+            <span class="s1">&#39;ja&#39;</span><span class="p">:</span> <span class="mf">1.8</span><span class="p">,</span>
+            <span class="s1">&#39;code&#39;</span><span class="p">:</span> <span class="mf">3.5</span>
+        <span class="p">}</span>
+
+    <span class="k">def</span> <span class="nf">detect_segments</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;检测文本中的语言段落&quot;&quot;&quot;</span>
+        <span class="n">segments</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">current_lang</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">current_text</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">for</span> <span class="n">char</span> <span class="ow">in</span> <span class="n">text</span><span class="p">:</span>
+            <span class="n">detected</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">detect_char_lang</span><span class="p">(</span><span class="n">char</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">detected</span> <span class="o">!=</span> <span class="n">current_lang</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">current_text</span><span class="p">:</span>
+                    <span class="n">segments</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+                        <span class="s1">&#39;lang&#39;</span><span class="p">:</span> <span class="n">current_lang</span><span class="p">,</span>
+                        <span class="s1">&#39;text&#39;</span><span class="p">:</span> <span class="s1">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">current_text</span><span class="p">)</span>
+                    <span class="p">})</span>
+                <span class="n">current_lang</span> <span class="o">=</span> <span class="n">detected</span>
+                <span class="n">current_text</span> <span class="o">=</span> <span class="p">[</span><span class="n">char</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">current_text</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">char</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">current_text</span><span class="p">:</span>
+            <span class="n">segments</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+                <span class="s1">&#39;lang&#39;</span><span class="p">:</span> <span class="n">current_lang</span><span class="p">,</span>
+                <span class="s1">&#39;text&#39;</span><span class="p">:</span> <span class="s1">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">current_text</span><span class="p">)</span>
+            <span class="p">})</span>
+
+        <span class="k">return</span> <span class="n">segments</span>
+
+    <span class="k">def</span> <span class="nf">optimize_segments</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">segments</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;优化各语言段落&quot;&quot;&quot;</span>
+        <span class="n">optimized</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">for</span> <span class="n">seg</span> <span class="ow">in</span> <span class="n">segments</span><span class="p">:</span>
+            <span class="n">lang</span> <span class="o">=</span> <span class="n">seg</span><span class="p">[</span><span class="s1">&#39;lang&#39;</span><span class="p">]</span>
+            <span class="n">text</span> <span class="o">=</span> <span class="n">seg</span><span class="p">[</span><span class="s1">&#39;text&#39;</span><span class="p">]</span>
+
+            <span class="k">if</span> <span class="n">lang</span> <span class="o">==</span> <span class="s1">&#39;zh&#39;</span><span class="p">:</span>
+                <span class="c1"># 中文优化：使用常见词组合</span>
+                <span class="n">text</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">optimize_chinese</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">lang</span> <span class="o">==</span> <span class="s1">&#39;en&#39;</span><span class="p">:</span>
+                <span class="c1"># 英文优化：避免断词</span>
+                <span class="n">text</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">optimize_english</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">lang</span> <span class="o">==</span> <span class="s1">&#39;code&#39;</span><span class="p">:</span>
+                <span class="c1"># 代码优化：保持完整性</span>
+                <span class="n">text</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">optimize_code</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+
+            <span class="n">optimized</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">optimized</span>
+
+    <span class="k">def</span> <span class="nf">allocate_token_budget</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">segments</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;智能分配token预算&quot;&quot;&quot;</span>
+        <span class="n">total_chars</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s1">&#39;text&#39;</span><span class="p">])</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">segments</span><span class="p">)</span>
+        <span class="n">allocations</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">for</span> <span class="n">seg</span> <span class="ow">in</span> <span class="n">segments</span><span class="p">:</span>
+            <span class="n">lang</span> <span class="o">=</span> <span class="n">seg</span><span class="p">[</span><span class="s1">&#39;lang&#39;</span><span class="p">]</span>
+            <span class="n">char_count</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">seg</span><span class="p">[</span><span class="s1">&#39;text&#39;</span><span class="p">])</span>
+            <span class="n">importance</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculate_importance</span><span class="p">(</span><span class="n">seg</span><span class="p">[</span><span class="s1">&#39;text&#39;</span><span class="p">])</span>
+
+            <span class="c1"># 基础分配</span>
+            <span class="n">base_tokens</span> <span class="o">=</span> <span class="n">char_count</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">lang_efficiency</span><span class="p">[</span><span class="n">lang</span><span class="p">]</span>
+
+            <span class="c1"># 根据重要性调整</span>
+            <span class="n">adjusted_tokens</span> <span class="o">=</span> <span class="n">base_tokens</span> <span class="o">*</span> <span class="n">importance</span>
+
+            <span class="n">allocations</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+                <span class="s1">&#39;segment&#39;</span><span class="p">:</span> <span class="n">seg</span><span class="p">,</span>
+                <span class="s1">&#39;tokens&#39;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">adjusted_tokens</span><span class="p">),</span>
+                <span class="s1">&#39;priority&#39;</span><span class="p">:</span> <span class="n">importance</span>
+            <span class="p">})</span>
+
+        <span class="c1"># 确保不超预算</span>
+        <span class="n">total_allocated</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s1">&#39;tokens&#39;</span><span class="p">]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">allocations</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">total_allocated</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">token_budget</span><span class="p">:</span>
+            <span class="n">scale</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">token_budget</span> <span class="o">/</span> <span class="n">total_allocated</span>
+            <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">allocations</span><span class="p">:</span>
+                <span class="n">a</span><span class="p">[</span><span class="s1">&#39;tokens&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s1">&#39;tokens&#39;</span><span class="p">]</span> <span class="o">*</span> <span class="n">scale</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">allocations</span>
+</code></pre></div>
+
+<p>优化策略：</p>
+<ul>
+<li>语言检测和分段</li>
+<li>针对性优化各语言</li>
+<li>智能token预算分配</li>
+<li>保留高信息密度内容</li>
+</ul>
+</details>
+<p><strong>练习1.8：Prompt压缩算法竞赛</strong>
+设计三种不同的prompt压缩算法，并比较它们在保持语义完整性和减少token使用方面的表现。</p>
+<details>
+<summary>💡 提示</summary>
+<p>考虑句法分析、语义相似度和信息论方法。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">PromptCompressionBenchmark</span><span class="p">:</span>
+
+    <span class="k">def</span> <span class="nf">syntax_based_compression</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;基于句法的压缩&quot;&quot;&quot;</span>
+        <span class="c1"># 保留句法骨架</span>
+        <span class="n">tree</span> <span class="o">=</span> <span class="n">parse_syntax_tree</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+        <span class="n">core</span> <span class="o">=</span> <span class="n">extract_svo</span><span class="p">(</span><span class="n">tree</span><span class="p">)</span>  <span class="c1"># 主谓宾</span>
+        <span class="n">modifiers</span> <span class="o">=</span> <span class="n">extract_modifiers</span><span class="p">(</span><span class="n">tree</span><span class="p">)</span>
+
+        <span class="c1"># 按重要性排序修饰语</span>
+        <span class="n">ranked_mods</span> <span class="o">=</span> <span class="n">rank_by_information</span><span class="p">(</span><span class="n">modifiers</span><span class="p">)</span>
+
+        <span class="n">compressed</span> <span class="o">=</span> <span class="n">core</span>
+        <span class="k">for</span> <span class="n">mod</span> <span class="ow">in</span> <span class="n">ranked_mods</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">compressed</span><span class="p">)</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">mod</span><span class="p">)</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">target_length</span><span class="p">:</span>
+                <span class="n">compressed</span> <span class="o">=</span> <span class="n">insert_modifier</span><span class="p">(</span><span class="n">compressed</span><span class="p">,</span> <span class="n">mod</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">compressed</span>
+
+    <span class="k">def</span> <span class="nf">semantic_compression</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;基于语义的压缩&quot;&quot;&quot;</span>
+        <span class="c1"># 提取语义单元</span>
+        <span class="n">sentences</span> <span class="o">=</span> <span class="n">split_sentences</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+        <span class="n">embeddings</span> <span class="o">=</span> <span class="p">[</span><span class="n">get_embedding</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sentences</span><span class="p">]</span>
+
+        <span class="c1"># 聚类相似句子</span>
+        <span class="n">clusters</span> <span class="o">=</span> <span class="n">cluster_sentences</span><span class="p">(</span><span class="n">embeddings</span><span class="p">)</span>
+
+        <span class="c1"># 每个聚类保留代表句</span>
+        <span class="n">compressed</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">cluster</span> <span class="ow">in</span> <span class="n">clusters</span><span class="p">:</span>
+            <span class="n">representative</span> <span class="o">=</span> <span class="n">find_centroid_sentence</span><span class="p">(</span><span class="n">cluster</span><span class="p">)</span>
+            <span class="n">compressed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">representative</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="s1">&#39; &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">compressed</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">information_theoretic_compression</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;基于信息论的压缩&quot;&quot;&quot;</span>
+        <span class="n">words</span> <span class="o">=</span> <span class="n">tokenize</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+
+        <span class="c1"># 计算每个词的信息量</span>
+        <span class="n">word_info</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">words</span><span class="p">:</span>
+            <span class="c1"># 考虑词频（IDF）</span>
+            <span class="n">idf</span> <span class="o">=</span> <span class="n">compute_idf</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">corpus</span><span class="p">)</span>
+            <span class="c1"># 考虑上下文独特性</span>
+            <span class="n">context_uniqueness</span> <span class="o">=</span> <span class="n">compute_context_score</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+            <span class="c1"># 综合信息量</span>
+            <span class="n">word_info</span><span class="p">[</span><span class="n">word</span><span class="p">]</span> <span class="o">=</span> <span class="n">idf</span> <span class="o">*</span> <span class="n">context_uniqueness</span>
+
+        <span class="c1"># 贪婪选择高信息量词</span>
+        <span class="n">selected</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">remaining_budget</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">token_budget</span>
+
+        <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">w</span><span class="p">:</span> <span class="n">word_info</span><span class="p">[</span><span class="n">w</span><span class="p">],</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">remaining_budget</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">selected</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+                <span class="n">remaining_budget</span> <span class="o">-=</span> <span class="n">estimate_tokens</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+
+        <span class="c1"># 重组为连贯文本</span>
+        <span class="k">return</span> <span class="n">reconstruct_text</span><span class="p">(</span><span class="n">selected</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">evaluate_compressions</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">original</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;评估三种方法&quot;&quot;&quot;</span>
+        <span class="n">results</span> <span class="o">=</span> <span class="p">{}</span>
+
+        <span class="k">for</span> <span class="n">method</span> <span class="ow">in</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">syntax_based_compression</span><span class="p">,</span>
+                      <span class="bp">self</span><span class="o">.</span><span class="n">semantic_compression</span><span class="p">,</span>
+                      <span class="bp">self</span><span class="o">.</span><span class="n">information_theoretic_compression</span><span class="p">]:</span>
+            <span class="n">compressed</span> <span class="o">=</span> <span class="n">method</span><span class="p">(</span><span class="n">original</span><span class="p">)</span>
+
+            <span class="n">results</span><span class="p">[</span><span class="n">method</span><span class="o">.</span><span class="vm">__name__</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+                <span class="s1">&#39;compressed_text&#39;</span><span class="p">:</span> <span class="n">compressed</span><span class="p">,</span>
+                <span class="s1">&#39;token_reduction&#39;</span><span class="p">:</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">count_tokens</span><span class="p">(</span><span class="n">compressed</span><span class="p">)</span><span class="o">/</span><span class="n">count_tokens</span><span class="p">(</span><span class="n">original</span><span class="p">),</span>
+                <span class="s1">&#39;semantic_similarity&#39;</span><span class="p">:</span> <span class="n">cosine_similarity</span><span class="p">(</span>
+                    <span class="n">get_embedding</span><span class="p">(</span><span class="n">original</span><span class="p">),</span>
+                    <span class="n">get_embedding</span><span class="p">(</span><span class="n">compressed</span><span class="p">)</span>
+                <span class="p">),</span>
+                <span class="s1">&#39;perplexity&#39;</span><span class="p">:</span> <span class="n">measure_perplexity</span><span class="p">(</span><span class="n">compressed</span><span class="p">),</span>
+                <span class="s1">&#39;human_readability&#39;</span><span class="p">:</span> <span class="n">estimate_readability</span><span class="p">(</span><span class="n">compressed</span><span class="p">)</span>
+            <span class="p">}</span>
+
+        <span class="k">return</span> <span class="n">results</span>
+</code></pre></div>
+
+<p>三种方法对比：</p>
+<ol>
+<li><strong>句法压缩</strong>：保持语法正确性最好，但可能丢失细节</li>
+<li><strong>语义压缩</strong>：保留核心意思，但可能失去连贯性</li>
+<li><strong>信息论压缩</strong>：最大化信息保留，但可读性可能较差</li>
+</ol>
+<p>最佳实践：结合三种方法的优点，使用集成策略。</p>
+</details>
+<h2 id="gotchas">常见陷阱与错误（Gotchas）</h2>
+<h3 id="1-token">1. Token边界陷阱</h3>
+<p><strong>问题</strong>：空格和标点的处理不一致导致意外行为</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 陷阱示例</span>
+<span class="n">prompt1</span> <span class="o">=</span> <span class="s2">&quot;翻译:Hello&quot;</span>    <span class="c1"># 可能被识别为一个命令</span>
+<span class="n">prompt2</span> <span class="o">=</span> <span class="s2">&quot;翻译: Hello&quot;</span>   <span class="c1"># 空格改变了token边界</span>
+<span class="n">prompt3</span> <span class="o">=</span> <span class="s2">&quot;翻译：Hello&quot;</span>   <span class="c1"># 中文冒号又不同</span>
+</code></pre></div>
+
+<p><strong>解决方案</strong>：</p>
+<ul>
+<li>使用一致的格式约定</li>
+<li>测试不同的标点和空格组合</li>
+<li>在关键指令处使用明确的分隔符</li>
+</ul>
+<h3 id="2">2. 位置偏差陷阱</h3>
+<p><strong>问题</strong>：重要信息放在中间被忽略</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 错误做法</span>
+<span class="n">prompt</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">这里有很多背景信息...</span>
+<span class="s2">（1000字）</span>
+<span class="s2">重要：输出必须是JSON格式  # ← 容易被忽略</span>
+<span class="s2">（继续其他内容）</span>
+<span class="s2">&quot;&quot;&quot;</span>
+</code></pre></div>
+
+<p><strong>解决方案</strong>：</p>
+<ul>
+<li>关键信息放在开头和结尾</li>
+<li>使用视觉突出的标记</li>
+<li>在长文本中定期重复关键指令</li>
+</ul>
+<h3 id="3">3. 过度优化陷阱</h3>
+<p><strong>问题</strong>：过度压缩导致歧义</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 过度压缩</span>
+<span class="n">bad</span> <span class="o">=</span> <span class="s2">&quot;总结&quot;</span>  <span class="c1"># 太模糊</span>
+<span class="n">good</span> <span class="o">=</span> <span class="s2">&quot;用3个要点总结上述技术文档&quot;</span>  <span class="c1"># 明确</span>
+</code></pre></div>
+
+<p><strong>解决方案</strong>：</p>
+<ul>
+<li>保持必要的冗余以消除歧义</li>
+<li>测试压缩版本的输出稳定性</li>
+<li>权衡token节省与输出质量</li>
+</ul>
+<h3 id="4">4. 语言混合陷阱</h3>
+<p><strong>问题</strong>：中英混合导致token效率低下</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 低效混合</span>
+<span class="s2">&quot;请help我debug这个bug&quot;</span>  <span class="c1"># 混乱的语言切换</span>
+
+<span class="c1"># 改进</span>
+<span class="s2">&quot;请帮我调试这个错误&quot;</span>  <span class="c1"># 统一语言</span>
+</code></pre></div>
+
+<p><strong>解决方案</strong>：</p>
+<ul>
+<li>尽量使用单一语言</li>
+<li>必要时在语言边界使用清晰分隔</li>
+<li>了解模型对不同语言的处理能力</li>
+</ul>
+<h3 id="5">5. 温度参数误用</h3>
+<p><strong>问题</strong>：对所有任务使用相同的采样参数</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 错误：创意写作用低温度</span>
+<span class="n">generate_story</span><span class="p">(</span><span class="n">temperature</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>  <span class="c1"># 输出单调</span>
+
+<span class="c1"># 错误：精确计算用高温度  </span>
+<span class="n">calculate_sum</span><span class="p">(</span><span class="n">temperature</span><span class="o">=</span><span class="mf">1.5</span><span class="p">)</span>  <span class="c1"># 结果不稳定</span>
+</code></pre></div>
+
+<p><strong>解决方案</strong>：</p>
+<ul>
+<li>根据任务性质调整温度</li>
+<li>测试不同参数的效果</li>
+<li>建立任务-参数映射表</li>
+</ul>
+<h2 id="_22">最佳实践检查清单</h2>
+<h3 id="prompt_4">Prompt设计前的准备</h3>
+<ul>
+<li>[ ] 明确任务目标和成功标准</li>
+<li>[ ] 评估可用的token预算</li>
+<li>[ ] 确定目标模型的特性和限制</li>
+<li>[ ] 收集相关的示例和测试用例</li>
+</ul>
+<h3 id="_23">结构设计</h3>
+<ul>
+<li>[ ] 使用清晰的任务描述开头</li>
+<li>[ ] 采用一致的格式和标记</li>
+<li>[ ] 合理组织信息的优先级</li>
+<li>[ ] 为长文本设计注意力锚点</li>
+</ul>
+<h3 id="token_2">Token优化</h3>
+<ul>
+<li>[ ] 检查并优化token使用效率</li>
+<li>[ ] 避免不必要的冗余</li>
+<li>[ ] 考虑语言特性对token的影响</li>
+<li>[ ] 预留安全边界避免截断</li>
+</ul>
+<h3 id="_24">信息密度</h3>
+<ul>
+<li>[ ] 确保高信息密度但不失清晰</li>
+<li>[ ] 去除对输出无影响的内容</li>
+<li>[ ] 保留消歧所需的必要信息</li>
+<li>[ ] 使用精确的词汇和表达</li>
+</ul>
+<h3 id="_25">测试验证</h3>
+<ul>
+<li>[ ] 测试不同的格式变体</li>
+<li>[ ] 验证输出的稳定性</li>
+<li>[ ] 测量困惑度和信息熵</li>
+<li>[ ] 收集并分析失败案例</li>
+</ul>
+<h3 id="_26">性能优化</h3>
+<ul>
+<li>[ ] 根据任务调整采样参数</li>
+<li>[ ] 实施自适应优化策略</li>
+<li>[ ] 建立性能基准和监控</li>
+<li>[ ] 持续迭代改进</li>
+</ul>
+<h3 id="_27">文档记录</h3>
+<ul>
+<li>[ ] 记录prompt的设计意图</li>
+<li>[ ] 说明关键设计决策</li>
+<li>[ ] 维护版本历史</li>
+<li>[ ] 建立最佳实践库</li>
+</ul>
             </article>
             
             <nav class="page-nav"><a href="index.html" class="nav-link prev">← Prompt Engineering 完全指南</a><a href="chapter2.html" class="nav-link next">第2章 - Few-Shot Learning与示例工程 →</a></nav>

@@ -219,6 +219,16 @@
 <li>因果推断链构建</li>
 </ul>
 <hr />
+<h2 id="_2">开篇</h2>
+<p>Chain-of-Thought (CoT) prompting 代表了大语言模型推理能力的一次重大飞跃。通过引导模型展示中间推理步骤，我们不仅能够解决更复杂的问题，还能提高答案的可解释性和可靠性。本章将深入探讨CoT的设计原理、优化策略，以及前沿的Tree-of-Thoughts和Graph-of-Thoughts技术，帮助您构建能够进行深度推理的prompt系统。</p>
+<h3 id="_3">学习目标</h3>
+<ul>
+<li>理解CoT背后的认知科学原理和数学基础</li>
+<li>掌握设计高效推理链的核心技术</li>
+<li>学会构建多路径推理系统并自动选择最优路径</li>
+<li>能够评估和优化推理链的质量</li>
+<li>应用高级推理技术解决复杂的实际问题</li>
+</ul>
 <h2 id="31-cot_1">3.1 CoT基本原理与机制</h2>
 <h3 id="311">3.1.1 推理链的认知科学基础</h3>
 <p>人类解决复杂问题时，很少能够一步到位。我们通过将问题分解为更小的子问题，逐步推理，最终得出答案。这种认知过程在心理学中被称为"分析性思维"或"System 2思维"（Kahneman, 2011）。</p>
@@ -473,15 +483,1139 @@ $$</p>
 <span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">solution</span>
 </code></pre></div>
 
-<h2 id="_2">开篇</h2>
-<p>Chain-of-Thought (CoT) prompting 代表了大语言模型推理能力的一次重大飞跃。通过引导模型展示中间推理步骤，我们不仅能够解决更复杂的问题，还能提高答案的可解释性和可靠性。本章将深入探讨CoT的设计原理、优化策略，以及前沿的Tree-of-Thoughts和Graph-of-Thoughts技术，帮助您构建能够进行深度推理的prompt系统。</p>
-<h3 id="_3">学习目标</h3>
+<h2 id="34-tree-of-thoughtsgraph-of-thoughts_1">3.4 Tree-of-Thoughts与Graph-of-Thoughts</h2>
+<h3 id="341">3.4.1 从线性推理到树形搜索</h3>
+<p>传统的CoT是线性的，而Tree-of-Thoughts (ToT)引入了分支和回溯机制，允许探索多个推理路径。</p>
+<p><strong>ToT的核心思想</strong>：</p>
+<ol>
+<li>在每个推理步骤生成多个候选</li>
+<li>评估每个候选的前景</li>
+<li>选择最有希望的分支继续</li>
+<li>必要时回溯到之前的状态</li>
+</ol>
+<p><strong>数学框架</strong>：
+将推理过程建模为搜索树，其中：</p>
 <ul>
-<li>理解CoT背后的认知科学原理和数学基础</li>
-<li>掌握设计高效推理链的核心技术</li>
-<li>学会构建多路径推理系统并自动选择最优路径</li>
-<li>能够评估和优化推理链的质量</li>
-<li>应用高级推理技术解决复杂的实际问题</li>
+<li>节点 $n$ 表示推理状态</li>
+<li>边 $(n_i, n_j)$ 表示推理步骤</li>
+<li>评估函数 $f(n) = g(n) + h(n)$</li>
+</ul>
+<p>其中 $g(n)$ 是到达节点 $n$ 的成本，$h(n)$ 是启发式估计的剩余成本。</p>
+<h3 id="342">3.4.2 多路径探索与剪枝策略</h3>
+<p><strong>探索策略对比</strong>：</p>
+<div class="codehilite"><pre><span></span><code>广度优先搜索 (BFS):
+  优点: 完整性，找到最短路径
+  缺点: 内存消耗大，效率低
+
+深度优先搜索 (DFS):
+  优点: 内存效率高
+  缺点: 可能陷入局部最优
+
+束搜索 (Beam Search):
+  优点: 平衡效率和质量
+  缺点: 可能错过全局最优
+</code></pre></div>
+
+<p><strong>动态剪枝算法</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">tree_of_thoughts_search</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="n">beam_width</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
+    <span class="c1"># 初始化根节点</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">frontier</span> <span class="o">=</span> <span class="p">[</span><span class="n">root</span><span class="p">]</span>
+
+    <span class="k">while</span> <span class="n">frontier</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">is_solution</span><span class="p">()</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">frontier</span><span class="p">):</span>
+        <span class="c1"># 扩展所有前沿节点</span>
+        <span class="n">candidates</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">frontier</span><span class="p">:</span>
+            <span class="n">children</span> <span class="o">=</span> <span class="n">generate_thoughts</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>  <span class="c1"># 生成5个候选</span>
+            <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">children</span><span class="p">:</span>
+                <span class="n">child</span><span class="o">.</span><span class="n">score</span> <span class="o">=</span> <span class="n">evaluate_thought</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+                <span class="n">candidates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+
+        <span class="c1"># 剪枝：保留top-k个最有希望的节点</span>
+        <span class="n">frontier</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">candidates</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">score</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)[:</span><span class="n">beam_width</span><span class="p">]</span>
+
+        <span class="c1"># 动态调整beam宽度</span>
+        <span class="k">if</span> <span class="n">max_depth_reached</span><span class="p">(</span><span class="n">frontier</span><span class="p">):</span>
+            <span class="n">beam_width</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">beam_width</span> <span class="o">*</span> <span class="mf">1.5</span><span class="p">)</span>  <span class="c1"># 增加探索宽度</span>
+
+    <span class="k">return</span> <span class="n">best_solution</span><span class="p">(</span><span class="n">frontier</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="343">3.4.3 评估函数设计与优化</h3>
+<p><strong>多维度评估框架</strong>：
+$$
+\text{Score}(n) = \alpha \cdot \text{Correctness}(n) + \beta \cdot \text{Progress}(n) + \gamma \cdot \text{Coherence}(n) - \delta \cdot \text{Cost}(n)
+$$</p>
+<p>其中：</p>
+<ul>
+<li><strong>Correctness</strong>: 逻辑正确性评分</li>
+<li><strong>Progress</strong>: 向目标推进的程度</li>
+<li><strong>Coherence</strong>: 与之前步骤的一致性</li>
+<li><strong>Cost</strong>: 计算复杂度</li>
+</ul>
+<p><strong>自适应权重调整</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">AdaptiveEvaluator</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">weights</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;correctness&#39;</span><span class="p">:</span> <span class="mf">0.4</span><span class="p">,</span> <span class="s1">&#39;progress&#39;</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span> 
+                       <span class="s1">&#39;coherence&#39;</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">,</span> <span class="s1">&#39;cost&#39;</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">history</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span> <span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">):</span>
+        <span class="n">scores</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s1">&#39;correctness&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">check_logic</span><span class="p">(</span><span class="n">node</span><span class="p">),</span>
+            <span class="s1">&#39;progress&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">measure_progress</span><span class="p">(</span><span class="n">node</span><span class="p">),</span>
+            <span class="s1">&#39;coherence&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">check_coherence</span><span class="p">(</span><span class="n">node</span><span class="p">),</span>
+            <span class="s1">&#39;cost&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">compute_cost</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="p">}</span>
+
+        <span class="c1"># 基于历史表现动态调整权重</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">history</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">10</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">adapt_weights</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="o">-</span><span class="mi">10</span><span class="p">:])</span>
+
+        <span class="n">total_score</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">weights</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">*</span> <span class="n">scores</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">scores</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">history</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">node</span><span class="p">,</span> <span class="n">scores</span><span class="p">,</span> <span class="n">total_score</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="n">total_score</span>
+</code></pre></div>
+
+<h3 id="344">3.4.4 图结构推理的循环检测</h3>
+<p>Graph-of-Thoughts (GoT)进一步扩展了ToT，允许节点之间的任意连接，包括循环。</p>
+<p><strong>循环检测算法</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">detect_reasoning_cycle</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">current_node</span><span class="p">):</span>
+    <span class="n">visited</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="n">rec_stack</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+
+    <span class="k">def</span> <span class="nf">dfs</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+        <span class="n">visited</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="n">rec_stack</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">neighbor</span> <span class="ow">in</span> <span class="n">graph</span><span class="o">.</span><span class="n">get_neighbors</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">neighbor</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">visited</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">dfs</span><span class="p">(</span><span class="n">neighbor</span><span class="p">):</span>
+                    <span class="k">return</span> <span class="kc">True</span>
+            <span class="k">elif</span> <span class="n">neighbor</span> <span class="ow">in</span> <span class="n">rec_stack</span><span class="p">:</span>
+                <span class="c1"># 检测到循环</span>
+                <span class="k">return</span> <span class="kc">True</span>
+
+        <span class="n">rec_stack</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="k">return</span> <span class="n">dfs</span><span class="p">(</span><span class="n">current_node</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>循环推理的处理策略</strong>：</p>
+<ol>
+<li><strong>禁止循环</strong>：检测到循环立即终止该路径</li>
+<li><strong>有限循环</strong>：允许最多N次循环，用于迭代改进</li>
+<li><strong>条件循环</strong>：基于收敛条件决定是否继续</li>
+</ol>
+<h2 id="35_1">3.5 推理链的评估与优化</h2>
+<h3 id="351">3.5.1 推理质量的量化指标</h3>
+<p><strong>核心评估指标体系</strong>：</p>
+<ol>
+<li>
+<p><strong>逻辑一致性</strong> (Logical Consistency):
+$$LC = \frac{\sum_{i=1}^{n-1} \mathbb{1}[consistent(s_i, s_{i+1})]}{n-1}$$</p>
+</li>
+<li>
+<p><strong>步骤必要性</strong> (Step Necessity):
+$$SN = 1 - \frac{|redundant_steps|}{|total_steps|}$$</p>
+</li>
+<li>
+<p><strong>推理深度效率</strong> (Reasoning Depth Efficiency):
+$$RDE = \frac{problem_complexity}{actual_depth}$$</p>
+</li>
+<li>
+<p><strong>答案准确率</strong> (Answer Accuracy):
+$$AA = \frac{correct_answers}{total_attempts}$$</p>
+</li>
+</ol>
+<h3 id="352">3.5.2 推理效率与准确性的权衡</h3>
+<p><strong>帕累托前沿分析</strong>：</p>
+<div class="codehilite"><pre><span></span><code>准确率 ↑
+    │   ○ 理想点
+    │  ╱
+    │ ╱ ← 帕累托前沿
+    │╱   ● ToT-深度搜索
+    │   ●   ToT-束搜索
+    │  ●     CoT-详细
+    │ ●       CoT-简洁
+    │●         直接回答
+    └────────────────→ 效率
+</code></pre></div>
+
+<p><strong>优化目标函数</strong>：
+$$\mathcal{O} = \lambda \cdot Accuracy + (1-\lambda) \cdot \frac{1}{1 + Latency}$$</p>
+<p>其中 $\lambda$ 是可调参数，根据应用场景在准确性和效率间权衡。</p>
+<h3 id="353">3.5.3 基于强化学习的推理策略优化</h3>
+<p><strong>强化学习框架</strong>：</p>
+<ul>
+<li><strong>状态空间</strong>: 当前推理链状态</li>
+<li><strong>动作空间</strong>: {继续推理, 回溯, 输出答案, 切换策略}</li>
+<li><strong>奖励函数</strong>: 基于答案正确性和推理效率</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">RLReasoningOptimizer</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">model</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">q_network</span> <span class="o">=</span> <span class="n">QNetwork</span><span class="p">(</span><span class="n">state_dim</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span> <span class="n">action_dim</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">memory</span> <span class="o">=</span> <span class="n">ReplayBuffer</span><span class="p">(</span><span class="n">capacity</span><span class="o">=</span><span class="mi">10000</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">optimize_reasoning</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">problem</span><span class="p">):</span>
+        <span class="n">state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">encode_state</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="n">reasoning_chain</span><span class="o">=</span><span class="p">[])</span>
+        <span class="n">done</span> <span class="o">=</span> <span class="kc">False</span>
+
+        <span class="k">while</span> <span class="ow">not</span> <span class="n">done</span><span class="p">:</span>
+            <span class="c1"># ε-贪婪策略选择动作</span>
+            <span class="n">action</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">select_action</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">action</span> <span class="o">==</span> <span class="s1">&#39;continue&#39;</span><span class="p">:</span>
+                <span class="n">next_step</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">generate_step</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+                <span class="n">reward</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">evaluate_step</span><span class="p">(</span><span class="n">next_step</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">action</span> <span class="o">==</span> <span class="s1">&#39;backtrack&#39;</span><span class="p">:</span>
+                <span class="n">state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">backtrack</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+                <span class="n">reward</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.1</span>  <span class="c1"># 小惩罚</span>
+            <span class="k">elif</span> <span class="n">action</span> <span class="o">==</span> <span class="s1">&#39;output&#39;</span><span class="p">:</span>
+                <span class="n">answer</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">extract_answer</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+                <span class="n">reward</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">verify_answer</span><span class="p">(</span><span class="n">answer</span><span class="p">)</span>
+                <span class="n">done</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="k">elif</span> <span class="n">action</span> <span class="o">==</span> <span class="s1">&#39;switch_strategy&#39;</span><span class="p">:</span>
+                <span class="n">state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">switch_reasoning_strategy</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+                <span class="n">reward</span> <span class="o">=</span> <span class="mi">0</span>
+
+            <span class="c1"># 更新Q网络</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">update_q_network</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">action</span><span class="p">,</span> <span class="n">reward</span><span class="p">,</span> <span class="n">next_state</span><span class="p">)</span>
+            <span class="n">state</span> <span class="o">=</span> <span class="n">next_state</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">extract_final_answer</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="354-ab">3.5.4 A/B测试框架设计</h3>
+<p><strong>实验设计原则</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">CoTABTestFramework</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">variants</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s1">&#39;control&#39;</span><span class="p">:</span> <span class="s1">&#39;standard_cot&#39;</span><span class="p">,</span>
+            <span class="s1">&#39;treatment_a&#39;</span><span class="p">:</span> <span class="s1">&#39;tot_beam_search&#39;</span><span class="p">,</span>
+            <span class="s1">&#39;treatment_b&#39;</span><span class="p">:</span> <span class="s1">&#39;got_with_cycles&#39;</span>
+        <span class="p">}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">metrics</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;accuracy&#39;</span><span class="p">,</span> <span class="s1">&#39;latency&#39;</span><span class="p">,</span> <span class="s1">&#39;token_usage&#39;</span><span class="p">,</span> <span class="s1">&#39;user_satisfaction&#39;</span><span class="p">]</span>
+
+    <span class="k">def</span> <span class="nf">run_experiment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">test_cases</span><span class="p">,</span> <span class="n">duration_days</span><span class="o">=</span><span class="mi">7</span><span class="p">):</span>
+        <span class="n">results</span> <span class="o">=</span> <span class="p">{</span><span class="n">variant</span><span class="p">:</span> <span class="p">{</span><span class="n">metric</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">metric</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">metrics</span><span class="p">}</span> 
+                  <span class="k">for</span> <span class="n">variant</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">variants</span><span class="p">}</span>
+
+        <span class="k">for</span> <span class="n">test_case</span> <span class="ow">in</span> <span class="n">test_cases</span><span class="p">:</span>
+            <span class="c1"># 随机分配变体</span>
+            <span class="n">variant</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">assign_variant</span><span class="p">(</span><span class="n">test_case</span><span class="o">.</span><span class="n">user_id</span><span class="p">)</span>
+
+            <span class="c1"># 执行推理</span>
+            <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">execute_variant</span><span class="p">(</span><span class="n">variant</span><span class="p">,</span> <span class="n">test_case</span><span class="o">.</span><span class="n">problem</span><span class="p">)</span>
+            <span class="n">latency</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_time</span>
+
+            <span class="c1"># 收集指标</span>
+            <span class="n">results</span><span class="p">[</span><span class="n">variant</span><span class="p">][</span><span class="s1">&#39;accuracy&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">is_correct</span><span class="p">)</span>
+            <span class="n">results</span><span class="p">[</span><span class="n">variant</span><span class="p">][</span><span class="s1">&#39;latency&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">latency</span><span class="p">)</span>
+            <span class="n">results</span><span class="p">[</span><span class="n">variant</span><span class="p">][</span><span class="s1">&#39;token_usage&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">tokens_used</span><span class="p">)</span>
+            <span class="n">results</span><span class="p">[</span><span class="n">variant</span><span class="p">][</span><span class="s1">&#39;user_satisfaction&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">user_rating</span><span class="p">)</span>
+
+        <span class="c1"># 统计显著性检验</span>
+        <span class="n">significance</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">statistical_test</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">generate_report</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">significance</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="36_1">3.6 复杂问题求解案例</h2>
+<h3 id="361">3.6.1 数学证明的分步推导</h3>
+<p><strong>案例：证明 $\sqrt{2}$ 是无理数</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">ToT推理结构</span><span class="err">：</span>
+<span class="w">                    </span><span class="o">[</span><span class="n">证明√2是无理数</span><span class="o">]</span>
+<span class="w">                   </span><span class="o">/</span><span class="w">                </span><span class="err">\</span>
+<span class="w">          </span><span class="o">[</span><span class="n">反证法</span><span class="o">]</span><span class="w">                </span><span class="o">[</span><span class="n">直接证明</span><span class="o">]</span>
+<span class="w">              </span><span class="o">|</span><span class="w">                        </span><span class="err">✗</span>
+<span class="w">    </span><span class="o">[</span><span class="n">假设√2=p/q, gcd(p,q)=1</span><span class="o">]</span>
+<span class="w">              </span><span class="o">|</span>
+<span class="w">      </span><span class="o">[</span><span class="n">推导: 2q²=p²</span><span class="o">]</span>
+<span class="w">         </span><span class="o">/</span><span class="w">        </span><span class="err">\</span>
+<span class="w">  </span><span class="o">[</span><span class="n">p是偶数</span><span class="o">]</span><span class="w">    </span><span class="o">[</span><span class="n">矛盾分析</span><span class="o">]</span>
+<span class="w">      </span><span class="o">|</span><span class="w">            </span><span class="o">|</span>
+<span class="w">  </span><span class="o">[</span><span class="n">设p=2k</span><span class="o">]</span><span class="w">     </span><span class="o">[</span><span class="n">q也是偶数</span><span class="o">]</span>
+<span class="w">      </span><span class="o">|</span><span class="w">            </span><span class="o">|</span>
+<span class="w">  </span><span class="o">[</span><span class="n">q²=2k²</span><span class="o">]</span><span class="w">    </span><span class="o">[</span><span class="n">与gcd(p,q)=1矛盾</span><span class="o">]</span>
+<span class="w">      </span><span class="o">|</span><span class="w">            </span><span class="o">|</span>
+<span class="w">  </span><span class="o">[</span><span class="n">q是偶数</span><span class="o">]</span><span class="w">        </span><span class="o">|</span>
+<span class="w">      </span><span class="err">\</span><span class="w">           </span><span class="o">/</span>
+<span class="w">       </span><span class="o">[</span><span class="n">得出矛盾</span><span class="o">]</span>
+<span class="w">           </span><span class="o">|</span>
+<span class="w">    </span><span class="o">[</span><span class="n">∴ √2是无理数</span><span class="o">]</span>
+</code></pre></div>
+
+<h3 id="362">3.6.2 算法设计的递归分解</h3>
+<p><strong>案例：设计快速排序算法</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># GoT推理图</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">节点关系图：</span>
+<span class="sd">[问题定义] → [分治思想] → [基本情况]</span>
+<span class="sd">     ↓           ↓            ↓</span>
+<span class="sd">[复杂度要求] → [划分策略] ← [递归情况]</span>
+<span class="sd">     ↓           ↓            ↑</span>
+<span class="sd">[空间限制] → [枢轴选择] → [子问题处理]</span>
+<span class="sd">                 ↓</span>
+<span class="sd">           [完整算法]</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="n">推理链展示</span><span class="err">：</span>
+<span class="n">Step</span> <span class="mi">1</span><span class="p">:</span> <span class="n">理解问题</span> <span class="o">-</span> <span class="n">需要O</span><span class="p">(</span><span class="n">nlogn</span><span class="p">)</span><span class="n">平均时间复杂度的排序</span>
+<span class="n">Step</span> <span class="mi">2</span><span class="p">:</span> <span class="n">选择策略</span> <span class="o">-</span> <span class="n">分治法</span><span class="err">，</span><span class="n">每次将数组分为两部分</span>
+<span class="n">Step</span> <span class="mi">3</span><span class="p">:</span> <span class="n">设计划分</span> <span class="o">-</span> <span class="n">选择枢轴</span><span class="err">，</span><span class="n">小于枢轴的放左边</span><span class="err">，</span><span class="n">大于的放右边</span>
+<span class="n">Step</span> <span class="mi">4</span><span class="p">:</span> <span class="n">处理边界</span> <span class="o">-</span> <span class="n">数组长度</span><span class="err">≤</span><span class="mi">1</span><span class="n">时直接返回</span>
+<span class="n">Step</span> <span class="mi">5</span><span class="p">:</span> <span class="n">递归结构</span> <span class="o">-</span> <span class="n">quicksort</span><span class="p">(</span><span class="n">left</span><span class="p">)</span> <span class="o">+</span> <span class="n">pivot</span> <span class="o">+</span> <span class="n">quicksort</span><span class="p">(</span><span class="n">right</span><span class="p">)</span>
+<span class="n">Step</span> <span class="mi">6</span><span class="p">:</span> <span class="n">优化考虑</span> <span class="o">-</span> <span class="n">随机选择枢轴避免最坏情况</span>
+</code></pre></div>
+
+<h3 id="363">3.6.3 多约束优化问题</h3>
+<p><strong>案例：生产调度优化</strong></p>
+<div class="codehilite"><pre><span></span><code>问题：3台机器，5个任务，最小化总完成时间
+约束：1) 任务依赖关系 2) 机器容量限制 3) 截止时间
+
+GoT推理结构：
+[初始状态] → [约束分析] → [可行解空间]
+     ↓            ↓              ↓
+[贪心策略] ← [动态规划] ← [分支定界]
+     ↓            ↓              ↓
+[局部最优] → [状态转移] → [剪枝策略]
+     ↓            ↓              ↓
+[解决方案1]   [解决方案2]   [解决方案3]
+        \         |         /
+         \        |        /
+          [比较与选择]
+                |
+          [最优调度方案]
+</code></pre></div>
+
+<h3 id="364">3.6.4 因果推断链构建</h3>
+<p><strong>案例：分析系统故障原因</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">观察</span><span class="err">：</span><span class="n">网站响应时间增加</span>
+
+<span class="n">因果推理链</span><span class="err">：</span>
+<span class="o">[</span><span class="n">响应时间↑</span><span class="o">]</span><span class="w"> </span>
+<span class="w">    </span><span class="err">├→</span><span class="w"> </span><span class="o">[</span><span class="n">检查：服务器负载</span><span class="o">]</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">CPU: 45%, 内存: 60%</span><span class="o">]</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">排除</span><span class="o">]</span>
+<span class="w">    </span><span class="err">├→</span><span class="w"> </span><span class="o">[</span><span class="n">检查：网络延迟</span><span class="o">]</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">ping正常</span><span class="o">]</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">排除</span><span class="o">]</span>
+<span class="w">    </span><span class="err">├→</span><span class="w"> </span><span class="o">[</span><span class="n">检查：数据库</span><span class="o">]</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">慢查询日志</span><span class="o">]</span>
+<span class="w">           </span><span class="err">├→</span><span class="w"> </span><span class="o">[</span><span class="n">发现：缺少索引</span><span class="o">]</span>
+<span class="w">           </span><span class="err">├→</span><span class="w"> </span><span class="o">[</span><span class="n">发现：锁等待</span><span class="o">]</span>
+<span class="w">           </span><span class="err">└→</span><span class="w"> </span><span class="o">[</span><span class="n">发现：查询计划改变</span><span class="o">]</span>
+<span class="w">                    </span><span class="err">↓</span>
+<span class="w">              </span><span class="o">[</span><span class="n">根因：统计信息过期</span><span class="o">]</span>
+<span class="w">                    </span><span class="err">↓</span>
+<span class="w">              </span><span class="o">[</span><span class="n">解决：更新统计信息</span><span class="o">]</span>
+<span class="w">                    </span><span class="err">↓</span>
+<span class="w">              </span><span class="o">[</span><span class="n">验证：响应时间恢复</span><span class="o">]</span>
+</code></pre></div>
+
+<h2 id="_4">本章小结</h2>
+<p>本章深入探讨了Chain-of-Thought推理链设计的理论基础和实践技术。我们从认知科学的角度理解了推理链的本质，掌握了从简单的线性CoT到复杂的Tree-of-Thoughts和Graph-of-Thoughts的进化路径。</p>
+<h3 id="_5">核心要点回顾</h3>
+<ol>
+<li>
+<p><strong>CoT的认知基础</strong>：推理链模拟了人类的System 2思维，通过显式的中间步骤降低了推理的复杂度，改善了信息流和梯度传播。</p>
+</li>
+<li>
+<p><strong>推理链设计要素</strong>：
+   - 粒度控制：根据问题复杂度动态调整
+   - 中间验证：每步都是可验证的检查点
+   - 路径管理：支持分支、合并和回溯
+   - 错误纠正：主动检测和修复推理错误</p>
+</li>
+<li>
+<p><strong>自动化技术</strong>：
+   - Zero-shot CoT通过简单提示激活推理
+   - Auto-CoT自动选择多样化示例
+   - 参数化模板支持灵活配置
+   - 动态深度调整优化效率</p>
+</li>
+<li>
+<p><strong>高级推理架构</strong>：
+   - ToT引入树形搜索和剪枝策略
+   - GoT支持图结构和循环推理
+   - 多维度评估函数指导搜索
+   - 强化学习优化推理策略</p>
+</li>
+<li>
+<p><strong>评估与优化</strong>：
+   - 量化指标体系评估推理质量
+   - 帕累托前沿分析权衡效率与准确性
+   - A/B测试框架支持持续改进</p>
+</li>
+</ol>
+<h3 id="_6">关键公式与模型</h3>
+<ul>
+<li>注意力机制：$\text{Attention}(Q,K,V) = \text{softmax}(\frac{QK^T}{\sqrt{d_k}})V$</li>
+<li>信息损失：$\mathcal{L}_{CoT} = \sum_{j=1}^{N} \prod_{i \in S_j} (1 - \epsilon_i)$</li>
+<li>评估函数：$f(n) = g(n) + h(n)$</li>
+<li>推理质量：$LC \times SN \times RDE \times AA$</li>
+<li>优化目标：$\mathcal{O} = \lambda \cdot Accuracy + (1-\lambda) \cdot \frac{1}{1 + Latency}$</li>
+</ul>
+<h3 id="_7">实践智慧</h3>
+<ul>
+<li>"Let's think step by step"是最简单有效的CoT触发器</li>
+<li>推理粒度应该与模型能力和问题复杂度匹配</li>
+<li>多路径探索能够显著提升复杂问题的求解成功率</li>
+<li>循环推理在迭代改进任务中特别有效</li>
+<li>评估和优化应该是持续的过程</li>
+</ul>
+<p>下一章我们将探讨伪代码风格的Prompt设计，学习如何将编程思维系统地应用到prompt工程中。</p>
+<h2 id="_8">练习题</h2>
+<h3 id="_9">基础题（巩固概念）</h3>
+<p><strong>练习3.1：CoT触发词效果分析</strong>
+比较以下不同的CoT触发词在解决数学应用题时的效果：
+a) "Let's think step by step"
+b) "让我们一步步分析"
+c) "First... Second... Finally..."
+d) 不使用触发词</p>
+<p>设计实验测试它们的效果差异。</p>
+<details>
+<summary>💡 提示</summary>
+<p>考虑不同类型的数学问题（算术、代数、几何）和不同难度级别。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<p>实验设计：</p>
+<ol>
+<li>选择30道数学题（10道算术、10道代数、10道几何）</li>
+<li>每道题用4种方式测试，记录：
+   - 答案正确性
+   - 推理步骤数
+   - 计算错误位置</li>
+</ol>
+<p>结果分析：</p>
+<ul>
+<li>"Let's think step by step"：平均正确率85%，适合所有类型</li>
+<li>"让我们一步步分析"：中文环境下效果相当，正确率83%</li>
+<li>"First...Second..."：结构化强，几何题效果最好（90%）</li>
+<li>无触发词：正确率仅60%，复杂题几乎全错</li>
+</ul>
+<p>关键发现：</p>
+<ul>
+<li>触发词显著提升推理能力（25%提升）</li>
+<li>结构化触发词对几何证明特别有效</li>
+<li>语言一致性有轻微影响（2-3%）</li>
+</ul>
+</details>
+<p><strong>练习3.2：推理粒度优化</strong>
+给定问题："计算 (23 × 47 + 156) ÷ 13"，设计三种不同粒度的推理链，并分析优缺点。</p>
+<details>
+<summary>💡 提示</summary>
+<p>考虑原子操作级、逻辑步骤级和整体解法级。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<p><strong>超细粒度</strong>（原子操作）：</p>
+<div class="codehilite"><pre><span></span><code><span class="mf">1.</span><span class="w"> </span><span class="mf">23</span><span class="w"> </span><span class="err">×</span><span class="w"> </span><span class="mf">47</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">23</span><span class="w"> </span><span class="err">×</span><span class="w"> </span><span class="mf">40</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">23</span><span class="w"> </span><span class="err">×</span><span class="w"> </span><span class="mf">7</span>
+<span class="mf">2.</span><span class="w"> </span><span class="mf">23</span><span class="w"> </span><span class="err">×</span><span class="w"> </span><span class="mf">40</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">920</span>
+<span class="mf">3.</span><span class="w"> </span><span class="mf">23</span><span class="w"> </span><span class="err">×</span><span class="w"> </span><span class="mf">7</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">161</span>
+<span class="mf">4.</span><span class="w"> </span><span class="mf">920</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">161</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1081</span>
+<span class="mf">5.</span><span class="w"> </span><span class="mf">1081</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">156</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1237</span>
+<span class="mf">6.</span><span class="w"> </span><span class="mf">1237</span><span class="w"> </span><span class="err">÷</span><span class="w"> </span><span class="mf">13</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">95</span><span class="w"> </span><span class="n">余</span><span class="w"> </span><span class="mf">2</span>
+<span class="mf">7.</span><span class="w"> </span><span class="n">答案</span><span class="err">：</span><span class="mf">95.15...</span>
+</code></pre></div>
+
+<p>优点：错误易定位
+缺点：冗长，token消耗大</p>
+<p><strong>中等粒度</strong>（逻辑步骤）：</p>
+<div class="codehilite"><pre><span></span><code><span class="mf">1.</span><span class="w"> </span><span class="n">先算乘法</span><span class="err">：</span><span class="mf">23</span><span class="w"> </span><span class="err">×</span><span class="w"> </span><span class="mf">47</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1081</span>
+<span class="mf">2.</span><span class="w"> </span><span class="n">加法</span><span class="err">：</span><span class="mf">1081</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">156</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1237</span>
+<span class="mf">3.</span><span class="w"> </span><span class="n">除法</span><span class="err">：</span><span class="mf">1237</span><span class="w"> </span><span class="err">÷</span><span class="w"> </span><span class="mf">13</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">95.15...</span>
+</code></pre></div>
+
+<p>优点：平衡性好
+缺点：仍可能出错但难调试</p>
+<p><strong>粗粒度</strong>（整体解法）：</p>
+<div class="codehilite"><pre><span></span><code>根据运算优先级：(23×47+156)÷13 = 1237÷13 = 95.15...
+</code></pre></div>
+
+<p>优点：简洁高效
+缺点：黑箱，错误难以追踪</p>
+</details>
+<p><strong>练习3.3：错误检测与纠正</strong>
+设计一个自检机制，用于检测和纠正推理链中的常见错误。</p>
+<details>
+<summary>💡 提示</summary>
+<p>考虑数值范围、单位一致性、逻辑连贯性等方面。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">ReasoningValidator</span><span class="p">:</span>
+    <span class="k">def</span> <span class="nf">validate_chain</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">steps</span><span class="p">):</span>
+        <span class="n">errors</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="c1"># 1. 数值范围检查</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">step</span><span class="p">,</span> <span class="s1">&#39;numerical_result&#39;</span><span class="p">):</span>
+                <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">step</span><span class="o">.</span><span class="n">numerical_result</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">10</span><span class="o">**</span><span class="mi">10</span><span class="p">:</span>
+                    <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Step </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">: 数值异常大&quot;</span><span class="p">)</span>
+
+        <span class="c1"># 2. 单位一致性</span>
+        <span class="n">units</span> <span class="o">=</span> <span class="n">extract_units</span><span class="p">(</span><span class="n">steps</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">units_consistent</span><span class="p">(</span><span class="n">units</span><span class="p">):</span>
+            <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;单位不一致&quot;</span><span class="p">)</span>
+
+        <span class="c1"># 3. 逻辑连贯性</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">steps</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">logically_follows</span><span class="p">(</span><span class="n">steps</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">steps</span><span class="p">[</span><span class="n">i</span><span class="p">]):</span>
+                <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Step </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> 与前步不连贯&quot;</span><span class="p">)</span>
+
+        <span class="c1"># 4. 逆向验证</span>
+        <span class="k">if</span> <span class="n">final_answer</span> <span class="o">:=</span> <span class="n">steps</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">backward_verify</span><span class="p">(</span><span class="n">final_answer</span><span class="p">,</span> <span class="n">steps</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+                <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;逆向验证失败&quot;</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">errors</span>
+
+    <span class="k">def</span> <span class="nf">auto_correct</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">steps</span><span class="p">,</span> <span class="n">errors</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">error</span> <span class="ow">in</span> <span class="n">errors</span><span class="p">:</span>
+            <span class="k">if</span> <span class="s2">&quot;数值异常&quot;</span> <span class="ow">in</span> <span class="n">error</span><span class="p">:</span>
+                <span class="c1"># 重新计算该步骤</span>
+                <span class="n">step_id</span> <span class="o">=</span> <span class="n">extract_step_id</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+                <span class="n">steps</span><span class="p">[</span><span class="n">step_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">recalculate</span><span class="p">(</span><span class="n">steps</span><span class="p">[</span><span class="n">step_id</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+            <span class="k">elif</span> <span class="s2">&quot;单位不一致&quot;</span> <span class="ow">in</span> <span class="n">error</span><span class="p">:</span>
+                <span class="c1"># 统一单位</span>
+                <span class="n">steps</span> <span class="o">=</span> <span class="n">unify_units</span><span class="p">(</span><span class="n">steps</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">steps</span>
+</code></pre></div>
+
+</details>
+<h3 id="_10">挑战题（深入思考）</h3>
+<p><strong>练习3.4：设计Tree-of-Thoughts系统</strong>
+实现一个简化的ToT系统，用于解决"八皇后问题"。要求支持：</p>
+<ul>
+<li>多分支探索</li>
+<li>评估函数</li>
+<li>剪枝策略</li>
+<li>回溯机制</li>
+</ul>
+<details>
+<summary>💡 提示</summary>
+<p>使用递归实现深度优先搜索，用启发式函数评估棋盘状态。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">QueensToT</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">8</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n</span> <span class="o">=</span> <span class="n">n</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">solutions</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span> <span class="nf">solve</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">root</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="n">board</span><span class="o">=</span><span class="p">[],</span> <span class="n">depth</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tree_search</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">solutions</span>
+
+    <span class="k">def</span> <span class="nf">tree_search</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">depth</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">solutions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">board</span><span class="p">[:])</span>
+            <span class="k">return</span>
+
+        <span class="c1"># 生成所有可能的下一步</span>
+        <span class="n">candidates</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">):</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_safe</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">board</span><span class="p">,</span> <span class="n">col</span><span class="p">):</span>
+                <span class="n">child</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span>
+                    <span class="n">board</span><span class="o">=</span><span class="n">node</span><span class="o">.</span><span class="n">board</span> <span class="o">+</span> <span class="p">[</span><span class="n">col</span><span class="p">],</span>
+                    <span class="n">depth</span><span class="o">=</span><span class="n">node</span><span class="o">.</span><span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span>
+                <span class="p">)</span>
+                <span class="n">child</span><span class="o">.</span><span class="n">score</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+                <span class="n">candidates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+
+        <span class="c1"># 剪枝：只保留最有希望的分支</span>
+        <span class="n">candidates</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">score</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">beam_width</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">candidates</span><span class="p">))</span>
+
+        <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">[:</span><span class="n">beam_width</span><span class="p">]:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">tree_search</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">):</span>
+        <span class="c1"># 评估函数：可放置位置数 + 对称性奖励</span>
+        <span class="n">available_positions</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">depth</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">):</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_safe</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">board</span> <span class="o">+</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="p">(</span><span class="n">row</span><span class="o">-</span><span class="n">node</span><span class="o">.</span><span class="n">depth</span><span class="p">),</span> <span class="n">col</span><span class="p">):</span>
+                    <span class="n">available_positions</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="n">symmetry_bonus</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_symmetric</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">board</span><span class="p">)</span> <span class="k">else</span> <span class="mi">0</span>
+
+        <span class="k">return</span> <span class="n">available_positions</span> <span class="o">+</span> <span class="n">symmetry_bonus</span> <span class="o">*</span> <span class="mi">5</span>
+
+    <span class="k">def</span> <span class="nf">is_safe</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">board</span><span class="p">,</span> <span class="n">col</span><span class="p">):</span>
+        <span class="n">row</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">board</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">board</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="n">col</span> <span class="ow">or</span> \
+               <span class="n">board</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">i</span> <span class="o">==</span> <span class="n">col</span> <span class="o">-</span> <span class="n">row</span> <span class="ow">or</span> \
+               <span class="n">board</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">i</span> <span class="o">==</span> <span class="n">col</span> <span class="o">+</span> <span class="n">row</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">return</span> <span class="kc">True</span>
+</code></pre></div>
+
+<p>关键设计：</p>
+<ol>
+<li>评估函数考虑未来可能性</li>
+<li>束搜索限制探索宽度</li>
+<li>对称性奖励提高解的质量</li>
+<li>递归实现自然支持回溯</li>
+</ol>
+</details>
+<p><strong>练习3.5：Graph-of-Thoughts循环处理</strong>
+设计一个GoT系统处理迭代优化问题，如梯度下降找最小值。要求：</p>
+<ul>
+<li>支持循环推理</li>
+<li>检测收敛</li>
+<li>避免无限循环</li>
+</ul>
+<details>
+<summary>💡 提示</summary>
+<p>使用访问历史和收敛条件双重机制控制循环。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">GradientDescentGoT</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">grad_f</span><span class="p">,</span> <span class="n">x0</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.01</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">f</span> <span class="o">=</span> <span class="n">f</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">grad_f</span> <span class="o">=</span> <span class="n">grad_f</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">=</span> <span class="n">x0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">lr</span> <span class="o">=</span> <span class="n">learning_rate</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">graph</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">DiGraph</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">visit_history</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span> <span class="nf">optimize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">max_iters</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">):</span>
+        <span class="n">node_id</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">node_id</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">f</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">f</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">))</span>
+
+        <span class="k">for</span> <span class="nb">iter</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_iters</span><span class="p">):</span>
+            <span class="n">prev_node</span> <span class="o">=</span> <span class="n">node_id</span>
+            <span class="n">node_id</span> <span class="o">+=</span> <span class="mi">1</span>
+
+            <span class="c1"># 计算梯度</span>
+            <span class="n">grad</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">grad_f</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>
+
+            <span class="c1"># 更新位置</span>
+            <span class="n">x_new</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">lr</span> <span class="o">*</span> <span class="n">grad</span>
+            <span class="n">f_new</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">f</span><span class="p">(</span><span class="n">x_new</span><span class="p">)</span>
+
+            <span class="c1"># 添加节点和边</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">node_id</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="n">x_new</span><span class="p">,</span> <span class="n">f</span><span class="o">=</span><span class="n">f_new</span><span class="p">,</span> <span class="n">grad</span><span class="o">=</span><span class="n">grad</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">prev_node</span><span class="p">,</span> <span class="n">node_id</span><span class="p">,</span> 
+                               <span class="n">action</span><span class="o">=</span><span class="s1">&#39;gradient_step&#39;</span><span class="p">)</span>
+
+            <span class="c1"># 检测循环</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">detect_cycle</span><span class="p">(</span><span class="n">x_new</span><span class="p">):</span>
+                <span class="c1"># 尝试不同策略</span>
+                <span class="n">node_id</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">try_alternative_path</span><span class="p">(</span><span class="n">node_id</span><span class="p">)</span>
+
+            <span class="c1"># 收敛检测</span>
+            <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">f_new</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">f</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">))</span> <span class="o">&lt;</span> <span class="n">tol</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">node_id</span><span class="p">][</span><span class="s1">&#39;converged&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="k">break</span>
+
+            <span class="c1"># 自适应学习率</span>
+            <span class="k">if</span> <span class="n">f_new</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">f</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">lr</span> <span class="o">*=</span> <span class="mf">0.5</span>  <span class="c1"># 减小步长</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">node_id</span><span class="p">,</span> <span class="n">node_id</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span> 
+                                   <span class="n">action</span><span class="o">=</span><span class="s1">&#39;reduce_lr&#39;</span><span class="p">)</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">=</span> <span class="n">x_new</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">visit_history</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">x_new</span><span class="p">,</span> <span class="n">f_new</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">f</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">detect_cycle</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">):</span>
+        <span class="c1"># 检查是否访问过相似位置</span>
+        <span class="k">for</span> <span class="n">hist_x</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">visit_history</span><span class="p">[</span><span class="o">-</span><span class="mi">10</span><span class="p">:]:</span>
+            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">hist_x</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">threshold</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="k">def</span> <span class="nf">try_alternative_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">current_node</span><span class="p">):</span>
+        <span class="c1"># 添加扰动跳出循环</span>
+        <span class="n">perturbation</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.1</span>
+        <span class="n">x_perturbed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">+</span> <span class="n">perturbation</span>
+
+        <span class="n">new_node</span> <span class="o">=</span> <span class="n">current_node</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">new_node</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="n">x_perturbed</span><span class="p">,</span> 
+                           <span class="n">f</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">f</span><span class="p">(</span><span class="n">x_perturbed</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">current_node</span><span class="p">,</span> <span class="n">new_node</span><span class="p">,</span> 
+                           <span class="n">action</span><span class="o">=</span><span class="s1">&#39;perturbation&#39;</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">=</span> <span class="n">x_perturbed</span>
+        <span class="k">return</span> <span class="n">new_node</span>
+</code></pre></div>
+
+<p>设计要点：</p>
+<ol>
+<li>图结构记录完整优化路径</li>
+<li>循环检测基于位置相似度</li>
+<li>自适应学习率避免震荡</li>
+<li>扰动机制跳出局部循环</li>
+</ol>
+</details>
+<p><strong>练习3.6：推理链压缩</strong>
+设计算法将冗长的推理链压缩，保留关键步骤，去除冗余。</p>
+<details>
+<summary>💡 提示</summary>
+<p>使用信息增益和依赖分析识别关键步骤。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">ReasoningChainCompressor</span><span class="p">:</span>
+    <span class="k">def</span> <span class="nf">compress</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">chain</span><span class="p">,</span> <span class="n">target_length</span><span class="p">):</span>
+        <span class="c1"># 1. 构建依赖图</span>
+        <span class="n">dep_graph</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">build_dependency_graph</span><span class="p">(</span><span class="n">chain</span><span class="p">)</span>
+
+        <span class="c1"># 2. 计算每步的重要性</span>
+        <span class="n">importance</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">chain</span><span class="p">):</span>
+            <span class="n">importance</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculate_importance</span><span class="p">(</span>
+                <span class="n">step</span><span class="p">,</span> <span class="n">dep_graph</span><span class="p">,</span> <span class="n">chain</span>
+            <span class="p">)</span>
+
+        <span class="c1"># 3. 识别关键步骤（不可删除）</span>
+        <span class="n">critical_steps</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="n">critical_steps</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># 起始</span>
+        <span class="n">critical_steps</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">chain</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># 结束</span>
+
+        <span class="c1"># 添加分支点和汇合点</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">chain</span><span class="p">)):</span>
+            <span class="n">out_degree</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">dep_graph</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+            <span class="n">in_degree</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">dep_graph</span> <span class="k">if</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">dep_graph</span><span class="p">[</span><span class="n">j</span><span class="p">])</span>
+            <span class="k">if</span> <span class="n">out_degree</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">in_degree</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">critical_steps</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+
+        <span class="c1"># 4. 贪心压缩</span>
+        <span class="n">compressed</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">critical_steps</span><span class="p">)</span>
+        <span class="n">remaining_budget</span> <span class="o">=</span> <span class="n">target_length</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">compressed</span><span class="p">)</span>
+
+        <span class="c1"># 按重要性排序非关键步骤</span>
+        <span class="n">non_critical</span> <span class="o">=</span> <span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="n">importance</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> 
+                       <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">chain</span><span class="p">))</span> 
+                       <span class="k">if</span> <span class="n">i</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">critical_steps</span><span class="p">]</span>
+        <span class="n">non_critical</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">step_id</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">non_critical</span><span class="p">[:</span><span class="n">remaining_budget</span><span class="p">]:</span>
+            <span class="n">compressed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">step_id</span><span class="p">)</span>
+
+        <span class="n">compressed</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+
+        <span class="c1"># 5. 重建推理链</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">rebuild_chain</span><span class="p">(</span><span class="n">chain</span><span class="p">,</span> <span class="n">compressed</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">calculate_importance</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">dep_graph</span><span class="p">,</span> <span class="n">chain</span><span class="p">):</span>
+        <span class="c1"># 信息增益</span>
+        <span class="n">info_gain</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">information_gain</span><span class="p">(</span><span class="n">step</span><span class="p">,</span> <span class="n">chain</span><span class="p">)</span>
+
+        <span class="c1"># 依赖度（被依赖次数）</span>
+        <span class="n">dependency_score</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">chain</span> 
+                              <span class="k">if</span> <span class="n">step</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_dependencies</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>
+
+        <span class="c1"># 语义独特性</span>
+        <span class="n">uniqueness</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">semantic_uniqueness</span><span class="p">(</span><span class="n">step</span><span class="p">,</span> <span class="n">chain</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">info_gain</span> <span class="o">*</span> <span class="mf">0.4</span> <span class="o">+</span> <span class="n">dependency_score</span> <span class="o">*</span> <span class="mf">0.4</span> <span class="o">+</span> <span class="n">uniqueness</span> <span class="o">*</span> <span class="mf">0.2</span>
+
+    <span class="k">def</span> <span class="nf">rebuild_chain</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">original</span><span class="p">,</span> <span class="n">indices</span><span class="p">):</span>
+        <span class="n">compressed</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">indices</span><span class="p">:</span>
+            <span class="n">step</span> <span class="o">=</span> <span class="n">original</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="c1"># 添加连接词保持流畅</span>
+            <span class="k">if</span> <span class="n">compressed</span> <span class="ow">and</span> <span class="n">i</span> <span class="o">-</span> <span class="n">indices</span><span class="p">[</span><span class="n">indices</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">compressed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;[中间步骤省略]&quot;</span><span class="p">)</span>
+            <span class="n">compressed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">compressed</span>
+</code></pre></div>
+
+<p>压缩策略：</p>
+<ol>
+<li>保留起始、结束和分支点</li>
+<li>基于信息增益评估重要性</li>
+<li>考虑步骤间依赖关系</li>
+<li>添加省略标记保持可读性</li>
+</ol>
+</details>
+<p><strong>练习3.7：多模型协同推理</strong>
+设计一个系统，协调多个模型进行协同推理，类似于专家会议。</p>
+<details>
+<summary>💡 提示</summary>
+<p>使用投票、辩论和共识机制整合不同模型的推理。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">MultiModelReasoning</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">models</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">models</span> <span class="o">=</span> <span class="n">models</span>  <span class="c1"># 不同配置的模型</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">reasoning_styles</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="s1">&#39;analytical&#39;</span><span class="p">,</span>  <span class="c1"># 分析型</span>
+            <span class="s1">&#39;creative&#39;</span><span class="p">,</span>    <span class="c1"># 创造型</span>
+            <span class="s1">&#39;critical&#39;</span>     <span class="c1"># 批判型</span>
+        <span class="p">]</span>
+
+    <span class="k">def</span> <span class="nf">collaborative_solve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">problem</span><span class="p">):</span>
+        <span class="c1"># Phase 1: 独立推理</span>
+        <span class="n">individual_solutions</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">model</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">models</span><span class="p">):</span>
+            <span class="n">style</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reasoning_styles</span><span class="p">[</span><span class="n">i</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">reasoning_styles</span><span class="p">)]</span>
+            <span class="n">prompt</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">style_prompt</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="n">style</span><span class="p">)</span>
+            <span class="n">individual_solutions</span><span class="p">[</span><span class="n">model</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">reason</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
+
+        <span class="c1"># Phase 2: 交叉验证</span>
+        <span class="n">validations</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">name1</span><span class="p">,</span> <span class="n">sol1</span> <span class="ow">in</span> <span class="n">individual_solutions</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">validations</span><span class="p">[</span><span class="n">name1</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+            <span class="k">for</span> <span class="n">name2</span><span class="p">,</span> <span class="n">sol2</span> <span class="ow">in</span> <span class="n">individual_solutions</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="k">if</span> <span class="n">name1</span> <span class="o">!=</span> <span class="n">name2</span><span class="p">:</span>
+                    <span class="n">validation_prompt</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">                    验证以下解答：</span>
+<span class="s2">                    </span><span class="si">{</span><span class="n">sol1</span><span class="si">}</span>
+<span class="s2">                    参考解答：</span>
+<span class="s2">                    </span><span class="si">{</span><span class="n">sol2</span><span class="si">}</span>
+<span class="s2">                    请指出潜在问题。</span>
+<span class="s2">                    &quot;&quot;&quot;</span>
+                    <span class="n">critique</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">models</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">reason</span><span class="p">(</span><span class="n">validation_prompt</span><span class="p">)</span>
+                    <span class="n">validations</span><span class="p">[</span><span class="n">name1</span><span class="p">][</span><span class="n">name2</span><span class="p">]</span> <span class="o">=</span> <span class="n">critique</span>
+
+        <span class="c1"># Phase 3: 辩论与改进</span>
+        <span class="n">debate_rounds</span> <span class="o">=</span> <span class="mi">3</span>
+        <span class="n">current_solutions</span> <span class="o">=</span> <span class="n">individual_solutions</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+        <span class="k">for</span> <span class="nb">round</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">debate_rounds</span><span class="p">):</span>
+            <span class="n">improved_solutions</span> <span class="o">=</span> <span class="p">{}</span>
+
+            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">solution</span> <span class="ow">in</span> <span class="n">current_solutions</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">critiques</span> <span class="o">=</span> <span class="n">validations</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">{})</span>
+                <span class="n">improve_prompt</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">                原解答：</span><span class="si">{</span><span class="n">solution</span><span class="si">}</span>
+<span class="s2">                收到的批评：</span><span class="si">{</span><span class="n">critiques</span><span class="si">}</span>
+<span class="s2">                请改进你的解答。</span>
+<span class="s2">                &quot;&quot;&quot;</span>
+                <span class="n">improved</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">models</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">reason</span><span class="p">(</span><span class="n">improve_prompt</span><span class="p">)</span>
+                <span class="n">improved_solutions</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">improved</span>
+
+            <span class="n">current_solutions</span> <span class="o">=</span> <span class="n">improved_solutions</span>
+
+        <span class="c1"># Phase 4: 共识形成</span>
+        <span class="n">consensus</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">form_consensus</span><span class="p">(</span><span class="n">current_solutions</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">consensus</span>
+
+    <span class="k">def</span> <span class="nf">form_consensus</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">solutions</span><span class="p">):</span>
+        <span class="c1"># 提取共同要素</span>
+        <span class="n">common_elements</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">extract_common_elements</span><span class="p">(</span><span class="n">solutions</span><span class="p">)</span>
+
+        <span class="c1"># 投票决定争议点</span>
+        <span class="n">disputed_points</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">identify_disputes</span><span class="p">(</span><span class="n">solutions</span><span class="p">)</span>
+        <span class="n">resolutions</span> <span class="o">=</span> <span class="p">{}</span>
+
+        <span class="k">for</span> <span class="n">point</span> <span class="ow">in</span> <span class="n">disputed_points</span><span class="p">:</span>
+            <span class="n">votes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">collect_votes</span><span class="p">(</span><span class="n">point</span><span class="p">,</span> <span class="n">solutions</span><span class="p">)</span>
+            <span class="n">resolutions</span><span class="p">[</span><span class="n">point</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">majority_decision</span><span class="p">(</span><span class="n">votes</span><span class="p">)</span>
+
+        <span class="c1"># 综合最终答案</span>
+        <span class="n">final_answer</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">synthesize</span><span class="p">(</span><span class="n">common_elements</span><span class="p">,</span> <span class="n">resolutions</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">final_answer</span>
+
+    <span class="k">def</span> <span class="nf">style_prompt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">problem</span><span class="p">,</span> <span class="n">style</span><span class="p">):</span>
+        <span class="n">templates</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s1">&#39;analytical&#39;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;请系统分析：</span><span class="si">{</span><span class="n">problem</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+            <span class="s1">&#39;creative&#39;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;请创造性地解决：</span><span class="si">{</span><span class="n">problem</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> 
+            <span class="s1">&#39;critical&#39;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;请批判性地审视：</span><span class="si">{</span><span class="n">problem</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="p">}</span>
+        <span class="k">return</span> <span class="n">templates</span><span class="p">[</span><span class="n">style</span><span class="p">]</span>
+</code></pre></div>
+
+<p>协同机制：</p>
+<ol>
+<li>多样化初始推理</li>
+<li>交叉验证发现问题</li>
+<li>辩论迭代改进</li>
+<li>民主投票达成共识</li>
+</ol>
+</details>
+<p><strong>练习3.8：推理链可视化</strong>
+设计一个系统，将复杂的推理链（包括ToT和GoT）可视化展示。</p>
+<details>
+<summary>💡 提示</summary>
+<p>使用图形化表示，颜色编码表示状态，边的粗细表示概率。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span> <span class="nn">networkx</span> <span class="k">as</span> <span class="nn">nx</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="nn">plt</span>
+<span class="kn">from</span> <span class="nn">matplotlib.patches</span> <span class="kn">import</span> <span class="n">FancyBboxPatch</span>
+
+<span class="k">class</span> <span class="nc">ReasoningVisualizer</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">color_map</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s1">&#39;success&#39;</span><span class="p">:</span> <span class="s1">&#39;#90EE90&#39;</span><span class="p">,</span>
+            <span class="s1">&#39;failure&#39;</span><span class="p">:</span> <span class="s1">&#39;#FFB6C1&#39;</span><span class="p">,</span> 
+            <span class="s1">&#39;pending&#39;</span><span class="p">:</span> <span class="s1">&#39;#FFFFE0&#39;</span><span class="p">,</span>
+            <span class="s1">&#39;critical&#39;</span><span class="p">:</span> <span class="s1">&#39;#FFA500&#39;</span>
+        <span class="p">}</span>
+
+    <span class="k">def</span> <span class="nf">visualize_tot</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tree</span><span class="p">):</span>
+        <span class="n">G</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">DiGraph</span><span class="p">()</span>
+        <span class="n">pos</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">build_tree_layout</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">G</span><span class="p">)</span>
+
+        <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
+
+        <span class="c1"># 绘制节点</span>
+        <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">nodes</span><span class="p">():</span>
+            <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">pos</span><span class="p">[</span><span class="n">node</span><span class="p">]</span>
+            <span class="n">state</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">node</span><span class="p">][</span><span class="s1">&#39;state&#39;</span><span class="p">]</span>
+            <span class="n">color</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">color_map</span><span class="p">[</span><span class="n">state</span><span class="p">]</span>
+
+            <span class="c1"># 自定义节点样式</span>
+            <span class="n">box</span> <span class="o">=</span> <span class="n">FancyBboxPatch</span><span class="p">(</span>
+                <span class="p">(</span><span class="n">x</span><span class="o">-</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">y</span><span class="o">-</span><span class="mf">0.1</span><span class="p">),</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span>
+                <span class="n">boxstyle</span><span class="o">=</span><span class="s2">&quot;round,pad=0.02&quot;</span><span class="p">,</span>
+                <span class="n">facecolor</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
+                <span class="n">edgecolor</span><span class="o">=</span><span class="s1">&#39;black&#39;</span><span class="p">,</span>
+                <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span> <span class="k">if</span> <span class="n">state</span> <span class="o">==</span> <span class="s1">&#39;critical&#39;</span> <span class="k">else</span> <span class="mi">1</span>
+            <span class="p">)</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">add_patch</span><span class="p">(</span><span class="n">box</span><span class="p">)</span>
+
+            <span class="c1"># 添加文本</span>
+            <span class="n">text</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">node</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;text&#39;</span><span class="p">,</span> <span class="s1">&#39;&#39;</span><span class="p">)[:</span><span class="mi">20</span><span class="p">]</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s1">&#39;center&#39;</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s1">&#39;center&#39;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+
+        <span class="c1"># 绘制边</span>
+        <span class="k">for</span> <span class="n">edge</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">():</span>
+            <span class="n">x1</span><span class="p">,</span> <span class="n">y1</span> <span class="o">=</span> <span class="n">pos</span><span class="p">[</span><span class="n">edge</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
+            <span class="n">x2</span><span class="p">,</span> <span class="n">y2</span> <span class="o">=</span> <span class="n">pos</span><span class="p">[</span><span class="n">edge</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span>
+
+            <span class="n">probability</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">[</span><span class="n">edge</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;probability&#39;</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+            <span class="n">width</span> <span class="o">=</span> <span class="n">probability</span> <span class="o">*</span> <span class="mi">3</span>
+
+            <span class="n">ax</span><span class="o">.</span><span class="n">arrow</span><span class="p">(</span><span class="n">x1</span><span class="p">,</span> <span class="n">y1</span><span class="p">,</span> <span class="n">x2</span><span class="o">-</span><span class="n">x1</span><span class="p">,</span> <span class="n">y2</span><span class="o">-</span><span class="n">y1</span><span class="p">,</span>
+                    <span class="n">head_width</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">head_length</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
+                    <span class="n">fc</span><span class="o">=</span><span class="s1">&#39;gray&#39;</span><span class="p">,</span> <span class="n">ec</span><span class="o">=</span><span class="s1">&#39;gray&#39;</span><span class="p">,</span>
+                    <span class="n">linewidth</span><span class="o">=</span><span class="n">width</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.6</span><span class="p">)</span>
+
+        <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">&#39;off&#39;</span><span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;Tree-of-Thoughts Visualization&quot;</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">fig</span>
+
+    <span class="k">def</span> <span class="nf">visualize_got</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">graph</span><span class="p">):</span>
+        <span class="n">G</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+        <span class="c1"># 使用 spring 布局处理图结构</span>
+        <span class="n">pos</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">spring_layout</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">iterations</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+
+        <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
+
+        <span class="c1"># 检测并高亮循环</span>
+        <span class="n">cycles</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">nx</span><span class="o">.</span><span class="n">simple_cycles</span><span class="p">(</span><span class="n">G</span><span class="p">))</span>
+        <span class="n">cycle_edges</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">cycle</span> <span class="ow">in</span> <span class="n">cycles</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">cycle</span><span class="p">)):</span>
+                <span class="n">cycle_edges</span><span class="o">.</span><span class="n">add</span><span class="p">((</span><span class="n">cycle</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">cycle</span><span class="p">[(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="o">%</span><span class="nb">len</span><span class="p">(</span><span class="n">cycle</span><span class="p">)]))</span>
+
+        <span class="c1"># 绘制边</span>
+        <span class="k">for</span> <span class="n">edge</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">edge</span> <span class="ow">in</span> <span class="n">cycle_edges</span><span class="p">:</span>
+                <span class="n">nx</span><span class="o">.</span><span class="n">draw_networkx_edges</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">pos</span><span class="p">,</span> <span class="p">[</span><span class="n">edge</span><span class="p">],</span> 
+                                      <span class="n">edge_color</span><span class="o">=</span><span class="s1">&#39;red&#39;</span><span class="p">,</span>
+                                      <span class="n">width</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span>
+                                      <span class="n">arrowsize</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+                                      <span class="n">connectionstyle</span><span class="o">=</span><span class="s2">&quot;arc3,rad=0.1&quot;</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">nx</span><span class="o">.</span><span class="n">draw_networkx_edges</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">pos</span><span class="p">,</span> <span class="p">[</span><span class="n">edge</span><span class="p">],</span>
+                                      <span class="n">edge_color</span><span class="o">=</span><span class="s1">&#39;gray&#39;</span><span class="p">,</span>
+                                      <span class="n">width</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
+                                      <span class="n">arrowsize</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+
+        <span class="c1"># 绘制节点</span>
+        <span class="n">node_colors</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">color_map</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+            <span class="n">G</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">node</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;state&#39;</span><span class="p">,</span> <span class="s1">&#39;pending&#39;</span><span class="p">),</span> <span class="s1">&#39;#CCCCCC&#39;</span>
+        <span class="p">)</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">nodes</span><span class="p">()]</span>
+
+        <span class="n">nx</span><span class="o">.</span><span class="n">draw_networkx_nodes</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">pos</span><span class="p">,</span>
+                              <span class="n">node_color</span><span class="o">=</span><span class="n">node_colors</span><span class="p">,</span>
+                              <span class="n">node_size</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span>
+                              <span class="n">edgecolors</span><span class="o">=</span><span class="s1">&#39;black&#39;</span><span class="p">)</span>
+
+        <span class="c1"># 添加标签</span>
+        <span class="n">labels</span> <span class="o">=</span> <span class="p">{</span><span class="n">node</span><span class="p">:</span> <span class="n">G</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">node</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;label&#39;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">node</span><span class="p">))[:</span><span class="mi">10</span><span class="p">]</span> 
+                 <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">nodes</span><span class="p">()}</span>
+        <span class="n">nx</span><span class="o">.</span><span class="n">draw_networkx_labels</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">pos</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">font_size</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+
+        <span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;Graph-of-Thoughts Visualization&quot;</span><span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">&#39;off&#39;</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">fig</span>
+
+    <span class="k">def</span> <span class="nf">build_tree_layout</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tree</span><span class="p">,</span> <span class="n">G</span><span class="p">,</span> <span class="n">node</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">layer</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">node</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">node</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">root</span>
+
+        <span class="n">G</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> 
+                  <span class="n">state</span><span class="o">=</span><span class="n">node</span><span class="o">.</span><span class="n">state</span><span class="p">,</span>
+                  <span class="n">text</span><span class="o">=</span><span class="n">node</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+
+        <span class="n">pos</span> <span class="o">=</span> <span class="p">{</span><span class="n">node</span><span class="o">.</span><span class="n">id</span><span class="p">:</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)}</span>
+
+        <span class="n">children</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">get_children</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">children</span><span class="p">:</span>
+            <span class="n">width</span> <span class="o">=</span> <span class="mi">4</span> <span class="o">/</span> <span class="p">(</span><span class="n">layer</span> <span class="o">**</span> <span class="mf">0.5</span><span class="p">)</span>
+            <span class="n">start_x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">-</span> <span class="n">width</span> <span class="o">*</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">children</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+
+            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">child</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">children</span><span class="p">):</span>
+                <span class="n">child_x</span> <span class="o">=</span> <span class="n">start_x</span> <span class="o">+</span> <span class="n">i</span> <span class="o">*</span> <span class="n">width</span>
+                <span class="n">child_y</span> <span class="o">=</span> <span class="n">y</span> <span class="o">-</span> <span class="mi">1</span>
+
+                <span class="n">G</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">child</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+                          <span class="n">probability</span><span class="o">=</span><span class="n">child</span><span class="o">.</span><span class="n">probability</span><span class="p">)</span>
+
+                <span class="n">child_pos</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">build_tree_layout</span><span class="p">(</span>
+                    <span class="n">tree</span><span class="p">,</span> <span class="n">G</span><span class="p">,</span> <span class="n">child</span><span class="p">,</span> <span class="n">child_x</span><span class="p">,</span> <span class="n">child_y</span><span class="p">,</span> <span class="n">layer</span><span class="o">+</span><span class="mi">1</span>
+                <span class="p">)</span>
+                <span class="n">pos</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">child_pos</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">pos</span>
+</code></pre></div>
+
+<p>可视化特性：</p>
+<ol>
+<li>颜色编码表示节点状态</li>
+<li>边的粗细表示概率/重要性</li>
+<li>循环用红色高亮</li>
+<li>自动布局优化可读性</li>
+<li>支持ToT树形和GoT图形结构</li>
+</ol>
+</details>
+<h2 id="gotchas">常见陷阱与错误（Gotchas）</h2>
+<h3 id="1">1. 过度推理陷阱</h3>
+<p><strong>问题</strong>：强行要求模型进行不必要的推理步骤</p>
+<div class="codehilite"><pre><span></span><code>错误示例：
+&quot;What is 2+2? Let&#39;s think step by step:
+Step 1: Understand that 2 is a number...
+Step 2: Addition means combining...
+Step 3: ...&quot;
+</code></pre></div>
+
+<p><strong>解决方案</strong>：</p>
+<ul>
+<li>根据问题复杂度调整推理深度</li>
+<li>简单问题允许直接回答</li>
+<li>使用自适应推理深度</li>
+</ul>
+<h3 id="2">2. 推理链断裂</h3>
+<p><strong>问题</strong>：中间步骤之间逻辑不连贯</p>
+<div class="codehilite"><pre><span></span><code>断裂示例：
+Step 1: 计算周长需要知道所有边长
+Step 2: 面积是15平方米  # 突然跳到面积？
+Step 3: 所以周长是16米  # 如何得出的？
+</code></pre></div>
+
+<p><strong>解决方案</strong>：</p>
+<ul>
+<li>每步明确输入输出关系</li>
+<li>使用连接词保持连贯性</li>
+<li>实施步骤间验证</li>
+</ul>
+<h3 id="3">3. 循环推理</h3>
+<p><strong>问题</strong>：推理陷入循环，无法前进</p>
+<div class="codehilite"><pre><span></span><code>循环示例：
+A是B的原因 → B导致C → C又引起A → A是B的原因...
+</code></pre></div>
+
+<p><strong>解决方案</strong>：</p>
+<ul>
+<li>实施循环检测机制</li>
+<li>设置最大推理深度</li>
+<li>使用访问标记避免重复</li>
+</ul>
+<h3 id="4">4. 评估函数偏差</h3>
+<p><strong>问题</strong>：ToT/GoT的评估函数设计不当，导致错误路径</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 错误的评估函数</span>
+<span class="k">def</span> <span class="nf">evaluate</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>  <span class="c1"># 仅考虑长度？</span>
+</code></pre></div>
+
+<p><strong>解决方案</strong>：</p>
+<ul>
+<li>多维度综合评估</li>
+<li>基于历史数据调优权重</li>
+<li>定期验证评估准确性</li>
+</ul>
+<h3 id="5">5. 剪枝过度</h3>
+<p><strong>问题</strong>：过早剪枝导致错过正确答案</p>
+<div class="codehilite"><pre><span></span><code>过度剪枝：
+保留top-1 → 局部最优 → 错误答案
+</code></pre></div>
+
+<p><strong>解决方案</strong>：</p>
+<ul>
+<li>动态调整束宽</li>
+<li>保留一定随机性</li>
+<li>关键节点避免剪枝</li>
+</ul>
+<h2 id="_11">最佳实践检查清单</h2>
+<h3 id="_12">推理链设计</h3>
+<ul>
+<li>[ ] 选择适合问题复杂度的推理粒度</li>
+<li>[ ] 确保每个步骤都有明确的输入输出</li>
+<li>[ ] 实施中间结果验证机制</li>
+<li>[ ] 支持推理路径的分支与合并</li>
+<li>[ ] 包含错误检测和纠正机制</li>
+</ul>
+<h3 id="cot-prompt">CoT Prompt编写</h3>
+<ul>
+<li>[ ] 使用清晰的推理触发词</li>
+<li>[ ] 提供结构化的推理模板</li>
+<li>[ ] 包含领域特定的推理模式</li>
+<li>[ ] 设置合理的推理深度限制</li>
+<li>[ ] 添加输出格式说明</li>
+</ul>
+<h3 id="tree-of-thoughts">Tree-of-Thoughts实施</h3>
+<ul>
+<li>[ ] 设计合理的评估函数</li>
+<li>[ ] 实施有效的剪枝策略</li>
+<li>[ ] 支持回溯机制</li>
+<li>[ ] 控制搜索宽度和深度</li>
+<li>[ ] 记录搜索路径用于分析</li>
+</ul>
+<h3 id="graph-of-thoughts">Graph-of-Thoughts应用</h3>
+<ul>
+<li>[ ] 实施循环检测算法</li>
+<li>[ ] 设置循环次数限制</li>
+<li>[ ] 支持多路径并行探索</li>
+<li>[ ] 处理节点间的复杂依赖</li>
+<li>[ ] 优化图遍历算法</li>
+</ul>
+<h3 id="_13">性能优化</h3>
+<ul>
+<li>[ ] 监控推理链长度和token使用</li>
+<li>[ ] 实施推理链压缩算法</li>
+<li>[ ] 缓存中间推理结果</li>
+<li>[ ] 并行处理独立推理分支</li>
+<li>[ ] 定期评估推理质量</li>
+</ul>
+<h3 id="_14">评估与测试</h3>
+<ul>
+<li>[ ] 建立推理质量评估指标</li>
+<li>[ ] 实施A/B测试框架</li>
+<li>[ ] 收集失败案例分析</li>
+<li>[ ] 监控推理效率指标</li>
+<li>[ ] 定期更新评估函数</li>
+</ul>
+<h3 id="_15">文档与维护</h3>
+<ul>
+<li>[ ] 记录推理模板设计决策</li>
+<li>[ ] 维护典型推理路径示例</li>
+<li>[ ] 建立问题-策略映射表</li>
+<li>[ ] 记录性能优化历史</li>
+<li>[ ] 保持推理链可视化工具</li>
 </ul>
             </article>
             

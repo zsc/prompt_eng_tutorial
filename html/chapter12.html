@@ -178,8 +178,9 @@
 <p>在人工智能快速发展的今天，模型已不再局限于单一的文本处理。多模态大语言模型（Multimodal LLMs）能够同时理解和处理文本、图像、音频等多种信息形式，这为prompt工程带来了全新的维度和挑战。本章将深入探讨如何设计高效的多模态prompt，实现跨模态的信息理解与推理，特别是如何构建视觉推理链（Visual Chain-of-Thought）来解决复杂的多模态任务。</p>
 <h2 id="121">12.1 多模态基础理论</h2>
 <h3 id="1211">12.1.1 跨模态表示学习</h3>
-<p>多模态模型的核心在于将不同模态的信息映射到统一的表示空间。这个过程涉及到复杂的特征提取和对齐机制。</p>
+<p>多模态模型的核心在于将不同模态的信息映射到统一的表示空间。这个过程涉及到复杂的特征提取和对齐机制。理解这一机制对于设计有效的多模态prompt至关重要。</p>
 <p><strong>模态编码器架构</strong></p>
+<p>现代多模态系统通常采用独立编码器架构，每个模态都有专门优化的编码器：</p>
 <div class="codehilite"><pre><span></span><code>文本输入 ──→ [文本编码器] ──→ 文本特征
                                ↓
 图像输入 ──→ [视觉编码器] ──→ 跨模态融合 ──→ 统一表示
@@ -187,16 +188,39 @@
 音频输入 ──→ [音频编码器] ──→ 音频特征
 </code></pre></div>
 
+<p>文本编码器通常基于Transformer架构，如BERT或GPT系列，将文本序列转换为高维向量表示。视觉编码器多采用Vision Transformer (ViT)或卷积神经网络(CNN)，将图像分割成patches或通过卷积层提取特征。音频编码器则常使用频谱图表示，通过类似图像的方式处理，或使用专门的波形编码器如Wav2Vec。</p>
 <p>在数学上，我们可以将这个过程表示为：</p>
 <p>$$h_{unified} = f_{fusion}(E_{text}(x_{text}), E_{vision}(x_{image}), E_{audio}(x_{audio}))$$
-其中，$E_*$ 表示各模态的编码器，$f_{fusion}$ 是融合函数。</p>
+其中，$E_*$ 表示各模态的编码器，$f_{fusion}$ 是融合函数。融合函数的设计直接影响模型的多模态理解能力。常见的融合策略包括：</p>
+<ul>
+<li><strong>拼接融合(Concatenation)</strong>：$h_{unified} = [h_{text}; h_{vision}; h_{audio}]$</li>
+<li><strong>加权求和(Weighted Sum)</strong>：$h_{unified} = \alpha h_{text} + \beta h_{vision} + \gamma h_{audio}$</li>
+<li><strong>注意力融合(Attention-based)</strong>：使用多头注意力机制动态融合不同模态</li>
+</ul>
+<p><strong>维度对齐挑战</strong></p>
+<p>不同模态的原始特征维度差异巨大。文本可能是离散的token序列，图像是连续的像素矩阵，音频是时间序列信号。统一这些异构数据需要精心设计的投影层：
+$$h_{text}' = W_{text} \cdot h_{text} + b_{text}$$
+$$h_{vision}' = W_{vision} \cdot h_{vision} + b_{vision}$$
+$$h_{audio}' = W_{audio} \cdot h_{audio} + b_{audio}$$
+其中$W_*$和$b_*$是可学习的投影参数，将各模态特征投影到相同维度的共享空间。</p>
 <h3 id="1212">12.1.2 对齐机制与损失函数</h3>
-<p>跨模态对齐的目标是让语义相关的不同模态表示在向量空间中彼此接近。常用的对齐损失包括：</p>
-<p><strong>对比学习损失（Contrastive Loss）</strong>：
-$$L_{contrast} = -\log\frac{\exp(sim(v_i, t_i)/\tau)}{\sum_{j=1}^N \exp(sim(v_i, t_j)/\tau)}$$</p>
-<p>其中，$v_i$ 和 $t_i$ 分别表示第i个图像和文本的表示，$sim(\cdot)$ 是相似度函数，$\tau$ 是温度参数。</p>
+<p>跨模态对齐的目标是让语义相关的不同模态表示在向量空间中彼此接近。这种对齐不仅发生在全局层面，还需要在局部特征上建立精确的对应关系。</p>
+<p><strong>对比学习损失（Contrastive Loss）</strong></p>
+<p>对比学习是多模态预训练的核心技术，通过拉近配对样本、推远非配对样本来学习对齐的表示：
+$$L_{contrast} = -\log\frac{\exp(sim(v_i, t_i)/\tau)}{\sum_{j=1}^N \exp(sim(v_i, t_j)/\tau)}$$
+其中，$v_i$ 和 $t_i$ 分别表示第i个图像和文本的表示，$sim(\cdot)$ 是相似度函数（通常使用余弦相似度），$\tau$ 是温度参数，控制分布的尖锐程度。</p>
+<p><strong>三元组损失（Triplet Loss）</strong></p>
+<p>三元组损失通过锚点(anchor)、正样本(positive)和负样本(negative)的相对距离来学习：
+$$L_{triplet} = \max(0, d(a, p) - d(a, n) + \alpha)$$
+其中$d(\cdot)$是距离函数，$\alpha$是margin参数。这种损失函数特别适合细粒度的模态对齐任务。</p>
+<p><strong>互信息最大化（Mutual Information Maximization）</strong></p>
+<p>基于信息论的对齐方法通过最大化不同模态间的互信息来实现语义对齐：
+$$I(X;Y) = \sum_{x,y} p(x,y) \log\frac{p(x,y)}{p(x)p(y)}$$</p>
+<p>这种方法能够捕获更复杂的非线性关系，但计算成本较高。</p>
 <h3 id="1213">12.1.3 注意力机制在多模态中的应用</h3>
-<p>跨模态注意力允许模型在处理一种模态时，选择性地关注另一种模态的相关部分：</p>
+<p>跨模态注意力机制是实现精确模态交互的关键技术，它允许模型在处理一种模态时，选择性地关注另一种模态的相关部分。</p>
+<p><strong>基础跨模态注意力</strong></p>
+<p>标准的跨模态注意力计算遵循缩放点积注意力公式：</p>
 <div class="codehilite"><pre><span></span><code>Q (Query):  来自文本的查询向量
 K (Key):    来自图像的键向量  
 V (Value):  来自图像的值向量
@@ -205,10 +229,33 @@ Cross-Attention = softmax(QK^T/√d_k)V
 </code></pre></div>
 
 <p>这种机制使得模型能够建立细粒度的跨模态关联，例如将文本中的"红色的车"与图像中对应的视觉区域对齐。</p>
+<p><strong>双向跨模态注意力</strong></p>
+<p>实际应用中，往往需要双向的注意力机制来实现更充分的模态交互：</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 文本到视觉的注意力</span>
+<span class="n">text_to_vision</span> <span class="o">=</span> <span class="n">CrossAttention</span><span class="p">(</span><span class="n">Q</span><span class="o">=</span><span class="n">text_features</span><span class="p">,</span> <span class="n">K</span><span class="o">=</span><span class="n">vision_features</span><span class="p">,</span> <span class="n">V</span><span class="o">=</span><span class="n">vision_features</span><span class="p">)</span>
+
+<span class="c1"># 视觉到文本的注意力  </span>
+<span class="n">vision_to_text</span> <span class="o">=</span> <span class="n">CrossAttention</span><span class="p">(</span><span class="n">Q</span><span class="o">=</span><span class="n">vision_features</span><span class="p">,</span> <span class="n">K</span><span class="o">=</span><span class="n">text_features</span><span class="p">,</span> <span class="n">V</span><span class="o">=</span><span class="n">text_features</span><span class="p">)</span>
+
+<span class="c1"># 融合双向信息</span>
+<span class="n">fused_features</span> <span class="o">=</span> <span class="n">fusion_layer</span><span class="p">([</span><span class="n">text_to_vision</span><span class="p">,</span> <span class="n">vision_to_text</span><span class="p">])</span>
+</code></pre></div>
+
+<p><strong>多层级注意力架构</strong></p>
+<p>现代多模态模型通常采用多层级的注意力架构，在不同抽象层次上建立跨模态连接：</p>
+<div class="codehilite"><pre><span></span><code>低层特征 ──→ [局部注意力] ──→ 细节对齐（如词-像素）
+    ↓                           ↓
+中层特征 ──→ [区域注意力] ──→ 语义对齐（如短语-对象）
+    ↓                           ↓
+高层特征 ──→ [全局注意力] ──→ 概念对齐（如句子-场景）
+</code></pre></div>
+
+<p>这种层级化设计使得模型能够同时捕获细粒度的局部对应和高层次的语义关联。</p>
 <h2 id="122-prompt">12.2 视觉-语言模型的Prompt设计</h2>
 <h3 id="1221-prompt">12.2.1 图像理解prompt模式</h3>
-<p>在设计视觉-语言prompt时，关键是提供清晰的视觉分析框架：</p>
-<p><strong>基础描述模式</strong>：</p>
+<p>在设计视觉-语言prompt时，关键是提供清晰的视觉分析框架，引导模型系统地处理视觉信息。不同的任务需要不同层次的视觉理解策略。</p>
+<p><strong>基础描述模式</strong></p>
+<p>这是最直接的视觉理解prompt，适用于一般性的图像描述任务：</p>
 <div class="codehilite"><pre><span></span><code><span class="k">[图像]</span>
 <span class="na">请描述这张图片，包括：</span>
 
@@ -218,62 +265,335 @@ Cross-Attention = softmax(QK^T/√d_k)V
 <span class="na">4. 整体氛围或情绪</span>
 </code></pre></div>
 
-<p><strong>结构化分析模式</strong>：</p>
+<p>这种模式的优势在于其开放性，允许模型自由表达观察到的内容。但对于需要特定信息的任务，更结构化的方法会更有效。</p>
+<p><strong>结构化分析模式</strong></p>
+<p>当需要系统化的视觉信息提取时，结构化prompt能确保输出的一致性和完整性：</p>
 <div class="codehilite"><pre><span></span><code><span class="k">[图像]</span>
 <span class="na">请按以下结构分析图像：</span>
 <span class="na">{</span>
-<span class="w">  </span><span class="na">&quot;objects&quot;</span><span class="o">:</span><span class="w"> </span><span class="s">[对象列表及属性],</span>
-<span class="w">  </span><span class="na">&quot;relationships&quot;</span><span class="o">:</span><span class="w"> </span><span class="s">[对象间的空间关系],</span>
-<span class="w">  </span><span class="na">&quot;scene&quot;</span><span class="o">:</span><span class="w"> </span><span class="s">&quot;场景类型&quot;,</span>
-<span class="w">  </span><span class="na">&quot;activities&quot;</span><span class="o">:</span><span class="w"> </span><span class="s">[正在发生的活动]</span>
+<span class="w">  </span><span class="na">&quot;objects&quot;</span><span class="o">:</span><span class="w"> </span><span class="s">[</span>
+<span class="w">    </span><span class="na">{&quot;name&quot;</span><span class="o">:</span><span class="w"> </span><span class="s">&quot;对象名&quot;, &quot;position&quot;: &quot;位置&quot;, &quot;attributes&quot;: {...}}</span>
+<span class="w">  </span><span class="na">],</span>
+<span class="w">  </span><span class="na">&quot;relationships&quot;</span><span class="o">:</span><span class="w"> </span><span class="s">[</span>
+<span class="w">    </span><span class="na">{&quot;subject&quot;</span><span class="o">:</span><span class="w"> </span><span class="s">&quot;主体&quot;, &quot;relation&quot;: &quot;关系类型&quot;, &quot;object&quot;: &quot;客体&quot;}</span>
+<span class="w">  </span><span class="na">],</span>
+<span class="w">  </span><span class="na">&quot;scene&quot;</span><span class="o">:</span><span class="w"> </span><span class="s">{</span>
+<span class="w">    </span><span class="na">&quot;type&quot;</span><span class="o">:</span><span class="w"> </span><span class="s">&quot;场景类型&quot;,</span>
+<span class="w">    </span><span class="na">&quot;setting&quot;</span><span class="o">:</span><span class="w"> </span><span class="s">&quot;室内/室外&quot;,</span>
+<span class="w">    </span><span class="na">&quot;time_of_day&quot;</span><span class="o">:</span><span class="w"> </span><span class="s">&quot;时间推测&quot;</span>
+<span class="w">  </span><span class="na">},</span>
+<span class="w">  </span><span class="na">&quot;activities&quot;</span><span class="o">:</span><span class="w"> </span><span class="s">[</span>
+<span class="w">    </span><span class="na">{&quot;action&quot;</span><span class="o">:</span><span class="w"> </span><span class="s">&quot;动作&quot;, &quot;participants&quot;: [&quot;参与者&quot;]}</span>
+<span class="w">  </span><span class="na">],</span>
+<span class="w">  </span><span class="na">&quot;technical_details&quot;</span><span class="o">:</span><span class="w"> </span><span class="s">{</span>
+<span class="w">    </span><span class="na">&quot;composition&quot;</span><span class="o">:</span><span class="w"> </span><span class="s">&quot;构图分析&quot;,</span>
+<span class="w">    </span><span class="na">&quot;perspective&quot;</span><span class="o">:</span><span class="w"> </span><span class="s">&quot;视角&quot;,</span>
+<span class="w">    </span><span class="na">&quot;depth&quot;</span><span class="o">:</span><span class="w"> </span><span class="s">&quot;景深特征&quot;</span>
+<span class="w">  </span><span class="na">}</span>
 <span class="na">}</span>
 </code></pre></div>
 
+<p><strong>层次化分析模式</strong></p>
+<p>对于复杂图像，采用由粗到细的层次化分析策略效果更好：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">[复杂图像]</span>
+
+<span class="na">第一层 - 全局理解：</span>
+
+<span class="na">- 图像类型（照片/插画/图表等）</span>
+<span class="na">- 主题概括（一句话描述）</span>
+
+<span class="na">第二层 - 区域分析：</span>
+
+<span class="na">- 前景要素</span>
+<span class="na">- 中景要素  </span>
+<span class="na">- 背景要素</span>
+
+<span class="na">第三层 - 细节捕获：</span>
+
+<span class="na">- 文字信息（如有）</span>
+<span class="na">- 细微特征</span>
+<span class="na">- 隐含信息推理</span>
+</code></pre></div>
+
 <h3 id="1222-prompt">12.2.2 视觉问答的prompt优化</h3>
-<p>对于视觉问答任务，prompt需要引导模型建立图像内容与问题之间的联系：</p>
-<p><strong>渐进式推理prompt</strong>：</p>
+<p>视觉问答(VQA)任务要求模型不仅理解图像，还要准确理解问题并找到相关的视觉证据。有效的prompt设计可以显著提升VQA性能。</p>
+<p><strong>渐进式推理prompt</strong></p>
+<p>通过分解复杂问题为多个推理步骤，提高答案的准确性：</p>
 <div class="codehilite"><pre><span></span><code><span class="k">[图像]</span>
 <span class="na">问题：图中有多少人在户外用餐？</span>
 
 <span class="na">让我们一步步分析：</span>
 
 <span class="na">1. 首先识别场景类型（室内/户外）</span>
+<span class="w">   </span><span class="na">→ 观察：天空可见，有自然光，确认为户外</span>
+
 <span class="na">2. 定位所有人物</span>
+<span class="w">   </span><span class="na">→ 发现：左侧2人，右侧3人，远处1人</span>
+
 <span class="na">3. 判断每个人是否在用餐</span>
+<span class="w">   </span><span class="na">→ 左侧2人：有餐具和食物 ✓</span>
+<span class="w">   </span><span class="na">→ 右侧3人：在交谈，无餐具 ✗</span>
+<span class="w">   </span><span class="na">→ 远处1人：站立行走 ✗</span>
+
 <span class="na">4. 统计符合条件的人数</span>
+<span class="w">   </span><span class="na">→ 答案：2人</span>
+</code></pre></div>
+
+<p><strong>证据定位prompt</strong></p>
+<p>引导模型明确指出支持答案的视觉证据：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">[图像]</span>
+<span class="na">问题：这个场景的季节是什么？</span>
+
+<span class="na">请提供答案并指出视觉证据：</span>
+
+<span class="na">1. 答案：[季节]</span>
+<span class="na">2. 支持证据：</span>
+<span class="w">   </span><span class="na">- 证据1：[具体视觉特征]及其位置</span>
+<span class="w">   </span><span class="na">- 证据2：[另一个特征]及其含义</span>
+<span class="w">   </span><span class="na">- 证据3：[补充特征]</span>
+<span class="na">3. 置信度：[高/中/低]及原因</span>
+</code></pre></div>
+
+<p><strong>对比分析prompt</strong></p>
+<p>对于需要细微区分的VQA任务：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">[图像]</span>
+<span class="na">问题：这是真实照片还是AI生成的图像？</span>
+
+<span class="na">分析框架：</span>
+
+<span class="na">1. 检查物理一致性</span>
+<span class="w">   </span><span class="na">- 光照是否自然统一</span>
+<span class="w">   </span><span class="na">- 阴影方向是否一致</span>
+<span class="w">   </span><span class="na">- 反射是否符合物理规律</span>
+
+<span class="na">2. 检查细节真实性</span>
+<span class="w">   </span><span class="na">- 纹理细节是否自然</span>
+<span class="w">   </span><span class="na">- 边缘过渡是否平滑</span>
+<span class="w">   </span><span class="na">- 有无不自然的重复模式</span>
+
+<span class="na">3. 检查语义合理性</span>
+<span class="w">   </span><span class="na">- 对象比例是否正常</span>
+<span class="w">   </span><span class="na">- 空间关系是否合理</span>
+<span class="w">   </span><span class="na">- 场景逻辑是否通顺</span>
+
+<span class="na">结论：基于以上分析...</span>
 </code></pre></div>
 
 <h3 id="1223">12.2.3 图像生成指导</h3>
-<p>虽然本章主要讨论理解任务，但反向的prompt（文本到图像）同样重要：</p>
-<p><strong>详细描述模式</strong>：</p>
+<p>虽然本章主要讨论理解任务，但反向的prompt（文本到图像）同样重要。精确的生成prompt能够显著提升生成质量。</p>
+<p><strong>详细描述模式</strong></p>
+<p>通过全面的描述确保生成结果符合预期：</p>
 <div class="codehilite"><pre><span></span><code>生成一张图片：
-主体：一只橙色的猫
-姿势：坐在窗台上，侧身望向窗外
-环境：温暖的午后阳光，窗外有樱花树
-风格：水彩画风格，柔和的色调
-构图：三分法则，猫占据左侧三分之一
+主体：一只橙色的虎斑猫
+姿势：优雅地坐在窗台上，侧身望向窗外，尾巴自然垂下
+环境：温暖的午后阳光透过窗户，窗外有粉色樱花树
+风格：水彩画风格，柔和的色调，略带朦胧感
+构图：三分法则，猫占据左侧三分之一，窗外景色占右侧
+细节：猫眼反射窗外的光，毛发有光泽，窗台有细微的灰尘颗粒
+氛围：宁静、温馨、略带诗意
+</code></pre></div>
+
+<p><strong>参数化生成模式</strong></p>
+<p>使用参数化的方式精确控制生成的各个方面：</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="s">&quot;subject&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="s">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;cat&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;breed&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;虎斑&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;color&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;橙色为主，带深色条纹&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;pose&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;坐姿，45度侧面&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;expression&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;专注凝视&quot;</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="s">&quot;environment&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="s">&quot;location&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;室内窗台&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;lighting&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;自然光，金色时刻&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;background&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;虚化的樱花树&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;season&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;春季&quot;</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="s">&quot;style&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="s">&quot;artistic_style&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;水彩画&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;color_palette&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;暖色调为主&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;texture&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;柔和笔触&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;mood&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;温馨宁静&quot;</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="s">&quot;technical&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="s">&quot;aspect_ratio&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;16:9&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;composition&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;rule_of_thirds&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;focus&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;猫为焦点，背景柔焦&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;quality&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;high_detail&quot;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>负面提示增强</strong></p>
+<p>通过明确指出不想要的元素来提升生成质量：</p>
+<div class="codehilite"><pre><span></span><code>生成内容：[主要描述]
+
+避免以下元素：
+
+- 不要卡通化或过度简化
+- 不要过饱和的颜色
+- 不要不自然的姿势
+- 不要多余的装饰元素
+- 不要文字或水印
+- 不要模糊或像素化
 </code></pre></div>
 
 <h2 id="123-prompt">12.3 音频-文本Prompt策略</h2>
+<p>音频模态包含丰富的信息层次：语音内容、音调情感、环境声音、音乐元素等。有效的音频prompt需要针对不同的音频类型和任务目标进行优化。</p>
 <h3 id="1231">12.3.1 语音识别增强</h3>
-<p>在处理语音转文本时，可以通过prompt提供上下文信息来提高识别准确率：</p>
+<p>在处理语音转文本时，上下文信息和领域知识可以显著提高识别准确率，特别是在处理专业术语、口音或噪声环境时。</p>
+<p><strong>基础语音识别prompt</strong></p>
 <div class="codehilite"><pre><span></span><code><span class="k">[音频输入]</span>
 <span class="na">上下文：这是一段关于量子计算的技术讲座</span>
-<span class="na">说话人：物理学教授</span>
-<span class="na">预期术语：qubit, entanglement, superposition</span>
+<span class="na">说话人：物理学教授，英式口音</span>
+<span class="na">预期术语：qubit, entanglement, superposition, decoherence</span>
+<span class="na">环境：大学讲堂，有轻微回声</span>
 <span class="na">请转录并标注专业术语</span>
 </code></pre></div>
 
-<h3 id="1232">12.3.2 音乐理解与分析</h3>
-<p>对于音乐分析任务，prompt需要引导模型关注不同的音乐维度：</p>
-<div class="codehilite"><pre><span></span><code><span class="k">[音频片段]</span>
-<span class="na">请分析这段音乐：</span>
+<p><strong>多说话人识别</strong></p>
+<p>当音频包含多个说话人时，需要更复杂的prompt策略：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">[多人对话音频]</span>
 
-<span class="na">- 曲式结构（intro, verse, chorus等）</span>
-<span class="na">- 主要乐器及其演奏模式</span>
-<span class="na">- 节奏型（BPM, 拍号）</span>
-<span class="na">- 和声进行</span>
-<span class="na">- 情绪与风格标签</span>
+<span class="na">任务：转录并区分说话人</span>
+<span class="na">预处理步骤：</span>
+
+<span class="na">1. 声纹特征提取</span>
+<span class="w">   </span><span class="na">- 识别不同的音色和语调</span>
+<span class="w">   </span><span class="na">- 建立说话人特征档案</span>
+
+<span class="na">2. 对话结构分析</span>
+<span class="w">   </span><span class="na">- 检测话轮转换点</span>
+<span class="w">   </span><span class="na">- 识别打断和重叠</span>
+
+<span class="na">3. 输出格式：</span>
+<span class="w">   </span><span class="na">Speaker A</span><span class="o">:</span><span class="w"> </span><span class="s">[时间戳] 内容</span>
+<span class="w">   </span><span class="na">Speaker B</span><span class="o">:</span><span class="w"> </span><span class="s">[时间戳] 内容</span>
+<span class="w">   </span><span class="na">[重叠]</span><span class="o">:</span><span class="w"> </span><span class="s">多人同时说话的部分</span>
+
+<span class="na">4. 元信息标注：</span>
+<span class="w">   </span><span class="na">- [笑声]、[停顿]、[不清晰]</span>
+<span class="w">   </span><span class="na">- 情绪标记：[激动]、[疑惑]</span>
+</code></pre></div>
+
+<p><strong>噪声环境下的增强识别</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">[含噪声的语音]</span>
+
+<span class="na">噪声处理策略：</span>
+
+<span class="na">1. 噪声类型识别</span>
+<span class="w">   </span><span class="na">- 背景音乐：降低音乐频段权重</span>
+<span class="w">   </span><span class="na">- 交通噪声：使用带通滤波</span>
+<span class="w">   </span><span class="na">- 人群噪声：聚焦主要说话人</span>
+
+<span class="na">2. 上下文增强</span>
+<span class="w">   </span><span class="na">基于已识别内容预测可能的词汇：</span>
+
+<span class="w">   </span><span class="na">- 语法约束：利用语言模型</span>
+<span class="w">   </span><span class="na">- 主题约束：基于领域词汇表</span>
+<span class="w">   </span><span class="na">- 连贯性检查：验证语义连续性</span>
+
+<span class="na">3. 置信度标注</span>
+<span class="w">   </span><span class="na">高置信度：正常文本</span>
+<span class="w">   </span><span class="na">中置信度：[可能是：word1|word2]</span>
+<span class="w">   </span><span class="na">低置信度：[不确定：___]</span>
+</code></pre></div>
+
+<h3 id="1232">12.3.2 音乐理解与分析</h3>
+<p>音乐分析需要同时处理多个音乐维度，从低层的声学特征到高层的音乐结构和情感表达。</p>
+<p><strong>综合音乐分析prompt</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">[音频片段]</span>
+
+<span class="na">请进行多层次音乐分析：</span>
+
+<span class="c1">## 声学层面</span>
+
+<span class="na">- 音高范围：最低音到最高音</span>
+<span class="na">- 动态范围：pp到ff的变化</span>
+<span class="na">- 频谱特征：主要频段分布</span>
+<span class="na">- 音色特征：明亮度、粗糙度</span>
+
+<span class="c1">## 节奏层面</span>
+
+<span class="na">- 速度：BPM及变化</span>
+<span class="na">- 拍号：如4/4, 3/4, 6/8</span>
+<span class="na">- 节奏型：特征节奏pattern</span>
+<span class="na">- 律动感：straight/swing/shuffle</span>
+
+<span class="c1">## 和声层面</span>
+
+<span class="na">- 调性：主调及转调</span>
+<span class="na">- 和弦进行：如I-V-vi-IV</span>
+<span class="na">- 和声节奏：和弦变化频率</span>
+<span class="na">- 调式特征：大调/小调/调式</span>
+
+<span class="c1">## 结构层面</span>
+
+<span class="na">- 曲式：[Intro]-[Verse]-[Chorus]-[Bridge]-[Outro]</span>
+<span class="na">- 段落长度：各部分小节数</span>
+<span class="na">- 重复模式：循环和变奏</span>
+<span class="na">- 张力曲线：高潮点位置</span>
+
+<span class="c1">## 表现层面</span>
+
+<span class="na">- 情绪标签：欢快/忧郁/激昂/平静</span>
+<span class="na">- 风格分类：流派及子流派</span>
+<span class="na">- 年代特征：制作风格时期</span>
+<span class="na">- 文化背景：地域或文化特色</span>
+</code></pre></div>
+
+<p><strong>乐器识别与分离</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">[复杂编配的音乐]</span>
+
+<span class="na">任务：识别并分析各乐器声部</span>
+
+<span class="na">1. 乐器清单：</span>
+<span class="w">   </span><span class="na">逐一列出听到的乐器</span>
+
+<span class="w">   </span><span class="na">- 旋律乐器：[主奏/独奏乐器]</span>
+<span class="w">   </span><span class="na">- 和声乐器：[伴奏乐器]</span>
+<span class="w">   </span><span class="na">- 节奏乐器：[打击乐器]</span>
+<span class="w">   </span><span class="na">- 低音乐器：[贝斯类]</span>
+
+<span class="na">2. 声部分析：</span>
+<span class="w">   </span><span class="na">每个乐器的功能和特征</span>
+
+<span class="w">   </span><span class="na">- 演奏技法：连奏/断奏/滑音等</span>
+<span class="w">   </span><span class="na">- 音域使用：活动范围</span>
+<span class="w">   </span><span class="na">- 节奏角色：主导/支撑/装饰</span>
+
+<span class="na">3. 混音特征：</span>
+<span class="w">   </span><span class="na">- 声像定位：左中右分布</span>
+<span class="w">   </span><span class="na">- 层次关系：前景/中景/背景</span>
+<span class="w">   </span><span class="na">- 效果处理：混响/延迟/失真</span>
+</code></pre></div>
+
+<p><strong>情感与语义分析</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">[音乐片段]</span>
+
+<span class="na">深度情感分析：</span>
+
+<span class="na">1. 基础情感维度</span>
+<span class="w">   </span><span class="na">- Valence（效价）：积极 ←→ 消极</span>
+<span class="w">   </span><span class="na">- Arousal（唤醒度）：平静 ←→ 激动</span>
+<span class="w">   </span><span class="na">- Dominance（支配感）：顺从 ←→ 支配</span>
+
+<span class="na">2. 音乐要素与情感映射</span>
+<span class="w">   </span><span class="na">- 速度快 → 唤醒度高</span>
+<span class="w">   </span><span class="na">- 大调 → 效价偏积极</span>
+<span class="w">   </span><span class="na">- 音量强 → 支配感强</span>
+
+<span class="na">3. 叙事性分析</span>
+<span class="w">   </span><span class="na">- 情绪发展轨迹</span>
+<span class="w">   </span><span class="na">- 转折点识别</span>
+<span class="w">   </span><span class="na">- 整体情感弧线</span>
+
+<span class="na">4. 适用场景推荐</span>
+<span class="w">   </span><span class="na">基于分析结果，适合用于：</span>
+
+<span class="w">   </span><span class="na">- 具体场景（运动/学习/放松）</span>
+<span class="w">   </span><span class="na">- 媒体配乐（电影/游戏/广告）</span>
+<span class="w">   </span><span class="na">- 情绪调节（提神/助眠/减压）</span>
 </code></pre></div>
 
 <h2 id="124">12.4 跨模态协同与融合策略</h2>

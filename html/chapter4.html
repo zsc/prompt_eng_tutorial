@@ -605,6 +605,1770 @@ flattened_list = [
 <span class="l l-Scalar l-Scalar-Plain">下一次迭代策略：</span>
 <span class="l l-Scalar l-Scalar-Plain">基于 iteration_history 和 累积知识，决定下一步操作</span>
 </code></pre></div>
+
+<h2 id="44-prompt_1">4.4 函数抽象与模块化prompt</h2>
+<h3 id="prompt_1">Prompt函数的定义与调用</h3>
+<p>将可复用的prompt逻辑封装为"函数"：</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 定义prompt函数</span>
+<span class="n">FUNCTION</span> <span class="n">classify_sentiment</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+    <span class="n">INPUT</span><span class="p">:</span> <span class="n">text</span> <span class="p">(</span><span class="n">string</span><span class="p">)</span>
+    <span class="n">PROCESS</span><span class="p">:</span>
+
+        <span class="mf">1.</span> <span class="n">识别情感词汇</span>
+        <span class="mf">2.</span> <span class="n">分析语气强度</span>
+        <span class="mf">3.</span> <span class="n">考虑否定词影响</span>
+        <span class="mf">4.</span> <span class="n">综合判断</span>
+    <span class="n">OUTPUT</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;sentiment&quot;</span><span class="p">:</span> <span class="s2">&quot;positive|negative|neutral&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;confidence&quot;</span><span class="p">:</span> <span class="mf">0.0</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span>
+        <span class="s2">&quot;keywords&quot;</span><span class="p">:</span> <span class="p">[]</span>
+    <span class="p">}</span>
+<span class="n">END</span> <span class="n">FUNCTION</span>
+
+<span class="c1"># 调用示例</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">classify_sentiment</span><span class="p">(</span><span class="s2">&quot;这个产品真的很棒！&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="prompt_2">参数化prompt模板</h3>
+<p>支持灵活的参数传递：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">FUNCTION</span> <span class="n">analyze_code</span><span class="p">(</span>
+    <span class="n">code</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">language</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;python&quot;</span><span class="p">,</span>
+    <span class="n">focus_areas</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;security&quot;</span><span class="p">,</span> <span class="s2">&quot;performance&quot;</span><span class="p">],</span>
+    <span class="n">severity_threshold</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;medium&quot;</span>
+<span class="p">):</span>
+    <span class="c1"># 参数验证</span>
+    <span class="n">ASSERT</span> <span class="n">language</span> <span class="n">IN</span> <span class="p">[</span><span class="s2">&quot;python&quot;</span><span class="p">,</span> <span class="s2">&quot;java&quot;</span><span class="p">,</span> <span class="s2">&quot;javascript&quot;</span><span class="p">,</span> <span class="s2">&quot;go&quot;</span><span class="p">]</span>
+    <span class="n">ASSERT</span> <span class="n">severity_threshold</span> <span class="n">IN</span> <span class="p">[</span><span class="s2">&quot;low&quot;</span><span class="p">,</span> <span class="s2">&quot;medium&quot;</span><span class="p">,</span> <span class="s2">&quot;high&quot;</span><span class="p">]</span>
+
+    <span class="c1"># 动态构建分析规则</span>
+    <span class="n">rules</span> <span class="o">=</span> <span class="n">load_rules</span><span class="p">(</span><span class="n">language</span><span class="p">,</span> <span class="n">focus_areas</span><span class="p">)</span>
+
+    <span class="c1"># 执行分析</span>
+    <span class="n">issues</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">FOR</span> <span class="n">rule</span> <span class="n">IN</span> <span class="n">rules</span><span class="p">:</span>
+        <span class="n">IF</span> <span class="n">rule</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">code</span><span class="p">)</span> <span class="n">AND</span> <span class="n">rule</span><span class="o">.</span><span class="n">severity</span> <span class="o">&gt;=</span> <span class="n">severity_threshold</span><span class="p">:</span>
+            <span class="n">issues</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">rule</span><span class="o">.</span><span class="n">format_issue</span><span class="p">())</span>
+
+    <span class="n">RETURN</span> <span class="p">{</span>
+        <span class="s2">&quot;language&quot;</span><span class="p">:</span> <span class="n">language</span><span class="p">,</span>
+        <span class="s2">&quot;issues&quot;</span><span class="p">:</span> <span class="n">issues</span><span class="p">,</span>
+        <span class="s2">&quot;summary&quot;</span><span class="p">:</span> <span class="n">generate_summary</span><span class="p">(</span><span class="n">issues</span><span class="p">)</span>
+    <span class="p">}</span>
+<span class="n">END</span> <span class="n">FUNCTION</span>
+</code></pre></div>
+
+<h3 id="_18">高阶函数与函数组合</h3>
+<p>Prompt函数可以接受其他函数作为参数：</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 高阶函数：应用转换链</span>
+<span class="n">FUNCTION</span> <span class="n">pipeline</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="o">*</span><span class="n">transformers</span><span class="p">):</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">data</span>
+    <span class="n">FOR</span> <span class="n">transformer</span> <span class="n">IN</span> <span class="n">transformers</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">transformer</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+        <span class="c1"># 添加日志</span>
+        <span class="n">LOG</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Applied </span><span class="si">{</span><span class="n">transformer</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">status</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">RETURN</span> <span class="n">result</span>
+<span class="n">END</span> <span class="n">FUNCTION</span>
+
+<span class="c1"># 使用示例</span>
+<span class="n">output</span> <span class="o">=</span> <span class="n">pipeline</span><span class="p">(</span>
+    <span class="n">raw_text</span><span class="p">,</span>
+    <span class="n">clean_text</span><span class="p">,</span>        <span class="c1"># 清理函数</span>
+    <span class="n">extract_entities</span><span class="p">,</span>  <span class="c1"># 实体提取函数</span>
+    <span class="n">build_graph</span><span class="p">,</span>      <span class="c1"># 构建知识图谱</span>
+    <span class="n">format_output</span>     <span class="c1"># 格式化输出</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<h3 id="_19">命名空间与作用域管理</h3>
+<p>组织prompt函数避免命名冲突：</p>
+<div class="codehilite"><pre><span></span><code><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">DataProcessing</span>
+<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">functions</span><span class="p p-Indicator">:</span>
+
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">validate</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">scope</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">public</span>
+<span class="w">        </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;验证输入数据&quot;</span>
+
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">_normalize</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">scope</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">private</span>
+<span class="w">        </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;内部正规化函数&quot;</span>
+
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">transform</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">scope</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">public</span>
+<span class="w">        </span><span class="nt">imports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">validate</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">_normalize</span><span class="p p-Indicator">]</span>
+
+<span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Analysis</span>
+<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">functions</span><span class="p p-Indicator">:</span>
+
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">validate</span><span class="p">:</span><span class="w">  </span><span class="c1"># 不同的validate，不冲突</span>
+<span class="w">        </span><span class="nt">scope</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">public</span>
+<span class="w">        </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;验证分析参数&quot;</span>
+
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">process</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">scope</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">public</span>
+<span class="w">        </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">DataProcessing.validate</span><span class="w">  </span><span class="c1"># 显式引用</span>
+</code></pre></div>
+
+<h3 id="_20">模块化架构设计</h3>
+<p>构建可组合的prompt模块系统：</p>
+<div class="codehilite"><pre><span></span><code>┌──────────────────────────────────────┐
+│           主控制器 Prompt            │
+└────────────┬─────────────────────────┘
+             │
+    ┌────────┴────────┬───────────┐
+    ▼                 ▼           ▼
+┌────────┐      ┌─────────┐  ┌─────────┐
+│输入模块│      │处理模块 │  │输出模块 │
+└────────┘      └─────────┘  └─────────┘
+    │                │            │
+    ▼                ▼            ▼
+ 验证器          转换器链      格式化器
+ 解析器          分析器链      验证器
+ 预处理器        聚合器        后处理器
+</code></pre></div>
+
+<h3 id="_21">接口定义与契约</h3>
+<p>定义清晰的模块接口：</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// 接口定义</span>
+<span class="nx">INTERFACE</span><span class="w"> </span><span class="nx">TextProcessor</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">required_methods</span><span class="o">:</span>
+
+<span class="w">        </span><span class="o">-</span><span class="w"> </span><span class="nx">process</span><span class="p">(</span><span class="nx">text</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">ProcessedText</span>
+<span class="w">        </span><span class="o">-</span><span class="w"> </span><span class="nx">validate</span><span class="p">(</span><span class="nx">text</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="kt">boolean</span>
+
+<span class="w">    </span><span class="nx">optional_methods</span><span class="o">:</span>
+
+<span class="w">        </span><span class="o">-</span><span class="w"> </span><span class="nx">preprocess</span><span class="p">(</span><span class="nx">text</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">        </span><span class="o">-</span><span class="w"> </span><span class="nx">postprocess</span><span class="p">(</span><span class="nx">result</span><span class="o">:</span><span class="w"> </span><span class="kt">ProcessedText</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">any</span>
+
+<span class="w">    </span><span class="nx">properties</span><span class="o">:</span>
+
+<span class="w">        </span><span class="o">-</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">        </span><span class="o">-</span><span class="w"> </span><span class="nx">version</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">        </span><span class="o">-</span><span class="w"> </span><span class="nx">capabilities</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">[]</span>
+<span class="p">}</span>
+
+<span class="c1">// 实现契约</span>
+<span class="nx">IMPLEMENTS</span><span class="w"> </span><span class="nx">TextProcessor</span><span class="w"> </span><span class="nx">AS</span><span class="w"> </span><span class="nx">SentimentAnalyzer</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;SentimentAnalyzer&quot;</span>
+<span class="w">    </span><span class="nx">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;1.0.0&quot;</span>
+<span class="w">    </span><span class="nx">capabilities</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;sentiment&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;emotion&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;aspect&quot;</span><span class="p">]</span>
+
+<span class="w">    </span><span class="nx">FUNCTION</span><span class="w"> </span><span class="nx">process</span><span class="p">(</span><span class="nx">text</span><span class="p">)</span><span class="o">:</span>
+<span class="w">        </span><span class="c1">// 具体实现</span>
+<span class="w">        </span><span class="p">...</span>
+
+<span class="w">    </span><span class="nx">FUNCTION</span><span class="w"> </span><span class="nx">validate</span><span class="p">(</span><span class="nx">text</span><span class="p">)</span><span class="o">:</span>
+<span class="w">        </span><span class="nx">RETURN</span><span class="w"> </span><span class="nx">len</span><span class="p">(</span><span class="nx">text</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0</span><span class="w"> </span><span class="nx">AND</span><span class="w"> </span><span class="nx">len</span><span class="p">(</span><span class="nx">text</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">10000</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="45_1">4.5 异常处理与容错机制</h2>
+<h3 id="try-catch">Try-Catch模式实现</h3>
+<p>在prompt中实现异常捕获：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">TRY</span><span class="p">:</span>
+    <span class="c1"># 主要处理逻辑</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">process_input</span><span class="p">(</span><span class="n">user_data</span><span class="p">)</span>
+
+    <span class="n">IF</span> <span class="n">result</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">&quot;error&quot;</span><span class="p">:</span>
+        <span class="n">RAISE</span> <span class="n">DataProcessingError</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+
+    <span class="n">validated</span> <span class="o">=</span> <span class="n">validate_output</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+
+<span class="n">CATCH</span> <span class="n">DataProcessingError</span> <span class="n">AS</span> <span class="n">e</span><span class="p">:</span>
+    <span class="c1"># 特定错误处理</span>
+    <span class="n">LOG_ERROR</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">apply_fallback_strategy</span><span class="p">(</span><span class="n">user_data</span><span class="p">)</span>
+
+<span class="n">CATCH</span> <span class="n">ValidationError</span> <span class="n">AS</span> <span class="n">e</span><span class="p">:</span>
+    <span class="c1"># 验证错误处理</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;status&quot;</span><span class="p">:</span> <span class="s2">&quot;partial_success&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;data&quot;</span><span class="p">:</span> <span class="n">e</span><span class="o">.</span><span class="n">partial_result</span><span class="p">,</span>
+        <span class="s2">&quot;warnings&quot;</span><span class="p">:</span> <span class="n">e</span><span class="o">.</span><span class="n">warnings</span>
+    <span class="p">}</span>
+
+<span class="n">CATCH</span> <span class="ne">Exception</span> <span class="n">AS</span> <span class="n">e</span><span class="p">:</span>
+    <span class="c1"># 通用错误处理</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;status&quot;</span><span class="p">:</span> <span class="s2">&quot;error&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="s2">&quot;未预期的错误&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;fallback&quot;</span><span class="p">:</span> <span class="n">get_default_response</span><span class="p">()</span>
+    <span class="p">}</span>
+
+<span class="n">FINALLY</span><span class="p">:</span>
+    <span class="c1"># 清理操作</span>
+    <span class="n">cleanup_temporary_data</span><span class="p">()</span>
+    <span class="n">log_execution_time</span><span class="p">()</span>
+</code></pre></div>
+
+<h3 id="_22">错误类型层次结构</h3>
+<p>定义错误分类体系：</p>
+<div class="codehilite"><pre><span></span><code>ErrorHierarchy:
+├── InputError
+│   ├── MissingFieldError
+│   ├── InvalidFormatError
+│   └── OutOfRangeError
+├── ProcessingError
+│   ├── TimeoutError
+│   ├── ResourceError
+│   └── LogicError
+├── OutputError
+│   ├── SerializationError
+│   └── ValidationError
+└── SystemError
+    ├── DependencyError
+    └── ConfigurationError
+</code></pre></div>
+
+<h3 id="_23">降级策略设计</h3>
+<p>多层降级保证服务可用：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">DEGRADATION_STRATEGY</span><span class="p">:</span>
+    <span class="n">Level_1_Primary</span><span class="p">:</span>
+
+        <span class="o">-</span> <span class="n">使用完整模型</span>
+        <span class="o">-</span> <span class="n">所有功能启用</span>
+        <span class="o">-</span> <span class="n">最高精度</span>
+
+    <span class="n">Level_2_Reduced</span><span class="p">:</span>
+        <span class="n">IF</span> <span class="n">primary_fails</span> <span class="n">OR</span> <span class="n">response_time</span> <span class="o">&gt;</span> <span class="mi">2</span><span class="n">s</span><span class="p">:</span>
+
+            <span class="o">-</span> <span class="n">使用简化模型</span>
+            <span class="o">-</span> <span class="n">禁用非关键功能</span>
+            <span class="o">-</span> <span class="n">降低精度换取速度</span>
+
+    <span class="n">Level_3_Cache</span><span class="p">:</span>
+        <span class="n">IF</span> <span class="n">reduced_fails</span> <span class="n">OR</span> <span class="n">response_time</span> <span class="o">&gt;</span> <span class="mi">5</span><span class="n">s</span><span class="p">:</span>
+
+            <span class="o">-</span> <span class="n">返回缓存结果</span>
+            <span class="o">-</span> <span class="n">使用预计算答案</span>
+            <span class="o">-</span> <span class="n">提供近似匹配</span>
+
+    <span class="n">Level_4_Static</span><span class="p">:</span>
+        <span class="n">IF</span> <span class="n">all_fails</span><span class="p">:</span>
+
+            <span class="o">-</span> <span class="n">返回静态默认值</span>
+            <span class="o">-</span> <span class="n">提示用户稍后重试</span>
+            <span class="o">-</span> <span class="n">记录失败用于分析</span>
+</code></pre></div>
+
+<h3 id="_24">重试机制与指数退避</h3>
+<p>实现智能重试策略：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">FUNCTION</span> <span class="n">retry_with_backoff</span><span class="p">(</span><span class="n">operation</span><span class="p">,</span> <span class="n">max_attempts</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
+    <span class="n">attempt</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">delay</span> <span class="o">=</span> <span class="mi">1</span>  <span class="c1"># 初始延迟（秒）</span>
+
+    <span class="n">WHILE</span> <span class="n">attempt</span> <span class="o">&lt;</span> <span class="n">max_attempts</span><span class="p">:</span>
+        <span class="n">TRY</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">operation</span><span class="p">()</span>
+            <span class="n">IF</span> <span class="n">result</span><span class="o">.</span><span class="n">success</span><span class="p">:</span>
+                <span class="n">RETURN</span> <span class="n">result</span>
+        <span class="n">CATCH</span> <span class="n">TransientError</span><span class="p">:</span>
+            <span class="n">attempt</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">IF</span> <span class="n">attempt</span> <span class="o">&lt;</span> <span class="n">max_attempts</span><span class="p">:</span>
+                <span class="n">WAIT</span><span class="p">(</span><span class="n">delay</span><span class="p">)</span>
+                <span class="n">delay</span> <span class="o">*=</span> <span class="mi">2</span>  <span class="c1"># 指数退避</span>
+                <span class="c1"># 添加抖动避免惊群</span>
+                <span class="n">delay</span> <span class="o">+=</span> <span class="n">random</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">delay</span> <span class="o">*</span> <span class="mf">0.1</span><span class="p">)</span>
+            <span class="n">ELSE</span><span class="p">:</span>
+                <span class="n">RAISE</span> <span class="n">PermanentError</span><span class="p">(</span><span class="s2">&quot;超过最大重试次数&quot;</span><span class="p">)</span>
+
+    <span class="n">RETURN</span> <span class="n">failure_response</span><span class="p">()</span>
+</code></pre></div>
+
+<h3 id="_25">断路器模式</h3>
+<p>防止级联失败：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">CIRCUIT_BREAKER</span><span class="p">:</span>
+    <span class="n">states</span><span class="p">:</span> <span class="p">[</span><span class="n">CLOSED</span><span class="p">,</span> <span class="n">OPEN</span><span class="p">,</span> <span class="n">HALF_OPEN</span><span class="p">]</span>
+    <span class="n">failure_threshold</span><span class="p">:</span> <span class="mi">5</span>
+    <span class="n">timeout</span><span class="p">:</span> <span class="mi">30</span><span class="n">s</span>
+    <span class="n">success_threshold</span><span class="p">:</span> <span class="mi">2</span>
+
+    <span class="n">current_state</span><span class="p">:</span> <span class="n">CLOSED</span>
+    <span class="n">failure_count</span><span class="p">:</span> <span class="mi">0</span>
+    <span class="n">success_count</span><span class="p">:</span> <span class="mi">0</span>
+
+    <span class="n">FUNCTION</span> <span class="n">call</span><span class="p">(</span><span class="n">operation</span><span class="p">):</span>
+        <span class="n">IF</span> <span class="n">current_state</span> <span class="o">==</span> <span class="n">OPEN</span><span class="p">:</span>
+            <span class="n">IF</span> <span class="n">time_since_open</span> <span class="o">&gt;</span> <span class="n">timeout</span><span class="p">:</span>
+                <span class="n">current_state</span> <span class="o">=</span> <span class="n">HALF_OPEN</span>
+            <span class="n">ELSE</span><span class="p">:</span>
+                <span class="n">RETURN</span> <span class="n">cached_response</span><span class="p">()</span>
+
+        <span class="n">TRY</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">operation</span><span class="p">()</span>
+            <span class="n">IF</span> <span class="n">current_state</span> <span class="o">==</span> <span class="n">HALF_OPEN</span><span class="p">:</span>
+                <span class="n">success_count</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">IF</span> <span class="n">success_count</span> <span class="o">&gt;=</span> <span class="n">success_threshold</span><span class="p">:</span>
+                    <span class="n">current_state</span> <span class="o">=</span> <span class="n">CLOSED</span>
+                    <span class="n">failure_count</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="n">RETURN</span> <span class="n">result</span>
+
+        <span class="n">CATCH</span><span class="p">:</span>
+            <span class="n">failure_count</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">IF</span> <span class="n">failure_count</span> <span class="o">&gt;=</span> <span class="n">failure_threshold</span><span class="p">:</span>
+                <span class="n">current_state</span> <span class="o">=</span> <span class="n">OPEN</span>
+                <span class="n">trip_time</span> <span class="o">=</span> <span class="n">now</span><span class="p">()</span>
+            <span class="n">THROW</span>
+</code></pre></div>
+
+<h2 id="46-prompt_1">4.6 递归prompt设计（高级话题）</h2>
+<h3 id="_26">递归基础结构</h3>
+<p>在prompt中实现递归逻辑：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">FUNCTION</span> <span class="n">recursive_summarize</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">max_length</span><span class="o">=</span><span class="mi">100</span><span class="p">):</span>
+    <span class="c1"># 基础情况（递归终止条件）</span>
+    <span class="n">IF</span> <span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">max_length</span><span class="p">:</span>
+        <span class="n">RETURN</span> <span class="n">text</span>
+
+    <span class="c1"># 递归情况</span>
+    <span class="n">chunks</span> <span class="o">=</span> <span class="n">split_into_chunks</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">chunk_size</span><span class="o">=</span><span class="n">max_length</span><span class="o">*</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">summaries</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="n">FOR</span> <span class="n">chunk</span> <span class="n">IN</span> <span class="n">chunks</span><span class="p">:</span>
+        <span class="c1"># 递归调用</span>
+        <span class="n">summary</span> <span class="o">=</span> <span class="n">recursive_summarize</span><span class="p">(</span><span class="n">chunk</span><span class="p">,</span> <span class="n">max_length</span><span class="p">)</span>
+        <span class="n">summaries</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">summary</span><span class="p">)</span>
+
+    <span class="c1"># 合并结果</span>
+    <span class="n">combined</span> <span class="o">=</span> <span class="n">join</span><span class="p">(</span><span class="n">summaries</span><span class="p">)</span>
+
+    <span class="c1"># 可能需要再次递归</span>
+    <span class="n">RETURN</span> <span class="n">recursive_summarize</span><span class="p">(</span><span class="n">combined</span><span class="p">,</span> <span class="n">max_length</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="_27">尾递归优化</h3>
+<p>转换为迭代形式避免栈溢出：</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 原始递归版本</span>
+<span class="n">FUNCTION</span> <span class="n">factorial_recursive</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="n">IF</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">RETURN</span> <span class="mi">1</span>
+    <span class="n">RETURN</span> <span class="n">n</span> <span class="o">*</span> <span class="n">factorial_recursive</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+
+<span class="c1"># 尾递归优化版本</span>
+<span class="n">FUNCTION</span> <span class="n">factorial_tail_recursive</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">accumulator</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="n">IF</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">RETURN</span> <span class="n">accumulator</span>
+    <span class="n">RETURN</span> <span class="n">factorial_tail_recursive</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n</span> <span class="o">*</span> <span class="n">accumulator</span><span class="p">)</span>
+
+<span class="c1"># 转换为迭代</span>
+<span class="n">FUNCTION</span> <span class="n">factorial_iterative</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="n">accumulator</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">WHILE</span> <span class="n">n</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">accumulator</span> <span class="o">*=</span> <span class="n">n</span>
+        <span class="n">n</span> <span class="o">-=</span> <span class="mi">1</span>
+    <span class="n">RETURN</span> <span class="n">accumulator</span>
+</code></pre></div>
+
+<h3 id="_28">记忆化技术</h3>
+<p>缓存递归结果避免重复计算：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">MEMOIZATION_CACHE</span> <span class="o">=</span> <span class="p">{}</span>
+
+<span class="n">FUNCTION</span> <span class="n">fibonacci_memoized</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="c1"># 检查缓存</span>
+    <span class="n">IF</span> <span class="n">n</span> <span class="n">IN</span> <span class="n">MEMOIZATION_CACHE</span><span class="p">:</span>
+        <span class="n">RETURN</span> <span class="n">MEMOIZATION_CACHE</span><span class="p">[</span><span class="n">n</span><span class="p">]</span>
+
+    <span class="c1"># 基础情况</span>
+    <span class="n">IF</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">n</span>
+    <span class="n">ELSE</span><span class="p">:</span>
+        <span class="c1"># 递归计算</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">fibonacci_memoized</span><span class="p">(</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">fibonacci_memoized</span><span class="p">(</span><span class="n">n</span><span class="o">-</span><span class="mi">2</span><span class="p">)</span>
+
+    <span class="c1"># 存入缓存</span>
+    <span class="n">MEMOIZATION_CACHE</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span>
+    <span class="n">RETURN</span> <span class="n">result</span>
+</code></pre></div>
+
+<h3 id="_29">递归深度限制</h3>
+<p>防止无限递归：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">FUNCTION</span> <span class="n">safe_recursive_parse</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">,</span> 
+    <span class="n">depth</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> 
+    <span class="n">max_depth</span><span class="o">=</span><span class="mi">10</span>
+<span class="p">):</span>
+    <span class="c1"># 深度检查</span>
+    <span class="n">IF</span> <span class="n">depth</span> <span class="o">&gt;=</span> <span class="n">max_depth</span><span class="p">:</span>
+        <span class="n">RETURN</span> <span class="p">{</span>
+            <span class="s2">&quot;error&quot;</span><span class="p">:</span> <span class="s2">&quot;递归深度超限&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;partial_result&quot;</span><span class="p">:</span> <span class="n">data</span><span class="p">,</span>
+            <span class="s2">&quot;depth&quot;</span><span class="p">:</span> <span class="n">depth</span>
+        <span class="p">}</span>
+
+    <span class="c1"># 处理当前层</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">FOR</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="n">IN</span> <span class="n">data</span><span class="p">:</span>
+        <span class="n">IF</span> <span class="n">is_nested</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+            <span class="c1"># 递归处理嵌套结构</span>
+            <span class="n">result</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">safe_recursive_parse</span><span class="p">(</span>
+                <span class="n">value</span><span class="p">,</span> 
+                <span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> 
+                <span class="n">max_depth</span>
+            <span class="p">)</span>
+        <span class="n">ELSE</span><span class="p">:</span>
+            <span class="n">result</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">process_leaf</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
+    <span class="n">RETURN</span> <span class="n">result</span>
+</code></pre></div>
+
+<h3 id="_30">递归模式识别</h3>
+<p>识别并处理递归结构：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">FUNCTION</span> <span class="n">detect_recursive_pattern</span><span class="p">(</span><span class="n">structure</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    检测数据中的递归模式</span>
+<span class="sd">    如：树形结构、嵌套列表、自引用等</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="n">pattern_types</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;tree&quot;</span><span class="p">:</span> <span class="n">check_tree_structure</span><span class="p">,</span>
+        <span class="s2">&quot;nested_list&quot;</span><span class="p">:</span> <span class="n">check_nested_list</span><span class="p">,</span>
+        <span class="s2">&quot;graph&quot;</span><span class="p">:</span> <span class="n">check_graph_structure</span><span class="p">,</span>
+        <span class="s2">&quot;self_reference&quot;</span><span class="p">:</span> <span class="n">check_self_reference</span>
+    <span class="p">}</span>
+
+    <span class="n">detected_patterns</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="n">FOR</span> <span class="n">pattern_name</span><span class="p">,</span> <span class="n">checker</span> <span class="n">IN</span> <span class="n">pattern_types</span><span class="p">:</span>
+        <span class="n">IF</span> <span class="n">checker</span><span class="p">(</span><span class="n">structure</span><span class="p">):</span>
+            <span class="n">detected_patterns</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+                <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="n">pattern_name</span><span class="p">,</span>
+                <span class="s2">&quot;handler&quot;</span><span class="p">:</span> <span class="n">get_recursive_handler</span><span class="p">(</span><span class="n">pattern_name</span><span class="p">),</span>
+                <span class="s2">&quot;depth&quot;</span><span class="p">:</span> <span class="n">estimate_depth</span><span class="p">(</span><span class="n">structure</span><span class="p">)</span>
+            <span class="p">})</span>
+
+    <span class="n">RETURN</span> <span class="n">detected_patterns</span>
+</code></pre></div>
+
+<h2 id="47-mapreduceprompt_1">4.7 MapReduce风格的分布式prompt（精彩示例）</h2>
+<h3 id="map">任务分解（Map阶段）</h3>
+<p>将大任务分解为可并行处理的子任务：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">MAPREDUCE_PROMPT</span><span class="p">:</span>
+    <span class="c1"># 配置</span>
+    <span class="n">INPUT</span><span class="p">:</span> <span class="n">large_document</span> <span class="p">(</span><span class="mi">10000</span> <span class="n">words</span><span class="p">)</span>
+    <span class="n">CHUNK_SIZE</span><span class="p">:</span> <span class="mi">500</span> <span class="n">words</span>
+    <span class="n">WORKERS</span><span class="p">:</span> <span class="mi">8</span>
+
+    <span class="c1"># MAP阶段：分布式处理</span>
+    <span class="n">FUNCTION</span> <span class="n">map_phase</span><span class="p">(</span><span class="n">document</span><span class="p">):</span>
+        <span class="n">chunks</span> <span class="o">=</span> <span class="n">split_document</span><span class="p">(</span><span class="n">document</span><span class="p">,</span> <span class="n">CHUNK_SIZE</span><span class="p">)</span>
+        <span class="n">tasks</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="n">FOR</span> <span class="n">i</span><span class="p">,</span> <span class="n">chunk</span> <span class="n">IN</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">chunks</span><span class="p">):</span>
+            <span class="n">task</span> <span class="o">=</span> <span class="p">{</span>
+                <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;task_</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;data&quot;</span><span class="p">:</span> <span class="n">chunk</span><span class="p">,</span>
+                <span class="s2">&quot;operation&quot;</span><span class="p">:</span> <span class="n">extract_key_insights</span><span class="p">,</span>
+                <span class="s2">&quot;worker&quot;</span><span class="p">:</span> <span class="n">i</span> <span class="o">%</span> <span class="n">WORKERS</span>
+            <span class="p">}</span>
+            <span class="n">tasks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+
+        <span class="c1"># 并行执行</span>
+        <span class="n">results</span> <span class="o">=</span> <span class="n">PARALLEL_EXECUTE</span><span class="p">(</span><span class="n">tasks</span><span class="p">)</span>
+        <span class="n">RETURN</span> <span class="n">results</span>
+
+    <span class="c1"># 每个worker的处理函数</span>
+    <span class="n">FUNCTION</span> <span class="n">extract_key_insights</span><span class="p">(</span><span class="n">chunk</span><span class="p">):</span>
+        <span class="n">insights</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">&quot;entities&quot;</span><span class="p">:</span> <span class="n">extract_entities</span><span class="p">(</span><span class="n">chunk</span><span class="p">),</span>
+            <span class="s2">&quot;sentiments&quot;</span><span class="p">:</span> <span class="n">analyze_sentiment</span><span class="p">(</span><span class="n">chunk</span><span class="p">),</span>
+            <span class="s2">&quot;topics&quot;</span><span class="p">:</span> <span class="n">identify_topics</span><span class="p">(</span><span class="n">chunk</span><span class="p">),</span>
+            <span class="s2">&quot;keywords&quot;</span><span class="p">:</span> <span class="n">extract_keywords</span><span class="p">(</span><span class="n">chunk</span><span class="p">),</span>
+            <span class="s2">&quot;summary&quot;</span><span class="p">:</span> <span class="n">summarize</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+        <span class="p">}</span>
+        <span class="n">RETURN</span> <span class="n">insights</span>
+</code></pre></div>
+
+<h3 id="shuffle">中间结果整合（Shuffle阶段）</h3>
+<p>组织和准备数据用于归约：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">FUNCTION</span> <span class="n">shuffle_phase</span><span class="p">(</span><span class="n">map_results</span><span class="p">):</span>
+    <span class="c1"># 按类型重组数据</span>
+    <span class="n">shuffled</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;entities&quot;</span><span class="p">:</span> <span class="p">[],</span>
+        <span class="s2">&quot;sentiments&quot;</span><span class="p">:</span> <span class="p">[],</span>
+        <span class="s2">&quot;topics&quot;</span><span class="p">:</span> <span class="p">[],</span>
+        <span class="s2">&quot;keywords&quot;</span><span class="p">:</span> <span class="p">[],</span>
+        <span class="s2">&quot;summaries&quot;</span><span class="p">:</span> <span class="p">[]</span>
+    <span class="p">}</span>
+
+    <span class="n">FOR</span> <span class="n">result</span> <span class="n">IN</span> <span class="n">map_results</span><span class="p">:</span>
+        <span class="n">FOR</span> <span class="n">key</span> <span class="n">IN</span> <span class="n">shuffled</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+            <span class="n">IF</span> <span class="n">key</span> <span class="n">IN</span> <span class="n">result</span><span class="p">:</span>
+                <span class="n">shuffled</span><span class="p">[</span><span class="n">key</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+                    <span class="s2">&quot;source&quot;</span><span class="p">:</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;id&quot;</span><span class="p">],</span>
+                    <span class="s2">&quot;data&quot;</span><span class="p">:</span> <span class="n">result</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+                <span class="p">})</span>
+
+    <span class="c1"># 排序和去重</span>
+    <span class="n">FOR</span> <span class="n">key</span> <span class="n">IN</span> <span class="n">shuffled</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+        <span class="n">shuffled</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">deduplicate</span><span class="p">(</span><span class="n">sort</span><span class="p">(</span><span class="n">shuffled</span><span class="p">[</span><span class="n">key</span><span class="p">]))</span>
+
+    <span class="n">RETURN</span> <span class="n">shuffled</span>
+</code></pre></div>
+
+<h3 id="reduce">结果聚合（Reduce阶段）</h3>
+<p>合并中间结果生成最终输出：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">FUNCTION</span> <span class="n">reduce_phase</span><span class="p">(</span><span class="n">shuffled_data</span><span class="p">):</span>
+    <span class="n">final_result</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="c1"># 实体聚合：合并和统计频率</span>
+    <span class="n">final_result</span><span class="p">[</span><span class="s2">&quot;entities&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">REDUCE</span><span class="p">(</span>
+        <span class="n">shuffled_data</span><span class="p">[</span><span class="s2">&quot;entities&quot;</span><span class="p">],</span>
+        <span class="k">lambda</span> <span class="n">acc</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">merge_entities</span><span class="p">(</span><span class="n">acc</span><span class="p">,</span> <span class="n">x</span><span class="p">),</span>
+        <span class="n">initial</span><span class="o">=</span><span class="p">{}</span>
+    <span class="p">)</span>
+
+    <span class="c1"># 情感聚合：计算加权平均</span>
+    <span class="n">final_result</span><span class="p">[</span><span class="s2">&quot;overall_sentiment&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">REDUCE</span><span class="p">(</span>
+        <span class="n">shuffled_data</span><span class="p">[</span><span class="s2">&quot;sentiments&quot;</span><span class="p">],</span>
+        <span class="k">lambda</span> <span class="n">acc</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">weighted_average</span><span class="p">(</span><span class="n">acc</span><span class="p">,</span> <span class="n">x</span><span class="p">),</span>
+        <span class="n">initial</span><span class="o">=</span><span class="mf">0.0</span>
+    <span class="p">)</span>
+
+    <span class="c1"># 主题聚合：使用投票机制</span>
+    <span class="n">final_result</span><span class="p">[</span><span class="s2">&quot;main_topics&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">REDUCE</span><span class="p">(</span>
+        <span class="n">shuffled_data</span><span class="p">[</span><span class="s2">&quot;topics&quot;</span><span class="p">],</span>
+        <span class="k">lambda</span> <span class="n">acc</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">vote_topics</span><span class="p">(</span><span class="n">acc</span><span class="p">,</span> <span class="n">x</span><span class="p">),</span>
+        <span class="n">initial</span><span class="o">=</span><span class="p">[]</span>
+    <span class="p">)</span>
+
+    <span class="c1"># 关键词聚合：TF-IDF排序</span>
+    <span class="n">final_result</span><span class="p">[</span><span class="s2">&quot;top_keywords&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">REDUCE</span><span class="p">(</span>
+        <span class="n">shuffled_data</span><span class="p">[</span><span class="s2">&quot;keywords&quot;</span><span class="p">],</span>
+        <span class="k">lambda</span> <span class="n">acc</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">tfidf_merge</span><span class="p">(</span><span class="n">acc</span><span class="p">,</span> <span class="n">x</span><span class="p">),</span>
+        <span class="n">initial</span><span class="o">=</span><span class="p">[]</span>
+    <span class="p">)[:</span><span class="mi">20</span><span class="p">]</span>  <span class="c1"># 保留前20个</span>
+
+    <span class="c1"># 摘要聚合：层次化总结</span>
+    <span class="n">final_result</span><span class="p">[</span><span class="s2">&quot;summary&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">REDUCE</span><span class="p">(</span>
+        <span class="n">shuffled_data</span><span class="p">[</span><span class="s2">&quot;summaries&quot;</span><span class="p">],</span>
+        <span class="k">lambda</span> <span class="n">acc</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">hierarchical_summarize</span><span class="p">(</span><span class="n">acc</span><span class="p">,</span> <span class="n">x</span><span class="p">),</span>
+        <span class="n">initial</span><span class="o">=</span><span class="s2">&quot;&quot;</span>
+    <span class="p">)</span>
+
+    <span class="n">RETURN</span> <span class="n">final_result</span>
+</code></pre></div>
+
+<h3 id="_31">容错与重试机制</h3>
+<p>处理分布式处理中的失败：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">FAULT_TOLERANCE</span><span class="p">:</span>
+    <span class="c1"># 任务级别容错</span>
+    <span class="n">FUNCTION</span> <span class="n">execute_with_retry</span><span class="p">(</span><span class="n">task</span><span class="p">):</span>
+        <span class="n">max_retries</span> <span class="o">=</span> <span class="mi">3</span>
+        <span class="n">retry_count</span> <span class="o">=</span> <span class="mi">0</span>
+
+        <span class="n">WHILE</span> <span class="n">retry_count</span> <span class="o">&lt;</span> <span class="n">max_retries</span><span class="p">:</span>
+            <span class="n">TRY</span><span class="p">:</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="n">execute_task</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+                <span class="n">IF</span> <span class="n">validate_result</span><span class="p">(</span><span class="n">result</span><span class="p">):</span>
+                    <span class="n">RETURN</span> <span class="n">result</span>
+                <span class="n">ELSE</span><span class="p">:</span>
+                    <span class="n">RAISE</span> <span class="n">InvalidResultError</span><span class="p">()</span>
+
+            <span class="n">CATCH</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="n">retry_count</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">LOG</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Task </span><span class="si">{</span><span class="n">task</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2"> failed: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">, retry </span><span class="si">{</span><span class="n">retry_count</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+                <span class="n">IF</span> <span class="n">retry_count</span> <span class="o">&lt;</span> <span class="n">max_retries</span><span class="p">:</span>
+                    <span class="c1"># 分配给不同的worker</span>
+                    <span class="n">task</span><span class="o">.</span><span class="n">worker</span> <span class="o">=</span> <span class="p">(</span><span class="n">task</span><span class="o">.</span><span class="n">worker</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="n">WORKERS</span>
+                    <span class="n">WAIT</span><span class="p">(</span><span class="mi">2</span> <span class="o">**</span> <span class="n">retry_count</span><span class="p">)</span>  <span class="c1"># 指数退避</span>
+                <span class="n">ELSE</span><span class="p">:</span>
+                    <span class="c1"># 记录失败，使用默认值</span>
+                    <span class="n">RETURN</span> <span class="n">get_default_result</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+
+    <span class="c1"># 整体容错策略</span>
+    <span class="n">IF</span> <span class="n">failed_tasks</span> <span class="o">&gt;</span> <span class="n">total_tasks</span> <span class="o">*</span> <span class="mf">0.1</span><span class="p">:</span>
+        <span class="c1"># 超过10%失败，触发降级</span>
+        <span class="n">SWITCH_TO_DEGRADED_MODE</span><span class="p">()</span>
+    <span class="n">ELIF</span> <span class="n">failed_tasks</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="c1"># 部分失败，补偿处理</span>
+        <span class="n">APPLY_COMPENSATION_STRATEGY</span><span class="p">(</span><span class="n">failed_tasks</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="_32">性能优化策略</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">OPTIMIZATION_STRATEGIES</span><span class="p">:</span>
+    <span class="c1"># 1. 动态负载均衡</span>
+    <span class="n">FUNCTION</span> <span class="n">dynamic_load_balance</span><span class="p">(</span><span class="n">tasks</span><span class="p">,</span> <span class="n">workers</span><span class="p">):</span>
+        <span class="n">worker_loads</span> <span class="o">=</span> <span class="n">monitor_worker_loads</span><span class="p">()</span>
+
+        <span class="n">FOR</span> <span class="n">task</span> <span class="n">IN</span> <span class="n">tasks</span><span class="p">:</span>
+            <span class="c1"># 分配给负载最低的worker</span>
+            <span class="n">min_load_worker</span> <span class="o">=</span> <span class="n">argmin</span><span class="p">(</span><span class="n">worker_loads</span><span class="p">)</span>
+            <span class="n">assign_task</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="n">min_load_worker</span><span class="p">)</span>
+            <span class="n">worker_loads</span><span class="p">[</span><span class="n">min_load_worker</span><span class="p">]</span> <span class="o">+=</span> <span class="n">estimate_cost</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+
+    <span class="c1"># 2. 预测性缓存</span>
+    <span class="n">FUNCTION</span> <span class="n">predictive_cache</span><span class="p">(</span><span class="n">task</span><span class="p">):</span>
+        <span class="n">similar_tasks</span> <span class="o">=</span> <span class="n">find_similar_in_cache</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+        <span class="n">IF</span> <span class="n">similar_tasks</span> <span class="n">AND</span> <span class="n">similarity</span> <span class="o">&gt;</span> <span class="mf">0.9</span><span class="p">:</span>
+            <span class="n">RETURN</span> <span class="n">adapt_cached_result</span><span class="p">(</span><span class="n">similar_tasks</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">ELSE</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">execute_task</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+            <span class="n">cache_result</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
+            <span class="n">RETURN</span> <span class="n">result</span>
+
+    <span class="c1"># 3. 自适应并行度</span>
+    <span class="n">FUNCTION</span> <span class="n">adaptive_parallelism</span><span class="p">():</span>
+        <span class="n">current_throughput</span> <span class="o">=</span> <span class="n">measure_throughput</span><span class="p">()</span>
+        <span class="n">current_latency</span> <span class="o">=</span> <span class="n">measure_latency</span><span class="p">()</span>
+
+        <span class="n">IF</span> <span class="n">current_latency</span> <span class="o">&gt;</span> <span class="n">target_latency</span><span class="p">:</span>
+            <span class="n">WORKERS</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">WORKERS</span> <span class="o">*</span> <span class="mf">1.5</span><span class="p">,</span> <span class="n">MAX_WORKERS</span><span class="p">)</span>
+        <span class="n">ELIF</span> <span class="n">current_throughput</span> <span class="o">&lt;</span> <span class="n">target_throughput</span><span class="p">:</span>
+            <span class="n">WORKERS</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">WORKERS</span> <span class="o">+</span> <span class="mi">2</span><span class="p">,</span> <span class="n">MAX_WORKERS</span><span class="p">)</span>
+        <span class="n">ELIF</span> <span class="n">resource_usage</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">0.5</span><span class="p">:</span>
+            <span class="n">WORKERS</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">WORKERS</span> <span class="o">*</span> <span class="mf">0.8</span><span class="p">,</span> <span class="n">MIN_WORKERS</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="_33">本章小结</h2>
+<p>本章系统地探讨了如何将编程思维应用于prompt设计，实现了从"艺术"到"工程"的转变。通过引入条件逻辑、循环结构、函数抽象、异常处理等编程概念，我们构建了更加结构化、可维护、可扩展的prompt系统。</p>
+<h3 id="_34">核心要点回顾</h3>
+<ol>
+<li>
+<p><strong>编程思维的融合</strong>：将prompt视为在语言模型上执行的"代码"，应用软件工程原则提升设计质量。</p>
+</li>
+<li>
+<p><strong>控制结构的实现</strong>：
+   - IF-THEN-ELSE条件逻辑处理复杂决策
+   - FOR/WHILE循环实现批处理和迭代优化
+   - 递归设计处理层次化数据结构</p>
+</li>
+<li>
+<p><strong>模块化与抽象</strong>：
+   - 函数封装实现代码复用
+   - 接口定义保证模块间协作
+   - 命名空间避免冲突</p>
+</li>
+<li>
+<p><strong>健壮性设计</strong>：
+   - Try-Catch异常处理机制
+   - 多层降级策略保证可用性
+   - 断路器模式防止级联失败</p>
+</li>
+<li>
+<p><strong>高级模式</strong>：
+   - 递归prompt处理复杂嵌套结构
+   - MapReduce实现大规模并行处理
+   - 动态优化策略提升性能</p>
+</li>
+</ol>
+<h3 id="_35">关键设计模式</h3>
+<ul>
+<li><strong>管道模式</strong>：<code>input → validate → process → format → output</code></li>
+<li><strong>策略模式</strong>：根据条件动态选择处理策略</li>
+<li><strong>模板方法</strong>：定义算法骨架，子步骤可定制</li>
+<li><strong>组合模式</strong>：构建prompt组件树</li>
+<li><strong>观察者模式</strong>：监控执行状态并响应</li>
+</ul>
+<h3 id="_36">实践智慧</h3>
+<ul>
+<li>保持prompt的单一职责原则（SRP）</li>
+<li>使用清晰的命名和结构提高可读性</li>
+<li>实施防御性编程，预见边界情况</li>
+<li>迭代优化，从简单到复杂逐步构建</li>
+<li>建立测试框架验证prompt行为</li>
+</ul>
+<p>下一章我们将探讨心理学视角的Prompt工程，学习如何利用认知科学原理设计更符合人类思维模式的prompt。</p>
+<h2 id="_37">练习题</h2>
+<h3 id="_38">基础题（巩固概念）</h3>
+<p><strong>练习4.1：条件逻辑设计</strong>
+设计一个智能路由prompt，根据用户查询的内容类型（技术问题、产品咨询、投诉、一般问题）自动分配到不同的处理流程。要求使用决策表方式组织逻辑。</p>
+<details>
+<summary>💡 提示</summary>
+<p>考虑使用关键词匹配、优先级排序和默认处理。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="n">ROUTING_PROMPT</span><span class="p">:</span>
+    <span class="c1"># 决策表定义</span>
+    <span class="n">DECISION_TABLE</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">{</span>
+            <span class="s2">&quot;keywords&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;bug&quot;</span><span class="p">,</span> <span class="s2">&quot;error&quot;</span><span class="p">,</span> <span class="s2">&quot;crash&quot;</span><span class="p">,</span> <span class="s2">&quot;not working&quot;</span><span class="p">],</span>
+            <span class="s2">&quot;sentiment&quot;</span><span class="p">:</span> <span class="s2">&quot;any&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;department&quot;</span><span class="p">:</span> <span class="s2">&quot;tech_support&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;priority&quot;</span><span class="p">:</span> <span class="s2">&quot;high&quot;</span>
+        <span class="p">},</span>
+        <span class="p">{</span>
+            <span class="s2">&quot;keywords&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;price&quot;</span><span class="p">,</span> <span class="s2">&quot;cost&quot;</span><span class="p">,</span> <span class="s2">&quot;discount&quot;</span><span class="p">,</span> <span class="s2">&quot;buy&quot;</span><span class="p">],</span>
+            <span class="s2">&quot;sentiment&quot;</span><span class="p">:</span> <span class="s2">&quot;positive|neutral&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;department&quot;</span><span class="p">:</span> <span class="s2">&quot;sales&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;priority&quot;</span><span class="p">:</span> <span class="s2">&quot;medium&quot;</span>
+        <span class="p">},</span>
+        <span class="p">{</span>
+            <span class="s2">&quot;keywords&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;refund&quot;</span><span class="p">,</span> <span class="s2">&quot;complaint&quot;</span><span class="p">,</span> <span class="s2">&quot;disappointed&quot;</span><span class="p">],</span>
+            <span class="s2">&quot;sentiment&quot;</span><span class="p">:</span> <span class="s2">&quot;negative&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;department&quot;</span><span class="p">:</span> <span class="s2">&quot;customer_service&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;priority&quot;</span><span class="p">:</span> <span class="s2">&quot;urgent&quot;</span>
+        <span class="p">},</span>
+        <span class="p">{</span>
+            <span class="s2">&quot;keywords&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;how to&quot;</span><span class="p">,</span> <span class="s2">&quot;tutorial&quot;</span><span class="p">,</span> <span class="s2">&quot;guide&quot;</span><span class="p">],</span>
+            <span class="s2">&quot;sentiment&quot;</span><span class="p">:</span> <span class="s2">&quot;any&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;department&quot;</span><span class="p">:</span> <span class="s2">&quot;documentation&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;priority&quot;</span><span class="p">:</span> <span class="s2">&quot;low&quot;</span>
+        <span class="p">}</span>
+    <span class="p">]</span>
+
+    <span class="n">FUNCTION</span> <span class="n">route_query</span><span class="p">(</span><span class="n">user_input</span><span class="p">):</span>
+        <span class="c1"># 提取特征</span>
+        <span class="n">keywords</span> <span class="o">=</span> <span class="n">extract_keywords</span><span class="p">(</span><span class="n">user_input</span><span class="p">)</span>
+        <span class="n">sentiment</span> <span class="o">=</span> <span class="n">analyze_sentiment</span><span class="p">(</span><span class="n">user_input</span><span class="p">)</span>
+
+        <span class="c1"># 匹配规则</span>
+        <span class="n">FOR</span> <span class="n">rule</span> <span class="n">IN</span> <span class="n">DECISION_TABLE</span><span class="p">:</span>
+            <span class="n">IF</span> <span class="nb">any</span><span class="p">(</span><span class="n">kw</span> <span class="n">IN</span> <span class="n">keywords</span> <span class="n">FOR</span> <span class="n">kw</span> <span class="n">IN</span> <span class="n">rule</span><span class="o">.</span><span class="n">keywords</span><span class="p">):</span>
+                <span class="n">IF</span> <span class="n">rule</span><span class="o">.</span><span class="n">sentiment</span> <span class="o">==</span> <span class="s2">&quot;any&quot;</span> <span class="n">OR</span> <span class="n">sentiment</span> <span class="n">IN</span> <span class="n">rule</span><span class="o">.</span><span class="n">sentiment</span><span class="p">:</span>
+                    <span class="n">RETURN</span> <span class="p">{</span>
+                        <span class="s2">&quot;route_to&quot;</span><span class="p">:</span> <span class="n">rule</span><span class="o">.</span><span class="n">department</span><span class="p">,</span>
+                        <span class="s2">&quot;priority&quot;</span><span class="p">:</span> <span class="n">rule</span><span class="o">.</span><span class="n">priority</span><span class="p">,</span>
+                        <span class="s2">&quot;reason&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;Matched keywords: </span><span class="si">{</span><span class="n">matched_keywords</span><span class="si">}</span><span class="s2">&quot;</span>
+                    <span class="p">}</span>
+
+        <span class="c1"># 默认路由</span>
+        <span class="n">RETURN</span> <span class="p">{</span>
+            <span class="s2">&quot;route_to&quot;</span><span class="p">:</span> <span class="s2">&quot;general_inquiry&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;priority&quot;</span><span class="p">:</span> <span class="s2">&quot;low&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;reason&quot;</span><span class="p">:</span> <span class="s2">&quot;No specific match found&quot;</span>
+        <span class="p">}</span>
+</code></pre></div>
+
+</details>
+<p><strong>练习4.2：循环优化实现</strong>
+编写一个prompt，通过迭代优化将一段文本精简到指定字数，同时保持关键信息不丢失。</p>
+<details>
+<summary>💡 提示</summary>
+<p>使用WHILE循环，每次迭代评估当前长度并选择压缩策略。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="n">FUNCTION</span> <span class="n">compress_text_iteratively</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">target_length</span><span class="p">):</span>
+    <span class="n">current_text</span> <span class="o">=</span> <span class="n">text</span>
+    <span class="n">iteration</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">max_iterations</span> <span class="o">=</span> <span class="mi">5</span>
+
+    <span class="n">WHILE</span> <span class="nb">len</span><span class="p">(</span><span class="n">current_text</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">target_length</span> <span class="n">AND</span> <span class="n">iteration</span> <span class="o">&lt;</span> <span class="n">max_iterations</span><span class="p">:</span>
+        <span class="n">iteration</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">reduction_ratio</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">current_text</span><span class="p">)</span> <span class="o">/</span> <span class="n">target_length</span>
+
+        <span class="n">IF</span> <span class="n">reduction_ratio</span> <span class="o">&gt;</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="c1"># 激进压缩：只保留关键句</span>
+            <span class="n">strategy</span> <span class="o">=</span> <span class="s2">&quot;extract_key_sentences&quot;</span>
+        <span class="n">ELIF</span> <span class="n">reduction_ratio</span> <span class="o">&gt;</span> <span class="mf">1.5</span><span class="p">:</span>
+            <span class="c1"># 中度压缩：删除修饰语和例子</span>
+            <span class="n">strategy</span> <span class="o">=</span> <span class="s2">&quot;remove_modifiers_examples&quot;</span>
+        <span class="n">ELSE</span><span class="p">:</span>
+            <span class="c1"># 轻度压缩：简化句式</span>
+            <span class="n">strategy</span> <span class="o">=</span> <span class="s2">&quot;simplify_sentences&quot;</span>
+
+        <span class="n">current_text</span> <span class="o">=</span> <span class="n">apply_compression</span><span class="p">(</span><span class="n">current_text</span><span class="p">,</span> <span class="n">strategy</span><span class="p">)</span>
+
+        <span class="c1"># 验证关键信息保留</span>
+        <span class="n">key_info</span> <span class="o">=</span> <span class="n">extract_key_information</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+        <span class="n">preserved</span> <span class="o">=</span> <span class="n">check_preservation</span><span class="p">(</span><span class="n">current_text</span><span class="p">,</span> <span class="n">key_info</span><span class="p">)</span>
+
+        <span class="n">IF</span> <span class="n">NOT</span> <span class="n">preserved</span><span class="p">:</span>
+            <span class="c1"># 回退并尝试其他策略</span>
+            <span class="n">current_text</span> <span class="o">=</span> <span class="n">previous_text</span>
+            <span class="n">strategy</span> <span class="o">=</span> <span class="s2">&quot;alternative_&quot;</span> <span class="o">+</span> <span class="n">strategy</span>
+            <span class="n">current_text</span> <span class="o">=</span> <span class="n">apply_compression</span><span class="p">(</span><span class="n">current_text</span><span class="p">,</span> <span class="n">strategy</span><span class="p">)</span>
+
+    <span class="n">RETURN</span> <span class="p">{</span>
+        <span class="s2">&quot;compressed&quot;</span><span class="p">:</span> <span class="n">current_text</span><span class="p">,</span>
+        <span class="s2">&quot;original_length&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">),</span>
+        <span class="s2">&quot;final_length&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">current_text</span><span class="p">),</span>
+        <span class="s2">&quot;iterations&quot;</span><span class="p">:</span> <span class="n">iteration</span><span class="p">,</span>
+        <span class="s2">&quot;compression_ratio&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">current_text</span><span class="p">)</span>
+    <span class="p">}</span>
+</code></pre></div>
+
+</details>
+<p><strong>练习4.3：异常处理实现</strong>
+设计一个具有完整异常处理的数据验证prompt，能够优雅地处理各种错误情况。</p>
+<details>
+<summary>💡 提示</summary>
+<p>定义不同的错误类型，实施分层处理策略。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="n">FUNCTION</span> <span class="n">validate_user_data</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+    <span class="n">validation_results</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="n">TRY</span><span class="p">:</span>
+        <span class="c1"># 第一层：格式验证</span>
+        <span class="n">IF</span> <span class="n">NOT</span> <span class="n">is_valid_json</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+            <span class="n">RAISE</span> <span class="n">FormatError</span><span class="p">(</span><span class="s2">&quot;Invalid JSON format&quot;</span><span class="p">)</span>
+
+        <span class="n">parsed_data</span> <span class="o">=</span> <span class="n">parse_json</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+
+        <span class="c1"># 第二层：必填字段检查</span>
+        <span class="n">required_fields</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;name&quot;</span><span class="p">,</span> <span class="s2">&quot;email&quot;</span><span class="p">,</span> <span class="s2">&quot;age&quot;</span><span class="p">]</span>
+        <span class="n">FOR</span> <span class="n">field</span> <span class="n">IN</span> <span class="n">required_fields</span><span class="p">:</span>
+            <span class="n">IF</span> <span class="n">field</span> <span class="n">NOT</span> <span class="n">IN</span> <span class="n">parsed_data</span><span class="p">:</span>
+                <span class="n">RAISE</span> <span class="n">MissingFieldError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Missing required field: </span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="c1"># 第三层：数据类型验证</span>
+        <span class="n">IF</span> <span class="n">NOT</span> <span class="n">is_email</span><span class="p">(</span><span class="n">parsed_data</span><span class="p">[</span><span class="s2">&quot;email&quot;</span><span class="p">]):</span>
+            <span class="n">RAISE</span> <span class="n">ValidationError</span><span class="p">(</span><span class="s2">&quot;Invalid email format&quot;</span><span class="p">)</span>
+
+        <span class="n">IF</span> <span class="n">NOT</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">parsed_data</span><span class="p">[</span><span class="s2">&quot;age&quot;</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">150</span><span class="p">:</span>
+            <span class="n">RAISE</span> <span class="n">RangeError</span><span class="p">(</span><span class="s2">&quot;Age out of valid range&quot;</span><span class="p">)</span>
+
+        <span class="c1"># 第四层：业务规则验证</span>
+        <span class="n">IF</span> <span class="n">parsed_data</span><span class="p">[</span><span class="s2">&quot;age&quot;</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">18</span> <span class="n">AND</span> <span class="n">parsed_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;consent&quot;</span><span class="p">)</span> <span class="o">!=</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">RAISE</span> <span class="n">BusinessRuleError</span><span class="p">(</span><span class="s2">&quot;Minors require parental consent&quot;</span><span class="p">)</span>
+
+        <span class="n">RETURN</span> <span class="p">{</span>
+            <span class="s2">&quot;status&quot;</span><span class="p">:</span> <span class="s2">&quot;success&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;data&quot;</span><span class="p">:</span> <span class="n">parsed_data</span><span class="p">,</span>
+            <span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="s2">&quot;All validations passed&quot;</span>
+        <span class="p">}</span>
+
+    <span class="n">CATCH</span> <span class="n">FormatError</span> <span class="n">AS</span> <span class="n">e</span><span class="p">:</span>
+        <span class="n">RETURN</span> <span class="p">{</span>
+            <span class="s2">&quot;status&quot;</span><span class="p">:</span> <span class="s2">&quot;error&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;error_type&quot;</span><span class="p">:</span> <span class="s2">&quot;format&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="n">e</span><span class="o">.</span><span class="n">message</span><span class="p">,</span>
+            <span class="s2">&quot;suggestion&quot;</span><span class="p">:</span> <span class="s2">&quot;Please ensure data is valid JSON&quot;</span>
+        <span class="p">}</span>
+
+    <span class="n">CATCH</span> <span class="n">MissingFieldError</span> <span class="n">AS</span> <span class="n">e</span><span class="p">:</span>
+        <span class="n">RETURN</span> <span class="p">{</span>
+            <span class="s2">&quot;status&quot;</span><span class="p">:</span> <span class="s2">&quot;partial&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;error_type&quot;</span><span class="p">:</span> <span class="s2">&quot;incomplete&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="n">e</span><span class="o">.</span><span class="n">message</span><span class="p">,</span>
+            <span class="s2">&quot;missing_fields&quot;</span><span class="p">:</span> <span class="n">e</span><span class="o">.</span><span class="n">fields</span><span class="p">,</span>
+            <span class="s2">&quot;suggestion&quot;</span><span class="p">:</span> <span class="s2">&quot;Please provide all required fields&quot;</span>
+        <span class="p">}</span>
+
+    <span class="n">CATCH</span> <span class="n">ValidationError</span> <span class="n">AS</span> <span class="n">e</span><span class="p">:</span>
+        <span class="n">RETURN</span> <span class="p">{</span>
+            <span class="s2">&quot;status&quot;</span><span class="p">:</span> <span class="s2">&quot;error&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;error_type&quot;</span><span class="p">:</span> <span class="s2">&quot;validation&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="n">e</span><span class="o">.</span><span class="n">message</span><span class="p">,</span>
+            <span class="s2">&quot;field&quot;</span><span class="p">:</span> <span class="n">e</span><span class="o">.</span><span class="n">field</span><span class="p">,</span>
+            <span class="s2">&quot;suggestion&quot;</span><span class="p">:</span> <span class="n">e</span><span class="o">.</span><span class="n">suggestion</span>
+        <span class="p">}</span>
+
+    <span class="n">CATCH</span> <span class="ne">Exception</span> <span class="n">AS</span> <span class="n">e</span><span class="p">:</span>
+        <span class="n">LOG_ERROR</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+        <span class="n">RETURN</span> <span class="p">{</span>
+            <span class="s2">&quot;status&quot;</span><span class="p">:</span> <span class="s2">&quot;error&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;error_type&quot;</span><span class="p">:</span> <span class="s2">&quot;unknown&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="s2">&quot;An unexpected error occurred&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;suggestion&quot;</span><span class="p">:</span> <span class="s2">&quot;Please contact support if problem persists&quot;</span>
+        <span class="p">}</span>
+
+    <span class="n">FINALLY</span><span class="p">:</span>
+        <span class="n">LOG_AUDIT</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Validation attempt for user data at </span><span class="si">{</span><span class="n">timestamp</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+</details>
+<h3 id="_39">挑战题（深入思考）</h3>
+<p><strong>练习4.4：递归JSON处理器</strong>
+实现一个递归prompt，能够遍历任意深度的嵌套JSON结构，提取所有特定类型的值（如所有的email地址）。</p>
+<details>
+<summary>💡 提示</summary>
+<p>需要处理不同的数据类型（对象、数组、原始值），并防止循环引用。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="n">FUNCTION</span> <span class="n">extract_emails_recursive</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">,</span> 
+    <span class="n">path</span><span class="o">=</span><span class="s2">&quot;root&quot;</span><span class="p">,</span>
+    <span class="n">visited</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">max_depth</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+    <span class="n">current_depth</span><span class="o">=</span><span class="mi">0</span>
+<span class="p">):</span>
+    <span class="c1"># 初始化访问记录</span>
+    <span class="n">IF</span> <span class="n">visited</span> <span class="n">IS</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">visited</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+
+    <span class="c1"># 深度限制检查</span>
+    <span class="n">IF</span> <span class="n">current_depth</span> <span class="o">&gt;=</span> <span class="n">max_depth</span><span class="p">:</span>
+        <span class="n">LOG_WARNING</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Max depth reached at </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">RETURN</span> <span class="p">[]</span>
+
+    <span class="c1"># 循环引用检查</span>
+    <span class="n">data_id</span> <span class="o">=</span> <span class="nb">id</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">IF</span> <span class="n">data_id</span> <span class="n">IN</span> <span class="n">visited</span><span class="p">:</span>
+        <span class="n">LOG_WARNING</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Circular reference detected at </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">RETURN</span> <span class="p">[]</span>
+
+    <span class="n">visited</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">data_id</span><span class="p">)</span>
+    <span class="n">emails</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="c1"># 根据数据类型递归处理</span>
+    <span class="n">IF</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="n">FOR</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="n">IN</span> <span class="n">data</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">current_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">&quot;</span>
+
+            <span class="c1"># 检查key是否暗示email</span>
+            <span class="n">IF</span> <span class="s2">&quot;email&quot;</span> <span class="n">IN</span> <span class="n">key</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="n">AND</span> <span class="n">is_email</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+                <span class="n">emails</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+                    <span class="s2">&quot;path&quot;</span><span class="p">:</span> <span class="n">current_path</span><span class="p">,</span>
+                    <span class="s2">&quot;value&quot;</span><span class="p">:</span> <span class="n">value</span>
+                <span class="p">})</span>
+
+            <span class="c1"># 递归处理值</span>
+            <span class="n">emails</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">extract_emails_recursive</span><span class="p">(</span>
+                <span class="n">value</span><span class="p">,</span> 
+                <span class="n">current_path</span><span class="p">,</span>
+                <span class="n">visited</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span>
+                <span class="n">max_depth</span><span class="p">,</span>
+                <span class="n">current_depth</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="p">))</span>
+
+    <span class="n">ELIF</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="n">FOR</span> <span class="n">index</span><span class="p">,</span> <span class="n">item</span> <span class="n">IN</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+            <span class="n">current_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">[</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">]&quot;</span>
+            <span class="n">emails</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">extract_emails_recursive</span><span class="p">(</span>
+                <span class="n">item</span><span class="p">,</span>
+                <span class="n">current_path</span><span class="p">,</span>
+                <span class="n">visited</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span>
+                <span class="n">max_depth</span><span class="p">,</span>
+                <span class="n">current_depth</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="p">))</span>
+
+    <span class="n">ELIF</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="c1"># 检查字符串是否为email</span>
+        <span class="n">IF</span> <span class="n">is_email</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+            <span class="n">emails</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+                <span class="s2">&quot;path&quot;</span><span class="p">:</span> <span class="n">path</span><span class="p">,</span>
+                <span class="s2">&quot;value&quot;</span><span class="p">:</span> <span class="n">data</span>
+            <span class="p">})</span>
+        <span class="c1"># 检查字符串中是否包含email</span>
+        <span class="n">ELIF</span> <span class="n">contains_email</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+            <span class="n">extracted</span> <span class="o">=</span> <span class="n">extract_emails_from_text</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+            <span class="n">FOR</span> <span class="n">email</span> <span class="n">IN</span> <span class="n">extracted</span><span class="p">:</span>
+                <span class="n">emails</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+                    <span class="s2">&quot;path&quot;</span><span class="p">:</span> <span class="n">path</span><span class="p">,</span>
+                    <span class="s2">&quot;value&quot;</span><span class="p">:</span> <span class="n">email</span><span class="p">,</span>
+                    <span class="s2">&quot;context&quot;</span><span class="p">:</span> <span class="n">data</span><span class="p">[:</span><span class="mi">50</span><span class="p">]</span>
+                <span class="p">})</span>
+
+    <span class="n">RETURN</span> <span class="n">emails</span>
+
+<span class="c1"># 辅助函数</span>
+<span class="n">FUNCTION</span> <span class="n">is_email</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+    <span class="n">IF</span> <span class="n">NOT</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">RETURN</span> <span class="kc">False</span>
+    <span class="n">RETURN</span> <span class="n">match_pattern</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="sa">r</span><span class="s1">&#39;^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$&#39;</span><span class="p">)</span>
+</code></pre></div>
+
+</details>
+<p><strong>练习4.5：MapReduce文档分析</strong>
+设计一个完整的MapReduce风格prompt系统，用于分析大型文档集合，提取主题、关键词和摘要。</p>
+<details>
+<summary>💡 提示</summary>
+<p>考虑数据分片、并行处理、中间结果合并和最终聚合。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="n">MAPREDUCE_DOCUMENT_ANALYZER</span><span class="p">:</span>
+    <span class="n">CONFIG</span><span class="p">:</span>
+        <span class="n">chunk_size</span><span class="p">:</span> <span class="mi">1000</span>  <span class="c1"># tokens per chunk</span>
+        <span class="n">num_workers</span><span class="p">:</span> <span class="mi">10</span>
+        <span class="n">aggregation_strategy</span><span class="p">:</span> <span class="s2">&quot;weighted&quot;</span>
+
+    <span class="c1"># Mapper函数</span>
+    <span class="n">FUNCTION</span> <span class="n">map_document</span><span class="p">(</span><span class="n">doc_chunk</span><span class="p">,</span> <span class="n">chunk_id</span><span class="p">):</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">&quot;chunk_id&quot;</span><span class="p">:</span> <span class="n">chunk_id</span><span class="p">,</span>
+            <span class="s2">&quot;topics&quot;</span><span class="p">:</span> <span class="n">extract_topics_lda</span><span class="p">(</span><span class="n">doc_chunk</span><span class="p">,</span> <span class="n">num_topics</span><span class="o">=</span><span class="mi">5</span><span class="p">),</span>
+            <span class="s2">&quot;keywords&quot;</span><span class="p">:</span> <span class="n">extract_keywords_tfidf</span><span class="p">(</span><span class="n">doc_chunk</span><span class="p">,</span> <span class="n">top_k</span><span class="o">=</span><span class="mi">10</span><span class="p">),</span>
+            <span class="s2">&quot;entities&quot;</span><span class="p">:</span> <span class="n">extract_named_entities</span><span class="p">(</span><span class="n">doc_chunk</span><span class="p">),</span>
+            <span class="s2">&quot;summary&quot;</span><span class="p">:</span> <span class="n">summarize_extractive</span><span class="p">(</span><span class="n">doc_chunk</span><span class="p">,</span> <span class="n">ratio</span><span class="o">=</span><span class="mf">0.2</span><span class="p">),</span>
+            <span class="s2">&quot;sentiment&quot;</span><span class="p">:</span> <span class="n">analyze_sentiment_distribution</span><span class="p">(</span><span class="n">doc_chunk</span><span class="p">),</span>
+            <span class="s2">&quot;statistics&quot;</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">&quot;word_count&quot;</span><span class="p">:</span> <span class="n">count_words</span><span class="p">(</span><span class="n">doc_chunk</span><span class="p">),</span>
+                <span class="s2">&quot;sentence_count&quot;</span><span class="p">:</span> <span class="n">count_sentences</span><span class="p">(</span><span class="n">doc_chunk</span><span class="p">),</span>
+                <span class="s2">&quot;avg_sentence_length&quot;</span><span class="p">:</span> <span class="n">avg_sentence_length</span><span class="p">(</span><span class="n">doc_chunk</span><span class="p">)</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+
+        <span class="n">RETURN</span> <span class="n">result</span>
+
+    <span class="c1"># Shuffler函数</span>
+    <span class="n">FUNCTION</span> <span class="n">shuffle_results</span><span class="p">(</span><span class="n">map_outputs</span><span class="p">):</span>
+        <span class="n">shuffled</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">&quot;topics&quot;</span><span class="p">:</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">),</span>
+            <span class="s2">&quot;keywords&quot;</span><span class="p">:</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span>
+            <span class="s2">&quot;entities&quot;</span><span class="p">:</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">int</span><span class="p">),</span>
+            <span class="s2">&quot;summaries&quot;</span><span class="p">:</span> <span class="p">[],</span>
+            <span class="s2">&quot;sentiments&quot;</span><span class="p">:</span> <span class="p">[],</span>
+            <span class="s2">&quot;statistics&quot;</span><span class="p">:</span> <span class="p">[]</span>
+        <span class="p">}</span>
+
+        <span class="n">FOR</span> <span class="n">output</span> <span class="n">IN</span> <span class="n">map_outputs</span><span class="p">:</span>
+            <span class="c1"># 按主题分组</span>
+            <span class="n">FOR</span> <span class="n">topic</span><span class="p">,</span> <span class="n">score</span> <span class="n">IN</span> <span class="n">output</span><span class="p">[</span><span class="s2">&quot;topics&quot;</span><span class="p">]:</span>
+                <span class="n">shuffled</span><span class="p">[</span><span class="s2">&quot;topics&quot;</span><span class="p">][</span><span class="n">topic</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">score</span><span class="p">)</span>
+
+            <span class="c1"># 聚合关键词分数</span>
+            <span class="n">FOR</span> <span class="n">keyword</span><span class="p">,</span> <span class="n">tfidf</span> <span class="n">IN</span> <span class="n">output</span><span class="p">[</span><span class="s2">&quot;keywords&quot;</span><span class="p">]:</span>
+                <span class="n">shuffled</span><span class="p">[</span><span class="s2">&quot;keywords&quot;</span><span class="p">][</span><span class="n">keyword</span><span class="p">]</span> <span class="o">+=</span> <span class="n">tfidf</span>
+
+            <span class="c1"># 统计实体频率</span>
+            <span class="n">FOR</span> <span class="n">entity</span> <span class="n">IN</span> <span class="n">output</span><span class="p">[</span><span class="s2">&quot;entities&quot;</span><span class="p">]:</span>
+                <span class="n">shuffled</span><span class="p">[</span><span class="s2">&quot;entities&quot;</span><span class="p">][</span><span class="n">entity</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+
+            <span class="c1"># 收集摘要和情感</span>
+            <span class="n">shuffled</span><span class="p">[</span><span class="s2">&quot;summaries&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">output</span><span class="p">[</span><span class="s2">&quot;summary&quot;</span><span class="p">])</span>
+            <span class="n">shuffled</span><span class="p">[</span><span class="s2">&quot;sentiments&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">output</span><span class="p">[</span><span class="s2">&quot;sentiment&quot;</span><span class="p">])</span>
+            <span class="n">shuffled</span><span class="p">[</span><span class="s2">&quot;statistics&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">output</span><span class="p">[</span><span class="s2">&quot;statistics&quot;</span><span class="p">])</span>
+
+        <span class="n">RETURN</span> <span class="n">shuffled</span>
+
+    <span class="c1"># Reducer函数</span>
+    <span class="n">FUNCTION</span> <span class="n">reduce_results</span><span class="p">(</span><span class="n">shuffled_data</span><span class="p">):</span>
+        <span class="n">final_result</span> <span class="o">=</span> <span class="p">{}</span>
+
+        <span class="c1"># 主题聚合：加权投票</span>
+        <span class="n">topic_scores</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">FOR</span> <span class="n">topic</span><span class="p">,</span> <span class="n">scores</span> <span class="n">IN</span> <span class="n">shuffled_data</span><span class="p">[</span><span class="s2">&quot;topics&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">topic_scores</span><span class="p">[</span><span class="n">topic</span><span class="p">]</span> <span class="o">=</span> <span class="n">weighted_mean</span><span class="p">(</span><span class="n">scores</span><span class="p">)</span>
+
+        <span class="n">final_result</span><span class="p">[</span><span class="s2">&quot;main_topics&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+            <span class="n">topic_scores</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span>
+            <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+            <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span>
+        <span class="p">)[:</span><span class="mi">10</span><span class="p">]</span>
+
+        <span class="c1"># 关键词排序：TF-IDF总分</span>
+        <span class="n">final_result</span><span class="p">[</span><span class="s2">&quot;top_keywords&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+            <span class="n">shuffled_data</span><span class="p">[</span><span class="s2">&quot;keywords&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span>
+            <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+            <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span>
+        <span class="p">)[:</span><span class="mi">20</span><span class="p">]</span>
+
+        <span class="c1"># 实体排名：频率排序</span>
+        <span class="n">final_result</span><span class="p">[</span><span class="s2">&quot;key_entities&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+            <span class="n">shuffled_data</span><span class="p">[</span><span class="s2">&quot;entities&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span>
+            <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+            <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span>
+        <span class="p">)[:</span><span class="mi">15</span><span class="p">]</span>
+
+        <span class="c1"># 摘要合成：层次化总结</span>
+        <span class="n">final_result</span><span class="p">[</span><span class="s2">&quot;executive_summary&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">hierarchical_summarize</span><span class="p">(</span>
+            <span class="n">shuffled_data</span><span class="p">[</span><span class="s2">&quot;summaries&quot;</span><span class="p">],</span>
+            <span class="n">target_length</span><span class="o">=</span><span class="mi">500</span>
+        <span class="p">)</span>
+
+        <span class="c1"># 情感分析：分布统计</span>
+        <span class="n">final_result</span><span class="p">[</span><span class="s2">&quot;sentiment_distribution&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">&quot;positive&quot;</span><span class="p">:</span> <span class="n">mean</span><span class="p">([</span><span class="n">s</span><span class="p">[</span><span class="s2">&quot;positive&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">shuffled_data</span><span class="p">[</span><span class="s2">&quot;sentiments&quot;</span><span class="p">]]),</span>
+            <span class="s2">&quot;negative&quot;</span><span class="p">:</span> <span class="n">mean</span><span class="p">([</span><span class="n">s</span><span class="p">[</span><span class="s2">&quot;negative&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">shuffled_data</span><span class="p">[</span><span class="s2">&quot;sentiments&quot;</span><span class="p">]]),</span>
+            <span class="s2">&quot;neutral&quot;</span><span class="p">:</span> <span class="n">mean</span><span class="p">([</span><span class="n">s</span><span class="p">[</span><span class="s2">&quot;neutral&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">shuffled_data</span><span class="p">[</span><span class="s2">&quot;sentiments&quot;</span><span class="p">]])</span>
+        <span class="p">}</span>
+
+        <span class="c1"># 统计汇总</span>
+        <span class="n">stats</span> <span class="o">=</span> <span class="n">shuffled_data</span><span class="p">[</span><span class="s2">&quot;statistics&quot;</span><span class="p">]</span>
+        <span class="n">final_result</span><span class="p">[</span><span class="s2">&quot;document_statistics&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">&quot;total_words&quot;</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s2">&quot;word_count&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">stats</span><span class="p">),</span>
+            <span class="s2">&quot;total_sentences&quot;</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s2">&quot;sentence_count&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">stats</span><span class="p">),</span>
+            <span class="s2">&quot;avg_sentence_length&quot;</span><span class="p">:</span> <span class="n">mean</span><span class="p">([</span><span class="n">s</span><span class="p">[</span><span class="s2">&quot;avg_sentence_length&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">stats</span><span class="p">]),</span>
+            <span class="s2">&quot;chunks_processed&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">stats</span><span class="p">)</span>
+        <span class="p">}</span>
+
+        <span class="n">RETURN</span> <span class="n">final_result</span>
+
+    <span class="c1"># 主控制器</span>
+    <span class="n">FUNCTION</span> <span class="n">analyze_document_collection</span><span class="p">(</span><span class="n">documents</span><span class="p">):</span>
+        <span class="n">all_chunks</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="c1"># 分片阶段</span>
+        <span class="n">FOR</span> <span class="n">doc</span> <span class="n">IN</span> <span class="n">documents</span><span class="p">:</span>
+            <span class="n">chunks</span> <span class="o">=</span> <span class="n">split_into_chunks</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="n">CONFIG</span><span class="o">.</span><span class="n">chunk_size</span><span class="p">)</span>
+            <span class="n">all_chunks</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">chunks</span><span class="p">)</span>
+
+        <span class="c1"># Map阶段</span>
+        <span class="n">map_results</span> <span class="o">=</span> <span class="n">PARALLEL_MAP</span><span class="p">(</span>
+            <span class="n">function</span><span class="o">=</span><span class="n">map_document</span><span class="p">,</span>
+            <span class="n">data</span><span class="o">=</span><span class="n">all_chunks</span><span class="p">,</span>
+            <span class="n">num_workers</span><span class="o">=</span><span class="n">CONFIG</span><span class="o">.</span><span class="n">num_workers</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Shuffle阶段</span>
+        <span class="n">shuffled</span> <span class="o">=</span> <span class="n">shuffle_results</span><span class="p">(</span><span class="n">map_results</span><span class="p">)</span>
+
+        <span class="c1"># Reduce阶段</span>
+        <span class="n">final_analysis</span> <span class="o">=</span> <span class="n">reduce_results</span><span class="p">(</span><span class="n">shuffled</span><span class="p">)</span>
+
+        <span class="c1"># 后处理</span>
+        <span class="n">final_analysis</span><span class="p">[</span><span class="s2">&quot;processing_metadata&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">&quot;total_documents&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">documents</span><span class="p">),</span>
+            <span class="s2">&quot;total_chunks&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">all_chunks</span><span class="p">),</span>
+            <span class="s2">&quot;timestamp&quot;</span><span class="p">:</span> <span class="n">current_timestamp</span><span class="p">(),</span>
+            <span class="s2">&quot;config&quot;</span><span class="p">:</span> <span class="n">CONFIG</span>
+        <span class="p">}</span>
+
+        <span class="n">RETURN</span> <span class="n">final_analysis</span>
+</code></pre></div>
+
+</details>
+<p><strong>练习4.6：模块化prompt系统</strong>
+设计一个完整的模块化prompt架构，包含输入验证、处理管道、输出格式化等模块，并实现模块间的依赖注入。</p>
+<details>
+<summary>💡 提示</summary>
+<p>使用接口定义、依赖注入容器和生命周期管理。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 模块化Prompt架构</span>
+
+<span class="c1"># 1. 接口定义</span>
+<span class="n">INTERFACE</span> <span class="n">IValidator</span><span class="p">:</span>
+    <span class="n">validate</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValidationResult</span>
+
+<span class="n">INTERFACE</span> <span class="n">IProcessor</span><span class="p">:</span>
+    <span class="n">process</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ProcessedData</span>
+
+<span class="n">INTERFACE</span> <span class="n">IFormatter</span><span class="p">:</span>
+    <span class="nb">format</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FormattedOutput</span>
+
+<span class="c1"># 2. 依赖注入容器</span>
+<span class="n">CLASS</span> <span class="n">DIContainer</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">services</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">singletons</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">def</span> <span class="nf">register</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">interface</span><span class="p">,</span> <span class="n">implementation</span><span class="p">,</span> <span class="n">lifecycle</span><span class="o">=</span><span class="s2">&quot;transient&quot;</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">services</span><span class="p">[</span><span class="n">interface</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">&quot;implementation&quot;</span><span class="p">:</span> <span class="n">implementation</span><span class="p">,</span>
+            <span class="s2">&quot;lifecycle&quot;</span><span class="p">:</span> <span class="n">lifecycle</span>
+        <span class="p">}</span>
+
+    <span class="k">def</span> <span class="nf">resolve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">interface</span><span class="p">):</span>
+        <span class="n">IF</span> <span class="n">interface</span> <span class="n">NOT</span> <span class="n">IN</span> <span class="bp">self</span><span class="o">.</span><span class="n">services</span><span class="p">:</span>
+            <span class="n">RAISE</span> <span class="n">ServiceNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">interface</span><span class="si">}</span><span class="s2"> not registered&quot;</span><span class="p">)</span>
+
+        <span class="n">service_info</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">services</span><span class="p">[</span><span class="n">interface</span><span class="p">]</span>
+
+        <span class="n">IF</span> <span class="n">service_info</span><span class="p">[</span><span class="s2">&quot;lifecycle&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;singleton&quot;</span><span class="p">:</span>
+            <span class="n">IF</span> <span class="n">interface</span> <span class="n">NOT</span> <span class="n">IN</span> <span class="bp">self</span><span class="o">.</span><span class="n">singletons</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">singletons</span><span class="p">[</span><span class="n">interface</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">create_instance</span><span class="p">(</span><span class="n">service_info</span><span class="p">[</span><span class="s2">&quot;implementation&quot;</span><span class="p">])</span>
+            <span class="n">RETURN</span> <span class="bp">self</span><span class="o">.</span><span class="n">singletons</span><span class="p">[</span><span class="n">interface</span><span class="p">]</span>
+        <span class="n">ELSE</span><span class="p">:</span>
+            <span class="n">RETURN</span> <span class="bp">self</span><span class="o">.</span><span class="n">create_instance</span><span class="p">(</span><span class="n">service_info</span><span class="p">[</span><span class="s2">&quot;implementation&quot;</span><span class="p">])</span>
+
+    <span class="k">def</span> <span class="nf">create_instance</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">implementation</span><span class="p">):</span>
+        <span class="c1"># 自动注入依赖</span>
+        <span class="n">dependencies</span> <span class="o">=</span> <span class="n">get_constructor_dependencies</span><span class="p">(</span><span class="n">implementation</span><span class="p">)</span>
+        <span class="n">resolved_deps</span> <span class="o">=</span> <span class="p">{}</span>
+
+        <span class="n">FOR</span> <span class="n">dep_name</span><span class="p">,</span> <span class="n">dep_interface</span> <span class="n">IN</span> <span class="n">dependencies</span><span class="p">:</span>
+            <span class="n">resolved_deps</span><span class="p">[</span><span class="n">dep_name</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="n">dep_interface</span><span class="p">)</span>
+
+        <span class="n">RETURN</span> <span class="n">implementation</span><span class="p">(</span><span class="o">**</span><span class="n">resolved_deps</span><span class="p">)</span>
+
+<span class="c1"># 3. 具体模块实现</span>
+<span class="n">CLASS</span> <span class="n">EmailValidator</span> <span class="n">IMPLEMENTS</span> <span class="n">IValidator</span><span class="p">:</span>
+    <span class="k">def</span> <span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+        <span class="n">IF</span> <span class="n">NOT</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;email&quot;</span><span class="p">):</span>
+            <span class="n">RETURN</span> <span class="n">ValidationResult</span><span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="s2">&quot;Email is required&quot;</span><span class="p">)</span>
+
+        <span class="n">IF</span> <span class="n">NOT</span> <span class="n">is_valid_email</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">&quot;email&quot;</span><span class="p">]):</span>
+            <span class="n">RETURN</span> <span class="n">ValidationResult</span><span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="s2">&quot;Invalid email format&quot;</span><span class="p">)</span>
+
+        <span class="n">RETURN</span> <span class="n">ValidationResult</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="s2">&quot;Valid&quot;</span><span class="p">)</span>
+
+<span class="n">CLASS</span> <span class="n">DataProcessor</span> <span class="n">IMPLEMENTS</span> <span class="n">IProcessor</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">validator</span><span class="p">:</span> <span class="n">IValidator</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">validator</span> <span class="o">=</span> <span class="n">validator</span>
+
+    <span class="k">def</span> <span class="nf">process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+        <span class="c1"># 先验证</span>
+        <span class="n">validation</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">validator</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+        <span class="n">IF</span> <span class="n">NOT</span> <span class="n">validation</span><span class="o">.</span><span class="n">is_valid</span><span class="p">:</span>
+            <span class="n">RAISE</span> <span class="n">ProcessingError</span><span class="p">(</span><span class="n">validation</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+
+        <span class="c1"># 处理逻辑</span>
+        <span class="n">processed</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">&quot;normalized_email&quot;</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s2">&quot;email&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span>
+            <span class="s2">&quot;extracted_domain&quot;</span><span class="p">:</span> <span class="n">extract_domain</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">&quot;email&quot;</span><span class="p">]),</span>
+            <span class="s2">&quot;risk_score&quot;</span><span class="p">:</span> <span class="n">calculate_risk_score</span><span class="p">(</span><span class="n">data</span><span class="p">),</span>
+            <span class="s2">&quot;timestamp&quot;</span><span class="p">:</span> <span class="n">current_timestamp</span><span class="p">()</span>
+        <span class="p">}</span>
+
+        <span class="n">RETURN</span> <span class="n">ProcessedData</span><span class="p">(</span><span class="n">processed</span><span class="p">)</span>
+
+<span class="n">CLASS</span> <span class="n">JsonFormatter</span> <span class="n">IMPLEMENTS</span> <span class="n">IFormatter</span><span class="p">:</span>
+    <span class="k">def</span> <span class="nf">format</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+        <span class="n">RETURN</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(),</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+
+<span class="c1"># 4. 管道组装器</span>
+<span class="n">CLASS</span> <span class="n">PipelineBuilder</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">container</span><span class="p">:</span> <span class="n">DIContainer</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">container</span> <span class="o">=</span> <span class="n">container</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">steps</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span> <span class="nf">add_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">step_type</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">steps</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="n">step_type</span><span class="p">,</span>
+            <span class="s2">&quot;config&quot;</span><span class="p">:</span> <span class="n">config</span> <span class="ow">or</span> <span class="p">{}</span>
+        <span class="p">})</span>
+        <span class="n">RETURN</span> <span class="bp">self</span>  <span class="c1"># 链式调用</span>
+
+    <span class="k">def</span> <span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">RETURN</span> <span class="n">Pipeline</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">steps</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">container</span><span class="p">)</span>
+
+<span class="n">CLASS</span> <span class="n">Pipeline</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">steps</span><span class="p">,</span> <span class="n">container</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">steps</span> <span class="o">=</span> <span class="n">steps</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">container</span> <span class="o">=</span> <span class="n">container</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">middleware</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span> <span class="nf">use_middleware</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">middleware</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">middleware</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">middleware</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">execute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">input_data</span><span class="p">):</span>
+        <span class="n">current_data</span> <span class="o">=</span> <span class="n">input_data</span>
+        <span class="n">context</span> <span class="o">=</span> <span class="n">PipelineContext</span><span class="p">()</span>
+
+        <span class="n">FOR</span> <span class="n">step</span> <span class="n">IN</span> <span class="bp">self</span><span class="o">.</span><span class="n">steps</span><span class="p">:</span>
+            <span class="n">TRY</span><span class="p">:</span>
+                <span class="c1"># 应用中间件（前）</span>
+                <span class="n">FOR</span> <span class="n">mw</span> <span class="n">IN</span> <span class="bp">self</span><span class="o">.</span><span class="n">middleware</span><span class="p">:</span>
+                    <span class="n">mw</span><span class="o">.</span><span class="n">before_step</span><span class="p">(</span><span class="n">step</span><span class="p">,</span> <span class="n">current_data</span><span class="p">,</span> <span class="n">context</span><span class="p">)</span>
+
+                <span class="c1"># 解析并执行步骤</span>
+                <span class="n">service</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">container</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="n">step</span><span class="p">[</span><span class="s2">&quot;type&quot;</span><span class="p">])</span>
+                <span class="n">current_data</span> <span class="o">=</span> <span class="n">service</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">current_data</span><span class="p">,</span> <span class="n">step</span><span class="p">[</span><span class="s2">&quot;config&quot;</span><span class="p">])</span>
+
+                <span class="c1"># 应用中间件（后）</span>
+                <span class="n">FOR</span> <span class="n">mw</span> <span class="n">IN</span> <span class="nb">reversed</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">middleware</span><span class="p">):</span>
+                    <span class="n">mw</span><span class="o">.</span><span class="n">after_step</span><span class="p">(</span><span class="n">step</span><span class="p">,</span> <span class="n">current_data</span><span class="p">,</span> <span class="n">context</span><span class="p">)</span>
+
+            <span class="n">CATCH</span> <span class="n">StepError</span> <span class="n">AS</span> <span class="n">e</span><span class="p">:</span>
+                <span class="c1"># 错误处理</span>
+                <span class="n">IF</span> <span class="n">context</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;stop_on_error&quot;</span><span class="p">):</span>
+                    <span class="n">RAISE</span>
+                <span class="n">ELSE</span><span class="p">:</span>
+                    <span class="n">current_data</span> <span class="o">=</span> <span class="n">handle_error</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">current_data</span><span class="p">)</span>
+
+        <span class="n">RETURN</span> <span class="n">current_data</span>
+
+<span class="c1"># 5. 使用示例</span>
+<span class="n">FUNCTION</span> <span class="n">setup_modular_system</span><span class="p">():</span>
+    <span class="c1"># 创建DI容器</span>
+    <span class="n">container</span> <span class="o">=</span> <span class="n">DIContainer</span><span class="p">()</span>
+
+    <span class="c1"># 注册服务</span>
+    <span class="n">container</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">IValidator</span><span class="p">,</span> <span class="n">EmailValidator</span><span class="p">,</span> <span class="s2">&quot;singleton&quot;</span><span class="p">)</span>
+    <span class="n">container</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">IProcessor</span><span class="p">,</span> <span class="n">DataProcessor</span><span class="p">,</span> <span class="s2">&quot;transient&quot;</span><span class="p">)</span>
+    <span class="n">container</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">IFormatter</span><span class="p">,</span> <span class="n">JsonFormatter</span><span class="p">,</span> <span class="s2">&quot;singleton&quot;</span><span class="p">)</span>
+
+    <span class="c1"># 构建管道</span>
+    <span class="n">pipeline</span> <span class="o">=</span> <span class="n">PipelineBuilder</span><span class="p">(</span><span class="n">container</span><span class="p">)</span>\
+        <span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">IValidator</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;strict&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>\
+        <span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">IProcessor</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;parallel&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>\
+        <span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">IFormatter</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;pretty&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>\
+        <span class="o">.</span><span class="n">build</span><span class="p">()</span>
+
+    <span class="c1"># 添加中间件</span>
+    <span class="n">pipeline</span><span class="o">.</span><span class="n">use_middleware</span><span class="p">(</span><span class="n">LoggingMiddleware</span><span class="p">())</span>
+    <span class="n">pipeline</span><span class="o">.</span><span class="n">use_middleware</span><span class="p">(</span><span class="n">PerformanceMiddleware</span><span class="p">())</span>
+    <span class="n">pipeline</span><span class="o">.</span><span class="n">use_middleware</span><span class="p">(</span><span class="n">CacheMiddleware</span><span class="p">())</span>
+
+    <span class="c1"># 执行</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">user_input</span><span class="p">)</span>
+
+    <span class="n">RETURN</span> <span class="n">result</span>
+</code></pre></div>
+
+</details>
+<p><strong>练习4.7：自适应重试系统</strong>
+实现一个智能重试机制，能够根据错误类型、历史成功率和系统负载动态调整重试策略。</p>
+<details>
+<summary>💡 提示</summary>
+<p>考虑错误分类、指数退避、断路器和自适应阈值。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="n">CLASS</span> <span class="n">AdaptiveRetrySystem</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">error_history</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">success_rates</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">circuit_breakers</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">system_load</span> <span class="o">=</span> <span class="mf">0.5</span>
+
+    <span class="n">FUNCTION</span> <span class="n">execute_with_retry</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">operation</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+        <span class="n">error_type</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">attempts</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">max_attempts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculate_max_attempts</span><span class="p">(</span><span class="n">operation</span><span class="p">,</span> <span class="n">context</span><span class="p">)</span>
+
+        <span class="n">WHILE</span> <span class="n">attempts</span> <span class="o">&lt;</span> <span class="n">max_attempts</span><span class="p">:</span>
+            <span class="n">attempts</span> <span class="o">+=</span> <span class="mi">1</span>
+
+            <span class="c1"># 检查断路器</span>
+            <span class="n">IF</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_circuit_open</span><span class="p">(</span><span class="n">operation</span><span class="p">):</span>
+                <span class="n">WAIT</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_circuit_cooldown</span><span class="p">(</span><span class="n">operation</span><span class="p">))</span>
+                <span class="n">IF</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_circuit_open</span><span class="p">(</span><span class="n">operation</span><span class="p">):</span>
+                    <span class="n">RETURN</span> <span class="n">FailureResult</span><span class="p">(</span><span class="s2">&quot;Circuit breaker is open&quot;</span><span class="p">)</span>
+
+            <span class="n">TRY</span><span class="p">:</span>
+                <span class="c1"># 执行操作</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="n">operation</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
+
+                <span class="c1"># 记录成功</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">record_success</span><span class="p">(</span><span class="n">operation</span><span class="p">)</span>
+
+                <span class="c1"># 更新成功率</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">update_success_rate</span><span class="p">(</span><span class="n">operation</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+
+                <span class="n">RETURN</span> <span class="n">SuccessResult</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+
+            <span class="n">CATCH</span> <span class="n">TransientError</span> <span class="n">AS</span> <span class="n">e</span><span class="p">:</span>
+                <span class="n">error_type</span> <span class="o">=</span> <span class="s2">&quot;transient&quot;</span>
+                <span class="n">delay</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculate_delay</span><span class="p">(</span><span class="n">attempts</span><span class="p">,</span> <span class="n">error_type</span><span class="p">)</span>
+
+            <span class="n">CATCH</span> <span class="n">RateLimitError</span> <span class="n">AS</span> <span class="n">e</span><span class="p">:</span>
+                <span class="n">error_type</span> <span class="o">=</span> <span class="s2">&quot;rate_limit&quot;</span>
+                <span class="n">delay</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_rate_limit_delay</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+
+            <span class="n">CATCH</span> <span class="n">NetworkError</span> <span class="n">AS</span> <span class="n">e</span><span class="p">:</span>
+                <span class="n">error_type</span> <span class="o">=</span> <span class="s2">&quot;network&quot;</span>
+                <span class="n">delay</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculate_delay</span><span class="p">(</span><span class="n">attempts</span><span class="p">,</span> <span class="n">error_type</span><span class="p">)</span>
+
+                <span class="c1"># 可能触发断路器</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">update_circuit_breaker</span><span class="p">(</span><span class="n">operation</span><span class="p">,</span> <span class="s2">&quot;failure&quot;</span><span class="p">)</span>
+
+            <span class="n">CATCH</span> <span class="n">PermanentError</span> <span class="n">AS</span> <span class="n">e</span><span class="p">:</span>
+                <span class="c1"># 不重试永久错误</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">record_failure</span><span class="p">(</span><span class="n">operation</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+                <span class="n">RETURN</span> <span class="n">FailureResult</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+
+            <span class="c1"># 记录错误</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">record_error</span><span class="p">(</span><span class="n">operation</span><span class="p">,</span> <span class="n">error_type</span><span class="p">)</span>
+
+            <span class="c1"># 决定是否继续重试</span>
+            <span class="n">IF</span> <span class="n">NOT</span> <span class="bp">self</span><span class="o">.</span><span class="n">should_retry</span><span class="p">(</span><span class="n">operation</span><span class="p">,</span> <span class="n">attempts</span><span class="p">,</span> <span class="n">error_type</span><span class="p">):</span>
+                <span class="n">BREAK</span>
+
+            <span class="c1"># 智能延迟</span>
+            <span class="n">actual_delay</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">adjust_delay_by_load</span><span class="p">(</span><span class="n">delay</span><span class="p">)</span>
+            <span class="n">WAIT</span><span class="p">(</span><span class="n">actual_delay</span><span class="p">)</span>
+
+            <span class="c1"># 更新重试策略</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">adapt_strategy</span><span class="p">(</span><span class="n">operation</span><span class="p">,</span> <span class="n">error_type</span><span class="p">)</span>
+
+        <span class="c1"># 所有重试都失败</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">update_success_rate</span><span class="p">(</span><span class="n">operation</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">update_circuit_breaker</span><span class="p">(</span><span class="n">operation</span><span class="p">,</span> <span class="s2">&quot;failure&quot;</span><span class="p">)</span>
+
+        <span class="n">RETURN</span> <span class="n">FailureResult</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Failed after </span><span class="si">{</span><span class="n">attempts</span><span class="si">}</span><span class="s2"> attempts&quot;</span><span class="p">)</span>
+
+    <span class="n">FUNCTION</span> <span class="n">calculate_max_attempts</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">operation</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+        <span class="n">base_attempts</span> <span class="o">=</span> <span class="mi">3</span>
+
+        <span class="c1"># 基于历史成功率调整</span>
+        <span class="n">success_rate</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">success_rates</span><span class="p">[</span><span class="n">operation</span><span class="o">.</span><span class="n">id</span><span class="p">]</span>
+        <span class="n">IF</span> <span class="n">success_rate</span> <span class="o">&gt;</span> <span class="mf">0.9</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">base_attempts</span> <span class="o">+</span> <span class="mi">2</span>
+        <span class="n">ELIF</span> <span class="n">success_rate</span> <span class="o">&gt;</span> <span class="mf">0.7</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">base_attempts</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="n">ELIF</span> <span class="n">success_rate</span> <span class="o">&lt;</span> <span class="mf">0.3</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">base_attempts</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+
+        <span class="n">RETURN</span> <span class="n">base_attempts</span>
+
+    <span class="n">FUNCTION</span> <span class="n">calculate_delay</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attempt</span><span class="p">,</span> <span class="n">error_type</span><span class="p">):</span>
+        <span class="c1"># 基础延迟</span>
+        <span class="n">base_delays</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">&quot;transient&quot;</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
+            <span class="s2">&quot;network&quot;</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">,</span>
+            <span class="s2">&quot;rate_limit&quot;</span><span class="p">:</span> <span class="mf">5.0</span>
+        <span class="p">}</span>
+
+        <span class="n">base</span> <span class="o">=</span> <span class="n">base_delays</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">error_type</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+
+        <span class="c1"># 指数退避</span>
+        <span class="n">delay</span> <span class="o">=</span> <span class="n">base</span> <span class="o">*</span> <span class="p">(</span><span class="mi">2</span> <span class="o">**</span> <span class="p">(</span><span class="n">attempt</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+
+        <span class="c1"># 添加抖动</span>
+        <span class="n">jitter</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">delay</span> <span class="o">*</span> <span class="mf">0.1</span><span class="p">)</span>
+        <span class="n">delay</span> <span class="o">+=</span> <span class="n">jitter</span>
+
+        <span class="c1"># 上限</span>
+        <span class="n">RETURN</span> <span class="nb">min</span><span class="p">(</span><span class="n">delay</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">)</span>
+
+    <span class="n">FUNCTION</span> <span class="n">adjust_delay_by_load</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">delay</span><span class="p">):</span>
+        <span class="c1"># 根据系统负载调整延迟</span>
+        <span class="n">load_factor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">system_load</span>
+
+        <span class="n">IF</span> <span class="n">load_factor</span> <span class="o">&gt;</span> <span class="mf">0.8</span><span class="p">:</span>
+            <span class="c1"># 高负载，增加延迟</span>
+            <span class="n">RETURN</span> <span class="n">delay</span> <span class="o">*</span> <span class="mf">1.5</span>
+        <span class="n">ELIF</span> <span class="n">load_factor</span> <span class="o">&lt;</span> <span class="mf">0.3</span><span class="p">:</span>
+            <span class="c1"># 低负载，减少延迟</span>
+            <span class="n">RETURN</span> <span class="n">delay</span> <span class="o">*</span> <span class="mf">0.7</span>
+
+        <span class="n">RETURN</span> <span class="n">delay</span>
+
+    <span class="n">FUNCTION</span> <span class="n">should_retry</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">operation</span><span class="p">,</span> <span class="n">attempts</span><span class="p">,</span> <span class="n">error_type</span><span class="p">):</span>
+        <span class="c1"># 检查错误频率</span>
+        <span class="n">recent_errors</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_recent_errors</span><span class="p">(</span><span class="n">operation</span><span class="p">,</span> <span class="n">time_window</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>
+
+        <span class="n">IF</span> <span class="nb">len</span><span class="p">(</span><span class="n">recent_errors</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">10</span><span class="p">:</span>
+            <span class="c1"># 错误太频繁</span>
+            <span class="n">RETURN</span> <span class="kc">False</span>
+
+        <span class="c1"># 检查特定错误类型的重试限制</span>
+        <span class="n">error_limits</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">&quot;transient&quot;</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span>
+            <span class="s2">&quot;network&quot;</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span>
+            <span class="s2">&quot;rate_limit&quot;</span><span class="p">:</span> <span class="mi">2</span>
+        <span class="p">}</span>
+
+        <span class="n">error_count</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">count_error_type</span><span class="p">(</span><span class="n">operation</span><span class="p">,</span> <span class="n">error_type</span><span class="p">)</span>
+        <span class="n">IF</span> <span class="n">error_count</span> <span class="o">&gt;=</span> <span class="n">error_limits</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">error_type</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>
+            <span class="n">RETURN</span> <span class="kc">False</span>
+
+        <span class="n">RETURN</span> <span class="kc">True</span>
+
+    <span class="n">FUNCTION</span> <span class="n">adapt_strategy</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">operation</span><span class="p">,</span> <span class="n">error_type</span><span class="p">):</span>
+        <span class="c1"># 基于错误模式调整策略</span>
+        <span class="n">error_pattern</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">analyze_error_pattern</span><span class="p">(</span><span class="n">operation</span><span class="p">)</span>
+
+        <span class="n">IF</span> <span class="n">error_pattern</span> <span class="o">==</span> <span class="s2">&quot;increasing&quot;</span><span class="p">:</span>
+            <span class="c1"># 错误增加，减少重试</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">reduce_retry_aggressiveness</span><span class="p">(</span><span class="n">operation</span><span class="p">)</span>
+        <span class="n">ELIF</span> <span class="n">error_pattern</span> <span class="o">==</span> <span class="s2">&quot;periodic&quot;</span><span class="p">:</span>
+            <span class="c1"># 周期性错误，调整时机</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">adjust_retry_timing</span><span class="p">(</span><span class="n">operation</span><span class="p">)</span>
+        <span class="n">ELIF</span> <span class="n">error_pattern</span> <span class="o">==</span> <span class="s2">&quot;random&quot;</span><span class="p">:</span>
+            <span class="c1"># 随机错误，保持当前策略</span>
+            <span class="k">pass</span>
+</code></pre></div>
+
+</details>
+<p><strong>练习4.8：函数组合器设计</strong>
+创建一个高阶prompt函数组合器，支持管道、分支、并行等组合模式。</p>
+<details>
+<summary>💡 提示</summary>
+<p>参考函数式编程的compose、pipe、fork等概念。</p>
+</details>
+<details>
+<summary>📝 参考答案</summary>
+<div class="codehilite"><pre><span></span><code><span class="n">CLASS</span> <span class="n">PromptComposer</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;高阶Prompt函数组合器&quot;&quot;&quot;</span>
+
+    <span class="c1"># 基础组合：管道</span>
+    <span class="nd">@staticmethod</span>
+    <span class="n">FUNCTION</span> <span class="n">pipe</span><span class="p">(</span><span class="o">*</span><span class="n">functions</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;从左到右串行执行函数&quot;&quot;&quot;</span>
+        <span class="n">FUNCTION</span> <span class="n">piped</span><span class="p">(</span><span class="n">input_data</span><span class="p">):</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">input_data</span>
+            <span class="n">FOR</span> <span class="n">func</span> <span class="n">IN</span> <span class="n">functions</span><span class="p">:</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="n">func</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+                <span class="n">IF</span> <span class="n">result</span> <span class="n">IS</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">RAISE</span> <span class="n">PipelineError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Function </span><span class="si">{</span><span class="n">func</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> returned None&quot;</span><span class="p">)</span>
+            <span class="n">RETURN</span> <span class="n">result</span>
+
+        <span class="n">piped</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;pipe(</span><span class="si">{</span><span class="s1">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="vm">__name__</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">functions</span><span class="p">)</span><span class="si">}</span><span class="s2">)&quot;</span>
+        <span class="n">RETURN</span> <span class="n">piped</span>
+
+    <span class="c1"># 组合：并行执行</span>
+    <span class="nd">@staticmethod</span>
+    <span class="n">FUNCTION</span> <span class="n">parallel</span><span class="p">(</span><span class="o">*</span><span class="n">functions</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;并行执行多个函数，返回结果列表&quot;&quot;&quot;</span>
+        <span class="n">FUNCTION</span> <span class="n">paralleled</span><span class="p">(</span><span class="n">input_data</span><span class="p">):</span>
+            <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="n">threads</span> <span class="o">=</span> <span class="p">[]</span>
+
+            <span class="n">FOR</span> <span class="n">func</span> <span class="n">IN</span> <span class="n">functions</span><span class="p">:</span>
+                <span class="n">thread</span> <span class="o">=</span> <span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="k">lambda</span> <span class="n">f</span><span class="p">,</span> <span class="n">d</span><span class="p">:</span> <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="n">d</span><span class="p">)),</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">input_data</span><span class="p">))</span>
+                <span class="n">threads</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">thread</span><span class="p">)</span>
+                <span class="n">thread</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+
+            <span class="n">FOR</span> <span class="n">thread</span> <span class="n">IN</span> <span class="n">threads</span><span class="p">:</span>
+                <span class="n">thread</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+
+            <span class="n">RETURN</span> <span class="n">results</span>
+
+        <span class="n">RETURN</span> <span class="n">paralleled</span>
+
+    <span class="c1"># 条件分支</span>
+    <span class="nd">@staticmethod</span>
+    <span class="n">FUNCTION</span> <span class="n">branch</span><span class="p">(</span><span class="n">condition</span><span class="p">,</span> <span class="n">if_true</span><span class="p">,</span> <span class="n">if_false</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;根据条件选择执行路径&quot;&quot;&quot;</span>
+        <span class="n">FUNCTION</span> <span class="n">branched</span><span class="p">(</span><span class="n">input_data</span><span class="p">):</span>
+            <span class="n">IF</span> <span class="n">condition</span><span class="p">(</span><span class="n">input_data</span><span class="p">):</span>
+                <span class="n">RETURN</span> <span class="n">if_true</span><span class="p">(</span><span class="n">input_data</span><span class="p">)</span>
+            <span class="n">ELSE</span><span class="p">:</span>
+                <span class="n">RETURN</span> <span class="n">if_false</span><span class="p">(</span><span class="n">input_data</span><span class="p">)</span>
+
+        <span class="n">RETURN</span> <span class="n">branched</span>
+
+    <span class="c1"># 映射组合</span>
+    <span class="nd">@staticmethod</span>
+    <span class="n">FUNCTION</span> <span class="n">map_over</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;将函数应用到列表的每个元素&quot;&quot;&quot;</span>
+        <span class="n">FUNCTION</span> <span class="n">mapped</span><span class="p">(</span><span class="n">input_list</span><span class="p">):</span>
+            <span class="n">RETURN</span> <span class="p">[</span><span class="n">func</span><span class="p">(</span><span class="n">item</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">input_list</span><span class="p">]</span>
+
+        <span class="n">RETURN</span> <span class="n">mapped</span>
+
+    <span class="c1"># 归约组合</span>
+    <span class="nd">@staticmethod</span>
+    <span class="n">FUNCTION</span> <span class="n">reduce_with</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;使用函数归约列表&quot;&quot;&quot;</span>
+        <span class="n">FUNCTION</span> <span class="n">reduced</span><span class="p">(</span><span class="n">input_list</span><span class="p">):</span>
+            <span class="n">IF</span> <span class="n">NOT</span> <span class="n">input_list</span><span class="p">:</span>
+                <span class="n">RETURN</span> <span class="n">initial</span>
+
+            <span class="n">IF</span> <span class="n">initial</span> <span class="n">IS</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">accumulator</span> <span class="o">=</span> <span class="n">input_list</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+                <span class="n">start_index</span> <span class="o">=</span> <span class="mi">1</span>
+            <span class="n">ELSE</span><span class="p">:</span>
+                <span class="n">accumulator</span> <span class="o">=</span> <span class="n">initial</span>
+                <span class="n">start_index</span> <span class="o">=</span> <span class="mi">0</span>
+
+            <span class="n">FOR</span> <span class="n">item</span> <span class="n">IN</span> <span class="n">input_list</span><span class="p">[</span><span class="n">start_index</span><span class="p">:]:</span>
+                <span class="n">accumulator</span> <span class="o">=</span> <span class="n">func</span><span class="p">(</span><span class="n">accumulator</span><span class="p">,</span> <span class="n">item</span><span class="p">)</span>
+
+            <span class="n">RETURN</span> <span class="n">accumulator</span>
+
+        <span class="n">RETURN</span> <span class="n">reduced</span>
+
+    <span class="c1"># 重试包装器</span>
+    <span class="nd">@staticmethod</span>
+    <span class="n">FUNCTION</span> <span class="n">with_retry</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">max_attempts</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;添加重试能力&quot;&quot;&quot;</span>
+        <span class="n">FUNCTION</span> <span class="n">retried</span><span class="p">(</span><span class="n">input_data</span><span class="p">):</span>
+            <span class="n">FOR</span> <span class="n">attempt</span> <span class="n">IN</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_attempts</span><span class="p">):</span>
+                <span class="n">TRY</span><span class="p">:</span>
+                    <span class="n">RETURN</span> <span class="n">func</span><span class="p">(</span><span class="n">input_data</span><span class="p">)</span>
+                <span class="n">CATCH</span> <span class="ne">Exception</span> <span class="n">AS</span> <span class="n">e</span><span class="p">:</span>
+                    <span class="n">IF</span> <span class="n">attempt</span> <span class="o">==</span> <span class="n">max_attempts</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
+                        <span class="n">RAISE</span>
+                    <span class="n">WAIT</span><span class="p">(</span><span class="mi">2</span> <span class="o">**</span> <span class="n">attempt</span><span class="p">)</span>
+
+        <span class="n">RETURN</span> <span class="n">retried</span>
+
+    <span class="c1"># 缓存包装器</span>
+    <span class="nd">@staticmethod</span>
+    <span class="n">FUNCTION</span> <span class="n">with_cache</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">cache_size</span><span class="o">=</span><span class="mi">100</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;添加缓存能力&quot;&quot;&quot;</span>
+        <span class="n">cache</span> <span class="o">=</span> <span class="n">LRUCache</span><span class="p">(</span><span class="n">cache_size</span><span class="p">)</span>
+
+        <span class="n">FUNCTION</span> <span class="n">cached</span><span class="p">(</span><span class="n">input_data</span><span class="p">):</span>
+            <span class="n">cache_key</span> <span class="o">=</span> <span class="nb">hash</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">input_data</span><span class="p">))</span>
+
+            <span class="n">IF</span> <span class="n">cache_key</span> <span class="n">IN</span> <span class="n">cache</span><span class="p">:</span>
+                <span class="n">RETURN</span> <span class="n">cache</span><span class="p">[</span><span class="n">cache_key</span><span class="p">]</span>
+
+            <span class="n">result</span> <span class="o">=</span> <span class="n">func</span><span class="p">(</span><span class="n">input_data</span><span class="p">)</span>
+            <span class="n">cache</span><span class="p">[</span><span class="n">cache_key</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span>
+
+            <span class="n">RETURN</span> <span class="n">result</span>
+
+        <span class="n">RETURN</span> <span class="n">cached</span>
+
+    <span class="c1"># 复杂组合示例</span>
+    <span class="nd">@staticmethod</span>
+    <span class="n">FUNCTION</span> <span class="n">create_data_pipeline</span><span class="p">():</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;创建复杂的数据处理管道&quot;&quot;&quot;</span>
+
+        <span class="c1"># 定义基础函数</span>
+        <span class="n">validate</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">validate_input</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="n">clean</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">clean_data</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="n">enrich</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">enrich_with_metadata</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="n">transform</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">apply_transformations</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+
+        <span class="c1"># 分析分支</span>
+        <span class="n">analysis_branch</span> <span class="o">=</span> <span class="n">PromptComposer</span><span class="o">.</span><span class="n">branch</span><span class="p">(</span>
+            <span class="n">condition</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;requires_analysis&quot;</span><span class="p">),</span>
+            <span class="n">if_true</span><span class="o">=</span><span class="n">PromptComposer</span><span class="o">.</span><span class="n">pipe</span><span class="p">(</span>
+                <span class="n">analyze_sentiment</span><span class="p">,</span>
+                <span class="n">extract_entities</span><span class="p">,</span>
+                <span class="n">compute_statistics</span>
+            <span class="p">),</span>
+            <span class="n">if_false</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span>  <span class="c1"># 直通</span>
+        <span class="p">)</span>
+
+        <span class="c1"># 并行处理</span>
+        <span class="n">parallel_enrichment</span> <span class="o">=</span> <span class="n">PromptComposer</span><span class="o">.</span><span class="n">parallel</span><span class="p">(</span>
+            <span class="n">fetch_external_data</span><span class="p">,</span>
+            <span class="n">compute_derived_fields</span><span class="p">,</span>
+            <span class="n">validate_business_rules</span>
+        <span class="p">)</span>
+
+        <span class="c1"># 组装完整管道</span>
+        <span class="n">pipeline</span> <span class="o">=</span> <span class="n">PromptComposer</span><span class="o">.</span><span class="n">pipe</span><span class="p">(</span>
+            <span class="n">PromptComposer</span><span class="o">.</span><span class="n">with_retry</span><span class="p">(</span><span class="n">validate</span><span class="p">,</span> <span class="n">max_attempts</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span>
+            <span class="n">clean</span><span class="p">,</span>
+            <span class="n">analysis_branch</span><span class="p">,</span>
+            <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;data&quot;</span><span class="p">:</span> <span class="n">x</span><span class="p">,</span> <span class="s2">&quot;enrichments&quot;</span><span class="p">:</span> <span class="n">parallel_enrichment</span><span class="p">(</span><span class="n">x</span><span class="p">)},</span>
+            <span class="n">transform</span><span class="p">,</span>
+            <span class="n">PromptComposer</span><span class="o">.</span><span class="n">with_cache</span><span class="p">(</span><span class="n">format_output</span><span class="p">)</span>
+        <span class="p">)</span>
+
+        <span class="n">RETURN</span> <span class="n">pipeline</span>
+
+<span class="c1"># 使用示例</span>
+<span class="n">FUNCTION</span> <span class="n">demonstrate_composition</span><span class="p">():</span>
+    <span class="c1"># 创建数据处理管道</span>
+    <span class="n">pipeline</span> <span class="o">=</span> <span class="n">PromptComposer</span><span class="o">.</span><span class="n">create_data_pipeline</span><span class="p">()</span>
+
+    <span class="c1"># 处理数据</span>
+    <span class="n">input_data</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;text&quot;</span><span class="p">:</span> <span class="s2">&quot;Sample text for analysis&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;requires_analysis&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="s2">&quot;metadata&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;source&quot;</span><span class="p">:</span> <span class="s2">&quot;user_input&quot;</span><span class="p">}</span>
+    <span class="p">}</span>
+
+    <span class="n">result</span> <span class="o">=</span> <span class="n">pipeline</span><span class="p">(</span><span class="n">input_data</span><span class="p">)</span>
+
+    <span class="c1"># 创建MapReduce风格的处理</span>
+    <span class="n">mapreduce</span> <span class="o">=</span> <span class="n">PromptComposer</span><span class="o">.</span><span class="n">pipe</span><span class="p">(</span>
+        <span class="n">PromptComposer</span><span class="o">.</span><span class="n">map_over</span><span class="p">(</span><span class="n">process_chunk</span><span class="p">),</span>
+        <span class="n">PromptComposer</span><span class="o">.</span><span class="n">reduce_with</span><span class="p">(</span><span class="n">merge_results</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="p">{})</span>
+    <span class="p">)</span>
+
+    <span class="c1"># 处理大数据集</span>
+    <span class="n">large_dataset</span> <span class="o">=</span> <span class="n">split_into_chunks</span><span class="p">(</span><span class="n">big_document</span><span class="p">)</span>
+    <span class="n">final_result</span> <span class="o">=</span> <span class="n">mapreduce</span><span class="p">(</span><span class="n">large_dataset</span><span class="p">)</span>
+
+    <span class="n">RETURN</span> <span class="n">final_result</span>
+</code></pre></div>
+
+</details>
+<h2 id="gotchas">常见陷阱与错误（Gotchas）</h2>
+<h3 id="1">1. 过度工程化</h3>
+<p><strong>问题</strong>：将简单问题复杂化，使用过多的抽象层</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 过度设计</span>
+<span class="n">FUNCTION</span> <span class="n">get_user_name</span><span class="p">(</span><span class="n">user</span><span class="p">):</span>
+    <span class="n">validator</span> <span class="o">=</span> <span class="n">UserValidator</span><span class="p">()</span>
+    <span class="n">processor</span> <span class="o">=</span> <span class="n">NameProcessor</span><span class="p">()</span>
+    <span class="n">formatter</span> <span class="o">=</span> <span class="n">StringFormatter</span><span class="p">()</span>
+
+    <span class="n">validated</span> <span class="o">=</span> <span class="n">validator</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">user</span><span class="p">)</span>
+    <span class="n">processed</span> <span class="o">=</span> <span class="n">processor</span><span class="o">.</span><span class="n">process</span><span class="p">(</span><span class="n">validated</span><span class="p">)</span>
+    <span class="n">formatted</span> <span class="o">=</span> <span class="n">formatter</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">processed</span><span class="p">)</span>
+
+    <span class="n">RETURN</span> <span class="n">formatted</span>
+
+<span class="c1"># 简单直接</span>
+<span class="n">FUNCTION</span> <span class="n">get_user_name</span><span class="p">(</span><span class="n">user</span><span class="p">):</span>
+    <span class="n">RETURN</span> <span class="n">user</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;name&quot;</span><span class="p">,</span> <span class="s2">&quot;Unknown&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>解决方案</strong>：</p>
+<ul>
+<li>从简单开始，按需增加复杂度</li>
+<li>遵循YAGNI原则（You Aren't Gonna Need It）</li>
+<li>定期重构，去除不必要的抽象</li>
+</ul>
+<h3 id="2">2. 状态管理混乱</h3>
+<p><strong>问题</strong>：在"无状态"的prompt中试图维护状态</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 错误：假设状态持久</span>
+<span class="n">global_counter</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">FUNCTION</span> <span class="n">process</span><span class="p">():</span>
+    <span class="n">global_counter</span> <span class="o">+=</span> <span class="mi">1</span>  <span class="c1"># 这个状态不会保持！</span>
+</code></pre></div>
+
+<p><strong>解决方案</strong>：</p>
+<ul>
+<li>显式传递状态</li>
+<li>使用上下文对象</li>
+<li>在每次调用中重建必要状态</li>
+</ul>
+<h3 id="3">3. 错误处理不当</h3>
+<p><strong>问题</strong>：忽略错误或过度捕获异常</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 太宽泛</span>
+<span class="n">TRY</span><span class="p">:</span>
+    <span class="n">complex_operation</span><span class="p">()</span>
+<span class="n">CATCH</span><span class="p">:</span>  <span class="c1"># 捕获所有异常</span>
+    <span class="k">pass</span>  <span class="c1"># 静默忽略</span>
+
+<span class="c1"># 太具体</span>
+<span class="n">TRY</span><span class="p">:</span>
+    <span class="n">process</span><span class="p">()</span>
+<span class="n">CATCH</span> <span class="n">VerySpecificError</span><span class="p">:</span>
+    <span class="c1"># 漏掉其他可能的错误</span>
+</code></pre></div>
+
+<p><strong>解决方案</strong>：</p>
+<ul>
+<li>分层处理不同类型的错误</li>
+<li>记录所有异常</li>
+<li>提供有意义的错误消息</li>
+</ul>
+<h3 id="4">4. 循环终止条件缺失</h3>
+<p><strong>问题</strong>：循环可能永远不会结束</p>
+<div class="codehilite"><pre><span></span><code><span class="n">WHILE</span> <span class="n">condition</span><span class="p">:</span>
+    <span class="n">process</span><span class="p">()</span>
+    <span class="c1"># 忘记更新condition！</span>
+</code></pre></div>
+
+<p><strong>解决方案</strong>：</p>
+<ul>
+<li>总是设置最大迭代次数</li>
+<li>确保循环变量在每次迭代中更新</li>
+<li>添加超时机制</li>
+</ul>
+<h3 id="5">5. 递归深度失控</h3>
+<p><strong>问题</strong>：递归调用导致栈溢出</p>
+<div class="codehilite"><pre><span></span><code><span class="n">FUNCTION</span> <span class="n">recursive_process</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+    <span class="c1"># 没有基础情况！</span>
+    <span class="n">RETURN</span> <span class="n">recursive_process</span><span class="p">(</span><span class="n">modify</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+</code></pre></div>
+
+<p><strong>解决方案</strong>：</p>
+<ul>
+<li>明确定义基础情况</li>
+<li>限制最大递归深度</li>
+<li>考虑转换为迭代实现</li>
+</ul>
+<h2 id="_40">最佳实践检查清单</h2>
+<h3 id="_41">设计原则</h3>
+<ul>
+<li>[ ] 遵循单一职责原则（SRP）</li>
+<li>[ ] 保持函数小而专注</li>
+<li>[ ] 使用描述性命名</li>
+<li>[ ] 避免过早优化</li>
+<li>[ ] 优先可读性而非聪明的技巧</li>
+</ul>
+<h3 id="_42">结构组织</h3>
+<ul>
+<li>[ ] 使用清晰的模块边界</li>
+<li>[ ] 定义明确的接口</li>
+<li>[ ] 实施分层架构</li>
+<li>[ ] 避免循环依赖</li>
+<li>[ ] 保持一致的代码风格</li>
+</ul>
+<h3 id="_43">错误处理</h3>
+<ul>
+<li>[ ] 实施完整的异常处理</li>
+<li>[ ] 提供有意义的错误消息</li>
+<li>[ ] 实现优雅降级</li>
+<li>[ ] 添加重试机制</li>
+<li>[ ] 记录所有异常</li>
+</ul>
+<h3 id="_44">性能优化</h3>
+<ul>
+<li>[ ] 识别性能瓶颈</li>
+<li>[ ] 实施缓存策略</li>
+<li>[ ] 使用批处理减少开销</li>
+<li>[ ] 并行化独立操作</li>
+<li>[ ] 监控资源使用</li>
+</ul>
+<h3 id="_45">测试验证</h3>
+<ul>
+<li>[ ] 测试边界情况</li>
+<li>[ ] 验证错误处理路径</li>
+<li>[ ] 检查性能特征</li>
+<li>[ ] 测试并发场景</li>
+<li>[ ] 验证降级策略</li>
+</ul>
+<h3 id="_46">文档维护</h3>
+<ul>
+<li>[ ] 记录设计决策</li>
+<li>[ ] 提供使用示例</li>
+<li>[ ] 说明限制和约束</li>
+<li>[ ] 维护变更日志</li>
+<li>[ ] 创建故障排除指南</li>
+</ul>
             </article>
             
             <nav class="page-nav"><a href="chapter3.html" class="nav-link prev">← 第3章 - Chain-of-Thought推理链设计</a><a href="chapter5.html" class="nav-link next">第5章 - 心理学视角的Prompt工程 →</a></nav>

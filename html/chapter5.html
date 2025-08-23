@@ -426,8 +426,8 @@ $$P(recall) = f(S_{encoding} \cap S_{retrieval})$$
 <h3 id="544">5.4.4 遗忘曲线与重复强化</h3>
 <p>Ebbinghaus遗忘曲线表明，信息会随时间快速遗忘。在长prompt中，需要策略性重复关键信息。</p>
 <p><strong>间隔重复公式：</strong>
-$$R(t) = e^{-t/S}$$</p>
-<p>其中$R(t)$是时间$t$后的记忆保持率，$S$是记忆强度。</p>
+$$R(t) = e^{-t/S}$$
+其中$R(t)$是时间$t$后的记忆保持率，$S$是记忆强度。</p>
 <p><strong>实践应用：</strong></p>
 <div class="codehilite"><pre><span></span><code># 关键信息的策略性重复
 &quot;任务：生成产品描述
@@ -472,27 +472,788 @@ $$R(t) = e^{-t/S}$$</p>
 </code></pre></div>
 
 <h2 id="55">5.5 框架效应与问题表述</h2>
+<p>框架效应(Framing Effect)是认知偏差的一种，指相同信息的不同表述方式会导致不同的决策结果。Kahneman和Tversky的前景理论揭示了这一现象的普遍性。在prompt工程中，理解并运用框架效应能显著影响模型的输出质量和方向。</p>
+<h3 id="551">5.5.1 正负框架的影响</h3>
+<p>同一任务用收益框架或损失框架表述，会激活不同的认知模式。</p>
+<p><strong>数学表示（基于前景理论）：</strong>
+$$V(x) = \begin{cases}
+x^{\alpha} &amp; \text{if } x \geq 0 \\
+-\lambda(-x)^{\beta} &amp; \text{if } x &lt; 0
+\end{cases}$$
+其中$\lambda &gt; 1$表示损失厌恶，$\alpha, \beta &lt; 1$表示边际效用递减。</p>
+<p><strong>Prompt框架对比：</strong></p>
+<div class="codehilite"><pre><span></span><code># 损失框架（风险规避）
+&quot;避免以下错误，否则会导致系统失败：
+
+- 不要遗漏边界条件检查
+- 不要忽视异常处理
+- 不要产生内存泄漏&quot;
+
+# 收益框架（风险寻求）
+&quot;确保以下优化以提升系统性能：
+✓ 实现完整的边界条件检查
+✓ 添加健壮的异常处理
+✓ 优化内存管理&quot;
+</code></pre></div>
+
+<p><strong>框架选择策略：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">select_framing</span><span class="p">(</span><span class="n">task_type</span><span class="p">,</span> <span class="n">desired_behavior</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">task_type</span> <span class="o">==</span> <span class="s2">&quot;debugging&quot;</span> <span class="ow">or</span> <span class="n">task_type</span> <span class="o">==</span> <span class="s2">&quot;security&quot;</span><span class="p">:</span>
+        <span class="c1"># 损失框架更有效于防御性任务</span>
+        <span class="k">return</span> <span class="n">loss_framing</span><span class="p">(</span>
+            <span class="n">focus</span><span class="o">=</span><span class="s2">&quot;prevent_errors&quot;</span><span class="p">,</span>
+            <span class="n">tone</span><span class="o">=</span><span class="s2">&quot;cautious&quot;</span>
+        <span class="p">)</span>
+    <span class="k">elif</span> <span class="n">task_type</span> <span class="o">==</span> <span class="s2">&quot;creative&quot;</span> <span class="ow">or</span> <span class="n">task_type</span> <span class="o">==</span> <span class="s2">&quot;innovation&quot;</span><span class="p">:</span>
+        <span class="c1"># 收益框架鼓励探索</span>
+        <span class="k">return</span> <span class="n">gain_framing</span><span class="p">(</span>
+            <span class="n">focus</span><span class="o">=</span><span class="s2">&quot;discover_opportunities&quot;</span><span class="p">,</span>
+            <span class="n">tone</span><span class="o">=</span><span class="s2">&quot;exploratory&quot;</span>
+        <span class="p">)</span>
+</code></pre></div>
+
+<h3 id="552-prompt">5.5.2 锚定效应在Prompt中的应用</h3>
+<p>锚定效应指人们在做判断时过度依赖第一个接收到的信息（锚点）。</p>
+<p><strong>锚定偏差的数学模型：</strong>
+$$E_{final} = w \cdot A + (1-w) \cdot E_{initial}$$
+其中$A$是锚点，$E_{initial}$是初始估计，$w$是锚定权重。</p>
+<p><strong>战略性锚定技术：</strong></p>
+<div class="codehilite"><pre><span></span><code># 高锚定示例
+&quot;这个任务通常需要经验丰富的工程师花费40小时完成。
+请生成一个全面、详尽的解决方案...&quot;
+
+# 低锚定示例  
+&quot;这是一个5分钟的快速任务。
+给出简洁的要点即可...&quot;
+
+# 范围锚定
+&quot;输出长度应在200-500词之间（专业报告通常为300词）&quot;
+</code></pre></div>
+
+<p><strong>动态锚定调整：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">AnchorAdjustment</span><span class="p">:</span>
+    <span class="k">def</span> <span class="nf">set_quality_anchor</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">task_complexity</span><span class="p">):</span>
+        <span class="n">anchors</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s1">&#39;simple&#39;</span><span class="p">:</span> <span class="s2">&quot;简单直接的解答&quot;</span><span class="p">,</span>
+            <span class="s1">&#39;medium&#39;</span><span class="p">:</span> <span class="s2">&quot;详细但聚焦的分析&quot;</span><span class="p">,</span>
+            <span class="s1">&#39;complex&#39;</span><span class="p">:</span> <span class="s2">&quot;深入全面的专业论述&quot;</span>
+        <span class="p">}</span>
+
+        <span class="c1"># 设置期望锚点</span>
+        <span class="n">anchor</span> <span class="o">=</span> <span class="n">anchors</span><span class="p">[</span><span class="n">task_complexity</span><span class="p">]</span>
+
+        <span class="c1"># 添加参考范例强化锚定</span>
+        <span class="n">reference</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_reference_example</span><span class="p">(</span><span class="n">task_complexity</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">        期望质量水平：</span><span class="si">{</span><span class="n">anchor</span><span class="si">}</span>
+<span class="s2">        参考示例质量：</span>
+<span class="s2">        </span><span class="si">{</span><span class="n">reference</span><span class="si">}</span>
+<span class="s2">        &quot;&quot;&quot;</span>
+</code></pre></div>
+
+<h3 id="553">5.5.3 语言框架与决策偏差</h3>
+<p>语言的微妙差异会触发不同的认知框架，影响推理路径。</p>
+<p><strong>语言框架的维度：</strong></p>
+<ol>
+<li><strong>时态框架</strong>：过去vs现在vs未来</li>
+<li><strong>主体框架</strong>：主动vs被动</li>
+<li><strong>确定性框架</strong>：确定vs可能vs推测</li>
+<li><strong>范围框架</strong>：局部vs全局</li>
+</ol>
+<p><strong>框架转换矩阵：</strong></p>
+<div class="codehilite"><pre><span></span><code>原始表述 → 重构框架 → 认知影响
+────────────────────────────────
+&quot;找出bug&quot; → &quot;优化代码质量&quot; → 从纠错到改进
+&quot;必须包含&quot; → &quot;建议考虑&quot; → 从强制到灵活
+&quot;分析问题&quot; → &quot;探索机会&quot; → 从问题到方案
+&quot;避免失败&quot; → &quot;确保成功&quot; → 从防御到进取
+</code></pre></div>
+
+<p><strong>多框架并行技术：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">multi_frame_prompt</span><span class="p">(</span><span class="n">task</span><span class="p">):</span>
+    <span class="n">frames</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="c1"># 技术框架</span>
+    <span class="n">frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;从技术角度：</span><span class="si">{</span><span class="n">task</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># 用户框架</span>
+    <span class="n">frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;从用户体验角度：</span><span class="si">{</span><span class="n">task</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># 商业框架</span>
+    <span class="n">frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;从商业价值角度：</span><span class="si">{</span><span class="n">task</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">    请从以下三个视角分析：</span>
+<span class="s2">    </span><span class="si">{</span><span class="nb">chr</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span><span class="si">}</span>
+
+<span class="s2">    综合考虑后给出平衡的方案。</span>
+<span class="s2">    &quot;&quot;&quot;</span>
+</code></pre></div>
+
+<h3 id="554">5.5.4 问题表述的认知负荷优化</h3>
+<p>问题的表述方式直接影响认知处理的效率。</p>
+<p><strong>表述复杂度评分：</strong>
+$$C_{statement} = \alpha \cdot L_{sentence} + \beta \cdot N_{negation} + \gamma \cdot D_{nested}$$
+其中：</p>
 <ul>
-<li>正负框架的影响</li>
-<li>锚定效应在prompt中的应用</li>
-<li>语言框架与决策偏差</li>
+<li>$L_{sentence}$：平均句长</li>
+<li>$N_{negation}$：否定词数量  </li>
+<li>$D_{nested}$：嵌套深度</li>
 </ul>
-<h3 id="56">5.6 启发式与偏差</h3>
+<p><strong>优化示例：</strong></p>
+<div class="codehilite"><pre><span></span><code># 高认知负荷表述
+&quot;不要在没有检查用户输入不为空且不包含非法字符的情况下，
+不进行数据验证就执行操作&quot;
+
+# 优化后的低认知负荷表述
+&quot;执行操作前：
+
+1. 检查用户输入非空
+2. 验证无非法字符
+3. 完成数据验证&quot;
+</code></pre></div>
+
+<h2 id="56">5.6 启发式与偏差</h2>
+<p>启发式(Heuristics)是人类在不确定情况下做出快速判断的心理捷径。虽然这些捷径通常有效，但也会导致系统性偏差。理解这些机制有助于设计更稳健的prompt。</p>
+<h3 id="561">5.6.1 可得性启发式</h3>
+<p>可得性启发式指人们倾向于根据信息的易获得性来判断其重要性或概率。</p>
+<p><strong>数学模型：</strong>
+$$P_{perceived}(E) = f(R(E), V(E), F(E))$$
+其中：</p>
 <ul>
-<li>可得性启发式</li>
-<li>代表性启发式</li>
-<li>确认偏差与对抗策略</li>
+<li>$R(E)$：事件的易回忆程度(Recency)</li>
+<li>$V(E)$：事件的生动程度(Vividness)  </li>
+<li>$F(E)$：事件的频率(Frequency)</li>
 </ul>
-<h3 id="57">5.7 高级话题：双系统理论的应用</h3>
+<p><strong>在Prompt中的表现与对策：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 问题：模型倾向于使用最近或最常见的模式</span>
+<span class="k">class</span> <span class="nc">AvailabilityBiasCorrection</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pattern_history</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">balanced_prompt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">task</span><span class="p">):</span>
+        <span class="c1"># 检测过度使用的模式</span>
+        <span class="n">overused</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">detect_overused_patterns</span><span class="p">()</span>
+
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">        任务：</span><span class="si">{</span><span class="n">task</span><span class="si">}</span>
+
+<span class="s2">        注意避免以下常见但可能不适用的模式：</span>
+<span class="s2">        </span><span class="si">{</span><span class="n">overused</span><span class="si">}</span>
+
+<span class="s2">        请考虑以下较少使用但可能更合适的方法：</span>
+<span class="s2">        </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">suggest_alternatives</span><span class="p">()</span><span class="si">}</span>
+<span class="s2">        &quot;&quot;&quot;</span>
+
+    <span class="k">def</span> <span class="nf">suggest_alternatives</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># 主动提供多样化选项</span>
+        <span class="k">return</span> <span class="s2">&quot;&quot;&quot;</span>
+
+<span class="s2">        - 边缘案例处理</span>
+<span class="s2">        - 非标准解决方案</span>
+<span class="s2">        - 领域特定方法</span>
+<span class="s2">        &quot;&quot;&quot;</span>
+</code></pre></div>
+
+<p><strong>平衡可得性偏差：</strong></p>
+<div class="codehilite"><pre><span></span><code># 错误：只依赖常见示例
+&quot;像处理用户登录那样处理这个认证问题&quot;
+
+# 正确：提供多样化参考
+&quot;考虑多种认证方案：
+
+1. 基础方案：用户名密码（常见）
+2. 增强方案：双因素认证（安全性高）
+3. 创新方案：生物识别（用户友好）
+4. 特殊场景：零知识证明（隐私保护）
+选择最适合当前需求的方案。&quot;
+</code></pre></div>
+
+<h3 id="562">5.6.2 代表性启发式</h3>
+<p>代表性启发式是根据相似性来判断概率，忽视基础概率和样本大小。</p>
+<p><strong>贝叶斯视角的纠正：</strong>
+$$P(H|E) = \frac{P(E|H) \cdot P(H)}{P(E)}$$
+提醒模型考虑先验概率$P(H)$，而不仅是似然$P(E|H)$。</p>
+<p><strong>Prompt中的代表性偏差：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">counteract_representativeness</span><span class="p">(</span><span class="n">description</span><span class="p">,</span> <span class="n">base_rates</span><span class="p">):</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">    给定描述：</span><span class="si">{</span><span class="n">description</span><span class="si">}</span>
+
+<span class="s2">    重要：请同时考虑：</span>
+
+<span class="s2">    1. 描述的典型性（代表性）</span>
+<span class="s2">    2. 基础概率：</span>
+<span class="s2">       </span><span class="si">{</span><span class="n">format_base_rates</span><span class="p">(</span><span class="n">base_rates</span><span class="p">)</span><span class="si">}</span>
+
+<span class="s2">    3. 样本大小的影响</span>
+
+<span class="s2">    基于贝叶斯推理给出判断，而非仅凭相似性。</span>
+<span class="s2">    &quot;&quot;&quot;</span>
+
+<span class="c1"># 示例应用</span>
+<span class="n">prompt</span> <span class="o">=</span> <span class="n">counteract_representativeness</span><span class="p">(</span>
+    <span class="n">description</span><span class="o">=</span><span class="s2">&quot;一个安静、有条理、注重细节的人&quot;</span><span class="p">,</span>
+    <span class="n">base_rates</span><span class="o">=</span><span class="p">{</span>
+        <span class="s2">&quot;程序员&quot;</span><span class="p">:</span> <span class="mf">0.02</span><span class="p">,</span>
+        <span class="s2">&quot;图书管理员&quot;</span><span class="p">:</span> <span class="mf">0.001</span><span class="p">,</span>
+        <span class="s2">&quot;普通职员&quot;</span><span class="p">:</span> <span class="mf">0.30</span>
+    <span class="p">}</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<h3 id="563">5.6.3 锚定与调整启发式</h3>
+<p>人们从初始值（锚）开始，然后进行不充分的调整。</p>
+<p><strong>调整不足模型：</strong>
+$$E_{final} = A + \theta(E_{true} - A)$$
+其中$\theta &lt; 1$表示调整不足系数。</p>
+<p><strong>打破锚定的策略：</strong></p>
+<div class="codehilite"><pre><span></span><code># 多锚点技术
+&quot;估算项目完成时间。
+参考点1：类似简单项目用时2周
+参考点2：复杂项目可能需要3个月
+参考点3：平均项目时长为6周
+
+请独立分析本项目特点后估算。&quot;
+</code></pre></div>
+
+<h3 id="564">5.6.4 确认偏差与对抗策略</h3>
+<p>确认偏差使人倾向于寻找支持既有观点的证据，忽视反面信息。</p>
+<p><strong>对抗框架：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">ConfirmationBiasDefense</span><span class="p">:</span>
+    <span class="k">def</span> <span class="nf">generate_balanced_analysis</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hypothesis</span><span class="p">):</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">        分析假设：</span><span class="si">{</span><span class="n">hypothesis</span><span class="si">}</span>
+
+<span class="s2">        强制平衡要求：</span>
+
+<span class="s2">        1. 列出3个支持证据</span>
+<span class="s2">        2. 列出3个反对证据（必须同等重视）</span>
+<span class="s2">        3. 主动寻找可能推翻假设的关键测试</span>
+<span class="s2">        4. 考虑替代解释</span>
+
+<span class="s2">        评分标准：</span>
+
+<span class="s2">        - 反对论证的强度（40%）</span>
+<span class="s2">        - 支持论证的强度（40%）</span>
+<span class="s2">        - 关键测试的设计（20%）</span>
+<span class="s2">        &quot;&quot;&quot;</span>
+
+    <span class="k">def</span> <span class="nf">devil_advocate_prompt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">proposal</span><span class="p">):</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">        扮演魔鬼代言人角色：</span>
+<span class="s2">        原提案：</span><span class="si">{</span><span class="n">proposal</span><span class="si">}</span>
+
+<span class="s2">        你的任务是：</span>
+
+<span class="s2">        1. 找出提案的所有潜在缺陷</span>
+<span class="s2">        2. 提出最强有力的反对意见</span>
+<span class="s2">        3. 设计可能失败的场景</span>
+<span class="s2">        4. 只有在无法找到致命缺陷时才支持</span>
+<span class="s2">        &quot;&quot;&quot;</span>
+</code></pre></div>
+
+<h3 id="565">5.6.5 过度自信偏差</h3>
+<p>过度自信表现为对自己判断准确性的高估。</p>
+<p><strong>校准技术：</strong></p>
+<div class="codehilite"><pre><span></span><code># 强制不确定性量化
+&quot;回答以下问题，并提供：
+
+1. 你的答案
+2. 置信度（0-100%）
+3. 可能错误的原因
+4. 需要什么额外信息才能更确定
+
+记住：专家在其领域的预测准确率通常只有60-70%&quot;
+</code></pre></div>
+
+<p><strong>不确定性传播模型：</strong>
+$$U_{total} = \sqrt{\sum_{i=1}^{n} (w_i \cdot U_i)^2}$$
+其中$U_i$是各组件的不确定性，$w_i$是权重。</p>
+<h2 id="57">5.7 高级话题：双系统理论的应用</h2>
+<p>Daniel Kahneman的双系统理论将人类思维分为两个系统：快速直觉的System 1和缓慢分析的System 2。这一框架为设计不同认知需求的prompt提供了理论基础。</p>
+<h3 id="571-system-1-vs-system-2">5.7.1 System 1 vs System 2思维特征</h3>
+<p><strong>系统特征对比：</strong></p>
+<p>| 特征 | System 1（快思考） | System 2（慢思考） |</p>
+<table>
+<thead>
+<tr>
+<th>特征</th>
+<th>System 1（快思考）</th>
+<th>System 2（慢思考）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>速度</td>
+<td>快速、自动</td>
+<td>缓慢、刻意</td>
+</tr>
+<tr>
+<td>努力</td>
+<td>低认知负荷</td>
+<td>高认知负荷</td>
+</tr>
+<tr>
+<td>控制</td>
+<td>无意识</td>
+<td>有意识</td>
+</tr>
+<tr>
+<td>错误</td>
+<td>易受偏差影响</td>
+<td>相对准确</td>
+</tr>
+<tr>
+<td>任务</td>
+<td>模式识别、直觉</td>
+<td>逻辑推理、计算</td>
+</tr>
+</tbody>
+</table>
+<p><strong>激活不同系统的Prompt设计：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">DualSystemPrompt</span><span class="p">:</span>
+    <span class="k">def</span> <span class="nf">system1_prompt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">task</span><span class="p">):</span>
+        <span class="c1"># 激活快速直觉模式</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">        基于你的第一直觉快速回答：</span>
+<span class="s2">        </span><span class="si">{</span><span class="n">task</span><span class="si">}</span>
+
+<span class="s2">        不要过度思考，相信你的即时判断。</span>
+<span class="s2">        回答限制：1-2句话</span>
+<span class="s2">        &quot;&quot;&quot;</span>
+
+    <span class="k">def</span> <span class="nf">system2_prompt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">task</span><span class="p">):</span>
+        <span class="c1"># 激活深度分析模式</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">        请仔细分析以下问题：</span>
+<span class="s2">        </span><span class="si">{</span><span class="n">task</span><span class="si">}</span>
+
+<span class="s2">        要求：</span>
+
+<span class="s2">        1. 列出所有相关假设</span>
+<span class="s2">        2. 逐步推导，展示推理过程</span>
+<span class="s2">        3. 考虑可能的反例</span>
+<span class="s2">        4. 验证结论的逻辑一致性</span>
+<span class="s2">        5. 提供置信度评估</span>
+
+<span class="s2">        这是一个需要深思熟虑的任务，请勿急于得出结论。</span>
+<span class="s2">        &quot;&quot;&quot;</span>
+</code></pre></div>
+
+<h3 id="572-crtprompt">5.7.2 认知反射测试(CRT)启发的Prompt优化</h3>
+<p>CRT测试设计用来识别是否能够抑制直觉反应，启动分析思维。</p>
+<p><strong>经典CRT问题结构：</strong>
+$$Response = \begin{cases}
+Intuitive &amp; \text{if } Reflection &lt; Threshold \\
+Analytical &amp; \text{if } Reflection \geq Threshold
+\end{cases}$$
+<strong>CRT启发的Prompt陷阱检测：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">crt_inspired_prompt</span><span class="p">(</span><span class="n">problem</span><span class="p">):</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">    问题：</span><span class="si">{</span><span class="n">problem</span><span class="si">}</span>
+
+<span class="s2">    ⚠️ 认知陷阱警告：</span>
+<span class="s2">    这个问题可能有一个看似明显但错误的答案。</span>
+
+<span class="s2">    请执行以下步骤：</span>
+
+<span class="s2">    1. 写下你的第一直觉答案</span>
+<span class="s2">    2. 质疑这个直觉：为什么它可能是错的？</span>
+<span class="s2">    3. 寻找隐藏的假设或陷阱</span>
+<span class="s2">    4. 重新计算或推理</span>
+<span class="s2">    5. 比较直觉答案和分析答案</span>
+
+<span class="s2">    如果两个答案不同，解释为什么直觉会误导。</span>
+<span class="s2">    &quot;&quot;&quot;</span>
+
+<span class="c1"># 实例：球拍问题变体</span>
+<span class="n">example</span> <span class="o">=</span> <span class="n">crt_inspired_prompt</span><span class="p">(</span>
+    <span class="s2">&quot;一个球拍和球总共110元，球拍比球贵100元，球多少钱？&quot;</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<h3 id="573">5.7.3 快思考与慢思考的动态切换</h3>
+<p>设计能够根据任务复杂度动态调整思维模式的prompt系统。</p>
+<p><strong>复杂度评估模型：</strong>
+$$C_{task} = \alpha \cdot N_{variables} + \beta \cdot D_{logic} + \gamma \cdot U_{uncertainty}$$</p>
+<p><strong>自适应双系统框架：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">AdaptiveDualSystem</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">complexity_threshold</span> <span class="o">=</span> <span class="mf">0.6</span>
+
+    <span class="k">def</span> <span class="nf">route_to_system</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">task</span><span class="p">):</span>
+        <span class="n">complexity</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">assess_complexity</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">complexity</span> <span class="o">&lt;</span> <span class="mf">0.3</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">pure_system1</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">complexity</span> <span class="o">&lt;</span> <span class="mf">0.6</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">system1_with_verification</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">complexity</span> <span class="o">&lt;</span> <span class="mf">0.8</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">system2_with_intuition_check</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">pure_system2</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">system1_with_verification</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">task</span><span class="p">):</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">        步骤1：快速直觉判断</span>
+<span class="s2">        </span><span class="si">{</span><span class="n">task</span><span class="si">}</span>
+<span class="s2">        给出即时答案：___</span>
+
+<span class="s2">        步骤2：快速验证</span>
+<span class="s2">        这个答案是否通过基本合理性检查？</span>
+
+<span class="s2">        - 数量级正确吗？</span>
+<span class="s2">        - 方向正确吗？</span>
+<span class="s2">        - 与常识一致吗？</span>
+
+<span class="s2">        如有疑问，切换到分析模式。</span>
+<span class="s2">        &quot;&quot;&quot;</span>
+
+    <span class="k">def</span> <span class="nf">system2_with_intuition_check</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">task</span><span class="p">):</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">        深度分析任务：</span><span class="si">{</span><span class="n">task</span><span class="si">}</span>
+
+<span class="s2">        阶段1：直觉基线</span>
+<span class="s2">        在详细分析前，你的直觉告诉你什么？</span>
+
+<span class="s2">        阶段2：系统分析</span>
+<span class="s2">        [详细的逻辑推理步骤]</span>
+
+<span class="s2">        阶段3：直觉校验</span>
+<span class="s2">        分析结果是否与直觉严重冲突？</span>
+<span class="s2">        如果是，重新检查推理过程。</span>
+<span class="s2">        &quot;&quot;&quot;</span>
+</code></pre></div>
+
+<h3 id="574">5.7.4 元认知监控机制</h3>
+<p>在prompt中嵌入元认知(metacognition)监控，即"思考关于思考"。</p>
+<p><strong>元认知循环：</strong></p>
+<div class="codehilite"><pre><span></span><code>    监控
+     ↓
+思维过程 → 评估 → 调整
+     ↑           ↓
+     ←←←←←←←←←←←
+</code></pre></div>
+
+<p><strong>实现元认知的Prompt模板：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">metacognitive_prompt</span><span class="p">(</span><span class="n">task</span><span class="p">):</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">    任务：</span><span class="si">{</span><span class="n">task</span><span class="si">}</span>
+
+<span class="s2">    【元认知监控协议】</span>
+
+<span class="s2">    开始前：</span>
+
+<span class="s2">    - 这个任务需要什么类型的思维？</span>
+<span class="s2">    - 可能的认知陷阱是什么？</span>
+<span class="s2">    - 我应该分配多少认知资源？</span>
+
+<span class="s2">    执行中：</span>
+
+<span class="s2">    - 我的推理是否连贯？</span>
+<span class="s2">    - 是否遗漏了重要信息？</span>
+<span class="s2">    - 当前方法是否有效？</span>
+
+<span class="s2">    完成后：</span>
+
+<span class="s2">    - 结论是否合理？</span>
+<span class="s2">    - 是否需要重新考虑？</span>
+<span class="s2">    - 我的置信度是多少？为什么？</span>
+
+<span class="s2">    如果任何检查点失败，触发System 2重新分析。</span>
+<span class="s2">    &quot;&quot;&quot;</span>
+</code></pre></div>
+
+<h3 id="575">5.7.5 认知负荷的动态平衡</h3>
+<p>基于双系统理论优化认知资源分配。</p>
+<p><strong>资源分配策略：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">CognitiveLoadBalancer</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">total_capacity</span> <span class="o">=</span> <span class="mf">1.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">system1_cost</span> <span class="o">=</span> <span class="mf">0.1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">system2_cost</span> <span class="o">=</span> <span class="mf">0.7</span>
+
+    <span class="k">def</span> <span class="nf">optimize_task_sequence</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tasks</span><span class="p">):</span>
+        <span class="n">sequence</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">current_load</span> <span class="o">=</span> <span class="mi">0</span>
+
+        <span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="n">tasks</span><span class="p">:</span>
+            <span class="n">required_system</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">classify_task</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+            <span class="n">cost</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_system_cost</span><span class="p">(</span><span class="n">required_system</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">current_load</span> <span class="o">+</span> <span class="n">cost</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">total_capacity</span><span class="p">:</span>
+                <span class="c1"># 插入认知恢复</span>
+                <span class="n">sequence</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">create_recovery_prompt</span><span class="p">())</span>
+                <span class="n">current_load</span> <span class="o">=</span> <span class="mi">0</span>
+
+            <span class="n">sequence</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">create_task_prompt</span><span class="p">(</span>
+                <span class="n">task</span><span class="p">,</span> <span class="n">required_system</span>
+            <span class="p">))</span>
+            <span class="n">current_load</span> <span class="o">+=</span> <span class="n">cost</span>
+
+        <span class="k">return</span> <span class="n">sequence</span>
+
+    <span class="k">def</span> <span class="nf">create_recovery_prompt</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">        --- 认知刷新断点 ---</span>
+<span class="s2">        请暂停并总结到目前为止的关键发现。</span>
+<span class="s2">        准备好后，我们将继续下一组任务。</span>
+<span class="s2">        &quot;&quot;&quot;</span>
+</code></pre></div>
+
+<h2 id="58">5.8 本章小结</h2>
+<p>本章从认知心理学视角深入探讨了prompt工程的设计原理，将人类认知机制的研究成果应用于提升人机交互效果。</p>
+<h3 id="_1">核心概念回顾</h3>
+<ol>
+<li>
+<p><strong>认知负荷理论</strong>
+   - 工作记忆容量限制（7±2法则）
+   - 信息分块策略：$n_{optimal} = \lceil \frac{I}{c} \rceil$
+   - 三种认知负荷：内在、外在、相关</p>
+</li>
+<li>
+<p><strong>注意力机制</strong>
+   - 选择性注意与焦点管理
+   - 注意力资源分配：$A_{task_i} = \frac{P_i \cdot R_i}{\sum_{j=1}^{n} P_j \cdot R_j} \cdot A_{total}$
+   - 分心抑制与注意力恢复</p>
+</li>
+<li>
+<p><strong>记忆模型</strong>
+   - 短期vs长期记忆映射
+   - 编码特异性原理：$P(recall) = f(S_{encoding} \cap S_{retrieval})$
+   - 遗忘曲线与间隔重复</p>
+</li>
+<li>
+<p><strong>框架效应</strong>
+   - 正负框架的认知影响
+   - 锚定效应：$E_{final} = w \cdot A + (1-w) \cdot E_{initial}$
+   - 语言框架与决策偏差</p>
+</li>
+<li>
+<p><strong>启发式与偏差</strong>
+   - 可得性启发式
+   - 代表性启发式与贝叶斯纠正
+   - 确认偏差及对抗策略</p>
+</li>
+<li>
+<p><strong>双系统理论</strong>
+   - System 1（快思考）vs System 2（慢思考）
+   - 认知反射测试(CRT)应用
+   - 元认知监控机制</p>
+</li>
+</ol>
+<h3 id="_2">关键洞察</h3>
 <ul>
-<li>System 1 vs System 2思维</li>
-<li>快思考与慢思考的prompt设计</li>
-<li>认知反射测试(CRT)启发的prompt优化</li>
+<li>LLM继承了人类认知模式，理解认知心理学有助于优化prompt设计</li>
+<li>管理认知负荷是提高复杂任务执行效果的关键</li>
+<li>框架效应和认知偏差可以被策略性地利用或规避</li>
+<li>双系统理论提供了任务路由和资源分配的理论基础</li>
 </ul>
-<h3 id="58">5.8 本章小结</h3>
-<h3 id="59">5.9 练习题</h3>
-<h3 id="510">5.10 常见陷阱与错误</h3>
-<h3 id="511">5.11 最佳实践检查清单</h3>
+<h2 id="59">5.9 练习题</h2>
+<h3 id="_3">基础题</h3>
+<p><strong>练习5.1：认知负荷评估</strong>
+给定一个包含10个独立要求的prompt，请应用认知负荷理论进行优化重组。</p>
+<details>
+<summary>提示</summary>
+<p>考虑7±2法则和信息分块策略</p>
+</details>
+<details>
+<summary>答案</summary>
+<p>将10个要求按相关性分成3个组（3-4-3分布），每组使用明确的类别标签，组内要求按优先级排序。</p>
+</details>
+<p><strong>练习5.2：注意力焦点设计</strong>
+设计一个prompt，要求模型生成产品描述，其中"创新性"是最重要的特征。如何确保模型优先关注这一要求？</p>
+<details>
+<summary>提示</summary>
+<p>运用位置效应和视觉标记</p>
+</details>
+<details>
+<summary>答案</summary>
+<ol>
+<li>将"创新性"放在开头和结尾（首因-近因效应）</li>
+<li>使用特殊标记如【核心要求】</li>
+<li>分配明确的权重（如：创新性占评分的50%）</li>
+<li>提供创新性的具体评判标准</li>
+</ol>
+</details>
+<p><strong>练习5.3：框架效应应用</strong>
+将"修复系统漏洞"任务分别用损失框架和收益框架重写。</p>
+<details>
+<summary>提示</summary>
+<p>损失框架强调风险，收益框架强调改进</p>
+</details>
+<details>
+<summary>答案</summary>
+<p>损失框架："立即修复以下漏洞，否则系统面临被攻击风险，可能导致数据泄露和服务中断"
+收益框架："通过修复漏洞提升系统安全性，增强用户信任，确保服务稳定运行"</p>
+</details>
+<h3 id="_4">挑战题</h3>
+<p><strong>练习5.4：记忆模型优化</strong>
+设计一个多轮对话的prompt结构，确保模型在第10轮对话时仍能准确记住第1轮的关键信息。</p>
+<details>
+<summary>提示</summary>
+<p>考虑编码特异性和间隔重复</p>
+</details>
+<details>
+<summary>答案</summary>
+<ol>
+<li>第1轮：建立强编码（多模态线索、结构化格式）</li>
+<li>第3、6、9轮：策略性重复关键信息</li>
+<li>使用一致的检索线索</li>
+<li>创建"记忆锚点"系统，每轮开始时简短回顾</li>
+</ol>
+</details>
+<p><strong>练习5.5：偏差对抗系统</strong>
+设计一个prompt框架，能够识别并纠正确认偏差。</p>
+<details>
+<summary>提示</summary>
+<p>强制寻找反面证据</p>
+</details>
+<details>
+<summary>答案</summary>
+<p>创建"红队-蓝队"结构：先生成支持观点（蓝队），然后强制生成同等数量和质量的反对观点（红队），最后基于双方论据得出平衡结论。包含"魔鬼代言人"角色专门寻找缺陷。</p>
+</details>
+<p><strong>练习5.6：双系统路由器</strong>
+实现一个能够自动判断任务应该使用System 1还是System 2的分类器。</p>
+<details>
+<summary>提示</summary>
+<p>基于任务复杂度、时间限制、准确性要求</p>
+</details>
+<details>
+<summary>答案</summary>
+<p>评分系统：</p>
+<ul>
+<li>变量数量&gt;5：+2分（倾向System 2）</li>
+<li>需要计算：+3分</li>
+<li>时间充裕：+1分</li>
+<li>模式匹配任务：-2分（倾向System 1）</li>
+<li>创造性任务：-1分
+总分&gt;3使用System 2，否则System 1</li>
+</ul>
+</details>
+<h3 id="_5">开放思考题</h3>
+<p><strong>练习5.7：认知增强设计</strong>
+如何设计一个prompt系统，使其能够补偿人类用户的认知偏差？</p>
+<details>
+<summary>提示</summary>
+<p>考虑用户-AI协作模式</p>
+</details>
+<details>
+<summary>答案</summary>
+<ol>
+<li>偏差检测层：识别用户输入中的潜在偏差</li>
+<li>温和纠正：不直接否定，而是提供补充视角</li>
+<li>认知脚手架：提供思维框架和检查清单</li>
+<li>渐进式引导：从System 1友好的界面逐步过渡到System 2分析</li>
+</ol>
+</details>
+<p><strong>练习5.8：元认知促进器</strong>
+设计一个能够促进元认知思考的prompt模板，适用于复杂问题解决。</p>
+<details>
+<summary>提示</summary>
+<p>包含自我监控和策略调整</p>
+</details>
+<details>
+<summary>答案</summary>
+<p>三层结构：</p>
+<ol>
+<li>任务层：执行具体任务</li>
+<li>监控层：定期检查进展、识别困难</li>
+<li>策略层：基于监控结果调整方法
+每层都有明确的触发条件和输出要求</li>
+</ol>
+</details>
+<h2 id="510">5.10 常见陷阱与错误</h2>
+<h3 id="1">1. 认知负荷过载</h3>
+<p><strong>错误</strong>：在单个prompt中包含过多并行要求
+<strong>后果</strong>：模型性能下降，关键要求被忽略
+<strong>解决</strong>：分解任务，使用渐进式提示</p>
+<h3 id="2">2. 注意力稀释</h3>
+<p><strong>错误</strong>：所有要求都标记为"重要"
+<strong>后果</strong>：没有真正的优先级，注意力分散
+<strong>解决</strong>：建立清晰的优先级层次，最多3个关键点</p>
+<h3 id="3">3. 框架不一致</h3>
+<p><strong>错误</strong>：在同一prompt中混用正负框架
+<strong>后果</strong>：认知失调，输出不稳定
+<strong>解决</strong>：保持框架一致性，或明确分隔不同框架</p>
+<h3 id="4">4. 忽视锚定效应</h3>
+<p><strong>错误</strong>：无意中设置了不当的锚点
+<strong>后果</strong>：输出偏离预期范围
+<strong>解决</strong>：审慎选择第一个示例或参考点</p>
+<h3 id="5">5. 偏差强化</h3>
+<p><strong>错误</strong>：prompt设计强化而非纠正认知偏差
+<strong>后果</strong>：输出包含系统性错误
+<strong>解决</strong>：主动设计偏差对抗机制</p>
+<h3 id="6-system-12">6. System 1/2混淆</h3>
+<p><strong>错误</strong>：对需要分析的任务使用直觉型prompt
+<strong>后果</strong>：表面化的答案，缺乏深度
+<strong>解决</strong>：根据任务性质选择合适的认知模式</p>
+<h3 id="7">7. 记忆衰减忽视</h3>
+<p><strong>错误</strong>：假设模型能完美记住所有上下文
+<strong>后果</strong>：长对话中信息丢失
+<strong>解决</strong>：实施策略性重复和记忆强化</p>
+<h3 id="8">8. 元认知缺失</h3>
+<p><strong>错误</strong>：缺少自我监控和纠错机制
+<strong>后果</strong>：错误累积，缺乏自我改进
+<strong>解决</strong>：嵌入元认知检查点</p>
+<h2 id="511">5.11 最佳实践检查清单</h2>
+<h3 id="_6">设计前评估</h3>
+<ul>
+<li>[ ] 评估任务的认知复杂度</li>
+<li>[ ] 识别潜在的认知偏差风险</li>
+<li>[ ] 确定目标认知系统（System 1/2）</li>
+<li>[ ] 预估所需的认知资源</li>
+</ul>
+<h3 id="_7">认知负荷管理</h3>
+<ul>
+<li>[ ] 信息是否合理分块（3-5个相关元素）</li>
+<li>[ ] 是否遵循7±2法则</li>
+<li>[ ] 复杂任务是否分步骤执行</li>
+<li>[ ] 是否消除了不必要的认知负担</li>
+</ul>
+<h3 id="_8">注意力优化</h3>
+<ul>
+<li>[ ] 关键信息是否突出显示</li>
+<li>[ ] 是否利用了位置效应</li>
+<li>[ ] 优先级是否明确</li>
+<li>[ ] 是否避免了注意力稀释</li>
+</ul>
+<h3 id="_9">记忆强化</h3>
+<ul>
+<li>[ ] 编码和提取线索是否匹配</li>
+<li>[ ] 长对话是否有记忆强化机制</li>
+<li>[ ] 关键信息是否策略性重复</li>
+<li>[ ] 是否提供了多种记忆线索</li>
+</ul>
+<h3 id="_10">框架与偏差</h3>
+<ul>
+<li>[ ] 框架选择是否适合任务目标</li>
+<li>[ ] 是否考虑了锚定效应</li>
+<li>[ ] 是否有偏差检测和纠正机制</li>
+<li>[ ] 语言框架是否一致</li>
+</ul>
+<h3 id="_11">双系统适配</h3>
+<ul>
+<li>[ ] 任务路由是否正确</li>
+<li>[ ] 是否有System 1/2切换机制</li>
+<li>[ ] 认知资源分配是否优化</li>
+<li>[ ] 是否包含元认知监控</li>
+</ul>
+<h3 id="_12">质量保证</h3>
+<ul>
+<li>[ ] 是否进行了认知负荷测试</li>
+<li>[ ] 是否验证了注意力焦点</li>
+<li>[ ] 是否检查了潜在偏差</li>
+<li>[ ] 是否评估了整体认知效率</li>
+</ul>
+<h3 id="_13">迭代改进</h3>
+<ul>
+<li>[ ] 是否收集了效果反馈</li>
+<li>[ ] 是否识别了认知瓶颈</li>
+<li>[ ] 是否有优化路径</li>
+<li>[ ] 是否记录了最佳实践</li>
+</ul>
             </article>
             
             <nav class="page-nav"><a href="chapter4.html" class="nav-link prev">← 第4章 - 伪代码风格的Prompt设计</a><a href="chapter6.html" class="nav-link next">第6章 - 角色扮演与人格设定 →</a></nav>
